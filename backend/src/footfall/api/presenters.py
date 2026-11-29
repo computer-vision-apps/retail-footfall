@@ -1,0 +1,98 @@
+"""Domain/persistence rows -> public JSON. Persistence entities and server paths never leave through here."""
+
+from typing import Any
+
+from footfall.catalog import ClipEntry
+from footfall.service.source_config import SourceConfig
+from footfall.store.records import AdjustmentRow, EventRow, SessionRow, SourceRow
+
+
+def etag(version: int) -> str:
+    return f'"{version}"'
+
+
+def source_json(row: SourceRow) -> dict[str, Any]:
+    config = SourceConfig.from_json(row.config_json)
+    line = config.line
+    return {
+        "sourceId": row.source_id,
+        "name": row.name,
+        "kind": row.kind,
+        "sampleId": row.sample_id,
+        "configVersion": row.config_version,
+        "config": {
+            "line": {"ax": line.ax, "ay": line.ay, "bx": line.bx, "by": line.by, "entrySide": line.entry_side.value},
+            "anchor": config.anchor,
+            "bandFraction": config.band_fraction,
+            "minTrackFrames": config.min_track_frames,
+            "minConfidence": config.min_confidence,
+        },
+        "timezone": row.timezone,
+        "retentionDays": row.retention_days,
+        "createdAt": row.created_at_utc,
+    }
+
+
+def session_json(row: SessionRow) -> dict[str, Any]:
+    return {
+        "sessionId": row.session_id,
+        "sourceId": row.source_id,
+        "status": row.status,
+        "startedAt": row.started_at_utc,
+        "endedAt": row.ended_at_utc,
+        "modelVersion": row.model_version,
+        "configVersion": row.config_version,
+        "initialOccupancy": row.initial_occupancy,
+        "speed": row.speed,
+        "framesTotal": row.frames_total,
+        "fps": row.fps,
+        "lastFrame": row.last_frame,
+        "errorCode": row.error_code,
+    }
+
+
+def event_json(row: EventRow, fps: float) -> dict[str, Any]:
+    """Track IDs are ephemeral working data and are deliberately not part of the public contract.
+
+    ``mediaSeconds`` is where the crossing happened in the clip. It is what a person can check against the video;
+    ``occurredAt`` is the run start plus that offset, so for a run played faster than real time it lies in the future.
+    """
+    return {
+        "eventId": row.event_id,
+        "direction": row.direction,
+        "occurredAt": row.occurred_at_utc,
+        "mediaSeconds": round(row.frame_index / fps, 2) if fps > 0 else None,
+        "frameIndex": row.frame_index,
+        "confidence": round(row.confidence, 3),
+        "algorithmVersion": row.algorithm_version,
+    }
+
+
+def adjustment_json(row: AdjustmentRow) -> dict[str, Any]:
+    return {
+        "adjustmentId": row.adjustment_id,
+        "amount": row.amount,
+        "reason": row.reason,
+        "actor": row.actor,
+        "at": row.at_utc,
+    }
+
+
+def clip_json(clip: ClipEntry) -> dict[str, Any]:
+    return {
+        "sampleId": clip.sample_id,
+        "title": clip.title,
+        "width": clip.width,
+        "height": clip.height,
+        "fps": clip.fps,
+        "frames": clip.frames,
+        "durationSeconds": round(clip.duration_seconds, 1),
+        "conditions": list(clip.conditions),
+        "split": clip.split,
+        "license": clip.license,
+        "annotation": clip.annotation,
+        "subjects": clip.subjects,
+        "available": clip.available,
+        "expectedIn": clip.expected_in,
+        "expectedOut": clip.expected_out,
+    }

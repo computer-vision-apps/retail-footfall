@@ -1,0 +1,18 @@
+{
+  "frozenAt": "2026-11-27T19:16:38+00:00",
+  "sources": {
+    "domain/geometry.py": "e543495dd414e864595b016203f46b753a14990b935bda1af6aef3c6a5579624",
+    "domain/crossing.py": "8d9d15b26a93237dbf0453c8f7ae63cc9d739679b52a83d18e9e93acad9e358c",
+    "vision/motion.py": "570f183d4cf0406b1fe29b86d9cbe99f6f07bafcd56b7320ca975bf8decc5cdd",
+    "vision/tracker.py": "c564f63c5061f27c4de9faad9fb772eb9c8d20c8ba74b9710f52f5e7b715fa61",
+    "service/config.py": "71c83b033e9cc62ae7d3585ab93235471181547a82e3e11dd194560af16b6302",
+    "service/pipeline.py": "01051483f17c52ccea5f41d3d81c255549c4ca616ac59c4a4b3d2ac5dca75bcf",
+    "version.py": "407eb9dfa5723773f9a98df2e1c409740a5c514a6095905430a8da9de35c4406",
+    "vision/types.py": "b538a3d325adba76fed95a4ab0a304fe91e495b53ddcc696db15af081c621109",
+    "vision/decode.py": "8c438c248b81f7b1049d10566f12bb88f1f6439e17a7178454ce583a23266393",
+    "service/source_config.py": "f8c2478fcaf35008e2416029472cf6b7fdeccdee56cf8267738bb0568ddeef85",
+    "service/runner.py": "850bbb677f875a663894dc93cccb00796d4f2d27e985139f6acf2a2279e37fad",
+    "service/sessions.py": "3b10ef22aaedbce39c49ece4dfe5d7c8a9c2e2406fbaedeb2c299c3478da8aeb",
+    "store/repo.py": "4d55328177e18a5fc989028387536cd66a5942325adc71eac9e34c5134cbe034"
+  }
+}
