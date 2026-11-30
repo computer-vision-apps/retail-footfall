@@ -8,7 +8,7 @@ coverage==7.17.2
 fastapi==0.162.4
 flatbuffers==25.12.19
 h11==0.16.0
-httpcore2==2.16.0
+httpcore2==2.16.2
 httpx2==2.16.0
 idna==3.20
 iniconfig==2.3.1
