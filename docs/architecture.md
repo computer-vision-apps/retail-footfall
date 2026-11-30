@@ -26,7 +26,7 @@ npm.cmd run samples
 npm.cmd run test:e2e
 ```
 
-The core check builds the UI but excludes Playwright and the measured evaluation. Vision Lab shares the fixed browser-test port 8765, so schedule those two Edge runs separately. For simultaneous manual testing use the built UI on Footfall port 8010. Exercise interruption, replay, correction and aggregate export before closing a change to event generation.
+The core check builds the UI but excludes Playwright and the measured evaluation. Browser tests use port 8766 and the dev server 5175, so they do not clash with sibling apps on 5173 and 8765. For simultaneous manual testing use the built UI on Footfall port 8010. Exercise interruption, replay, correction and aggregate export before closing a change to event generation.
 
 The [requirements](../../../portfolio_cv_backend_plan/projects/CV-01_FOOTFALL.md) define the product. The [app assignment](../../Handoffs/CV-01_FOOTFALL_PROMPT.md) gives current ownership and the external instruction paths. Record new measurements in the dated checks section, including the split, environment, command and unresolved owner checks.
 

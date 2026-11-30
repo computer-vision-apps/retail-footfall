@@ -20,7 +20,7 @@ def test_defaults_bind_to_loopback_only(tmp_path: Path) -> None:
     assert settings.host == "127.0.0.1"
     assert settings.port == 8010
     assert settings.data_dir == tmp_path / "data"
-    assert "http://127.0.0.1:5173" in settings.allowed_origins
+    assert "http://127.0.0.1:5175" in settings.allowed_origins
 
 
 def test_environment_values_are_read_and_validated(tmp_path: Path) -> None:

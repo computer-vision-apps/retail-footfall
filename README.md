@@ -52,7 +52,7 @@ npm run build
 $env:FOOTFALL_STATIC_DIR = "dist"; npm run serve    # then open http://127.0.0.1:8010
 ```
 
-For development run `npm run api` (API on 127.0.0.1:8010) and `npm run dev` (web app on 127.0.0.1:5173) in two terminals.
+For development run `npm run api` (API on 127.0.0.1:8010) and `npm run dev` (web app on 127.0.0.1:5175) in two terminals.
 
 Optional pretrained detector (35.9 MB, Apache-2.0, hash-verified, the only network access the project performs and only when you run it):
 

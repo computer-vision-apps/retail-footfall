@@ -1,6 +1,6 @@
 import { defineConfig } from '@playwright/test';
 
-const PORT = 8765;
+const PORT = 8766;
 // A fresh database for every run, so a test never depends on what an earlier run left behind.
 const DATA_DIR = `.tmp/e2e-${Date.now()}`;
 

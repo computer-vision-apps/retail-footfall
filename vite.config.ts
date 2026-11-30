@@ -7,10 +7,10 @@ export default defineConfig({
   plugins: [react()],
   server: {
     host: '127.0.0.1',
-    port: 5173,
+    port: 5175,
     strictPort: true,
     // changeOrigin rewrites Host to the API's own, which its Host allowlist requires. The Origin header is kept
-    // (http://127.0.0.1:5173) and is on the API's origin allowlist.
+    // (http://127.0.0.1:5175) and is on the API's origin allowlist.
     proxy: {
       '/api': { target: API_TARGET, changeOrigin: true },
       '/health': { target: API_TARGET, changeOrigin: true },

@@ -95,7 +95,7 @@ $env:FOOTFALL_STATIC_DIR = "dist"; npm run serve   # app and API on one port
 Open <http://127.0.0.1:8010>. Stop it with Ctrl+C in that window.
 
 For development with live reload, use two windows: `npm run api` (API on 8010) and `npm run dev` (pages on
-<http://127.0.0.1:5173>).
+<http://127.0.0.1:5175>).
 
 ### Where things are kept, and how to start fresh
 

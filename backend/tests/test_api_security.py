@@ -60,7 +60,7 @@ def test_a_cross_site_write_without_an_origin_is_refused_by_fetch_metadata(api: 
 
 
 def test_the_dev_server_origin_is_allowed(api: Api) -> None:
-    response = api.http.post("/api/v1/sources", json={}, headers={"Origin": "http://127.0.0.1:5173"})
+    response = api.http.post("/api/v1/sources", json={}, headers={"Origin": "http://127.0.0.1:5175"})
     assert response.status_code == 422  # reached validation, so the guard let it through
 
 
