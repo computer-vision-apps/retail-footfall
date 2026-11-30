@@ -15,16 +15,14 @@ from collections.abc import Callable
 
 from footfall.catalog import Catalog, CatalogError, ClipEntry
 from footfall.service.config import CountingConfig
+from footfall.service.detectors import build_detector
 from footfall.service.pipeline import CountingPipeline, FrameResult, PipelineEvent
 from footfall.service.source_config import SourceConfig
 from footfall.settings import Settings
 from footfall.store.db import StoreError
 from footfall.store.repo import LimitError, Repository
-from footfall.version import LEGACY_MOTION_MODEL_VERSION
 from footfall.vision.decode import DecodeError, iter_frames, probe_video
-from footfall.vision.detector import Detector
-from footfall.vision.motion import MotionConfig, MotionDetector
-from footfall.vision.yolox import ModelError, YoloxDetector
+from footfall.vision.yolox import ModelError
 
 log = logging.getLogger("footfall.runner")
 _PROGRESS_FRAMES = 10
@@ -97,11 +95,6 @@ class SessionRunner:
         health = "FAILED" if status == "FAILED" else status
         self._repo.set_health(self._source_id, status=health, last_frame_at=None, error_code=code)
 
-    def _detector(self, config: CountingConfig, model_version: str) -> Detector:
-        if config.detector == "yolox":
-            return YoloxDetector(self._settings.model_path)
-        return MotionDetector(MotionConfig(legacy=model_version == LEGACY_MOTION_MODEL_VERSION))
-
     def _execute(self) -> None:
         session = self._repo.get_session(self._session_id)
         self._source_id = session.source_id
@@ -113,7 +106,10 @@ class SessionRunner:
         config = SourceConfig.from_json(session.line_config_json).to_counting()
         info = probe_video(clip.video_path, self._settings.video_limits)
         pipeline = CountingPipeline(
-            config, (info.width, info.height), info.fps, detector=self._detector(config, session.model_version)
+            config,
+            (info.width, info.height),
+            info.fps,
+            detector=build_detector(session.model_version, self._settings.detector),
         )
         self._loop(pipeline, clip, config)
         if self._cancel.is_set():
@@ -160,6 +156,7 @@ class SessionRunner:
             direction=event.direction.value,
             confidence=event.confidence,
             media_seconds=event.media_seconds,
+            track_hits=event.track_hits,
         )
 
     def _flush(self, pipeline: CountingPipeline, frame_index: int, result: FrameResult) -> None:

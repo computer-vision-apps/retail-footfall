@@ -12,6 +12,7 @@ from footfall.api.deps import Container, get_container
 from footfall.api.errors import ApiError
 from footfall.api.presenters import adjustment_json, event_json, session_json
 from footfall.api.schemas import AdjustmentCreate, SessionCreate
+from footfall.service.detectors import has_scores
 from footfall.store.repo import ConflictError
 
 router = APIRouter(prefix="/api/v1/sessions")
@@ -83,7 +84,8 @@ def events(
         rows, next_cursor = c.repo.list_events(session_id, limit, cursor)
     except ValueError as error:
         raise ApiError(400, "invalid_cursor", "the cursor is not valid") from error
-    return {"items": [event_json(r, session.fps or 0.0) for r in rows], "nextCursor": next_cursor}
+    scored = has_scores(session.model_version)
+    return {"items": [event_json(r, session.fps or 0.0, scored=scored) for r in rows], "nextCursor": next_cursor}
 
 
 @router.get("/{session_id}/timeline")

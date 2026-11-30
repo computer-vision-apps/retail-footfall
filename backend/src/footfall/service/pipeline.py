@@ -32,6 +32,7 @@ class PipelineEvent:
     direction: Direction
     confidence: float
     algorithm_version: str = ALGORITHM_VERSION
+    track_hits: int = 0  # frames the track had been seen when it was counted
 
 
 @dataclass(frozen=True, slots=True)
@@ -169,8 +170,11 @@ class CountingPipeline:
                     continue
                 raw = crossing.frame_index * stride
                 accepted.append(
-                    PipelineEvent(crossing.track_id, raw, raw / self._fps, crossing.direction, crossing.confidence)
-                )
+                    PipelineEvent(
+                        crossing.track_id, raw, raw / self._fps, crossing.direction, crossing.confidence,
+                        track_hits=track.hits,
+                    )
+                )  # fmt: skip
         self.events.extend(accepted)
         return accepted
 

@@ -28,6 +28,8 @@ export interface SessionStart {
   readonly initialOccupancy: number;
   readonly detector: 'motion' | 'yolox';
   readonly speed: number;
+  /** Process every Nth frame; omitted means the server's default for the detector. */
+  readonly stride?: number;
 }
 
 export interface SourceCreate {

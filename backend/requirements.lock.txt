@@ -6,6 +6,7 @@ click==8.5.1
 colorama==0.4.6
 coverage==7.17.2
 fastapi==0.162.4
+flatbuffers==25.12.19
 h11==0.16.0
 httpcore2==2.16.0
 httpx2==2.16.0
@@ -15,11 +16,13 @@ librt==0.16.0
 mypy==2.4.1
 mypy_extensions==1.2.0
 numpy==2.5.4
+onnxruntime==1.32.0
 opencv-python-headless==4.14.0.94
 opentelemetry-api==1.45.2
 packaging==26.3
 pathspec==1.1.1
 pluggy==1.7.0
+protobuf==7.36.2
 psutil==7.2.2
 pydantic==2.14.3
 pydantic_core==2.50.4

@@ -87,8 +87,8 @@
         "start.initialHelp": "Occupancy is a running total of entries minus exits, so it needs a starting value. Leave it at 0 if you do not know.",
         "start.initialInvalid": "Enter a whole number between -100000 and 100000.",
         "start.detector": "Detector",
-        "start.detector.motion": "Motion (background subtraction)",
-        "start.detector.yolox": "Pretrained person detector (needs a download)",
+        "start.detector.motion": "Classical baseline (background subtraction)",
+        "start.detector.yolox": "Person detector (YOLOX-s, recommended)",
         "start.speed": "Playback speed",
         "start.speed.times": "{n} times real time",
         "start.speed.max": "As fast as possible",
@@ -131,7 +131,6 @@
         "events.direction": "Direction",
         "events.in": "Entered",
         "events.out": "Exited",
-        "events.confidence": "Track confidence",
         "events.frame": "Frame",
         "calibration.heading": "Calibration",
         "calibration.intro": "Choose a sample clip and place the doorway line across the entrance. A person counts when they move from one side of the line to the other. Drag the two end points, use the arrow keys on a focused end point, or type exact positions.",
@@ -311,7 +310,15 @@
         "player.speed": "Speed",
         "player.rate": "{rate}×",
         "player.position": "{now} s of {total} s",
-        "overlay.in": "IN"
+        "overlay.in": "IN",
+        "events.score": "Detector score",
+        "events.hits": "Frames tracked",
+        "events.noScore": "—",
+        "start.detectorHelp": "The person detector is a pretrained neural network and works on real video. The classical baseline only looks for moving pixels: it is fast but merges people who walk together and loses people who stop.",
+        "start.stride": "Frames to analyse",
+        "start.stride.auto": "Recommended for this detector",
+        "start.stride.every": "{n, plural, =1 {Every frame} other {One frame in #}}",
+        "start.strideHelp": "Skipping frames makes the person detector faster on a slow computer. Fast walkers may then be missed, because the counter sees fewer positions of each person."
       }
     }
   }

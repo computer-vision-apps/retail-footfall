@@ -6,6 +6,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
+from footfall.service.detectors import DetectorSettings
 from footfall.vision.decode import VideoLimits
 
 _DEV_ORIGINS = ("http://127.0.0.1:5175", "http://localhost:5175")
@@ -63,6 +64,7 @@ class Settings:
     static_dir: Path | None
     results_path: Path
     model_path: Path
+    detector: DetectorSettings
     max_concurrent_sessions: int
     max_sessions: int
     max_events_per_session: int
@@ -94,6 +96,12 @@ class Settings:
                 read.text("FOOTFALL_RESULTS_PATH", str(base / "evaluation" / "results" / "results.json"))
             ),
             model_path=Path(read.text("FOOTFALL_MODEL_PATH", str(model))),
+            detector=DetectorSettings(
+                model_path=Path(read.text("FOOTFALL_MODEL_PATH", str(model))),
+                score_threshold=read.number("FOOTFALL_DETECTOR_SCORE", 0.3, 0.05, 0.95),
+                nms_threshold=read.number("FOOTFALL_DETECTOR_NMS", 0.45, 0.1, 0.95),
+                threads=read.integer("FOOTFALL_DETECTOR_THREADS", 4, 1, 32),
+            ),
             max_concurrent_sessions=read.integer("FOOTFALL_MAX_CONCURRENT_SESSIONS", 2, 1, 8),
             max_sessions=read.integer("FOOTFALL_MAX_SESSIONS", 1000, 1, 100_000),
             max_events_per_session=read.integer("FOOTFALL_MAX_EVENTS_PER_SESSION", 100_000, 1, 1_000_000),

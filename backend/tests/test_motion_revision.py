@@ -18,7 +18,7 @@ from footfall.version import (
     ALGORITHM_VERSION,
     LEGACY_ALGORITHM_VERSION,
     LEGACY_MOTION_MODEL_VERSION,
-    MOTION_MODEL_VERSION,
+    REVISED_MOTION_MODEL_VERSION,
 )
 from footfall.vision.motion import MotionConfig, MotionDetector
 
@@ -26,7 +26,10 @@ from footfall.vision.motion import MotionConfig, MotionDetector
 @pytest.mark.parametrize("scene", development(), ids=lambda scene: scene.scene_id)
 def test_encoded_regressions_resolve_noise_and_adjacent_walkers(scene: SceneSpec, tmp_path: Path) -> None:
     frames = load_frames(write_scene(scene, tmp_path))
-    revised = CountingPipeline(BASE, (scene.width, scene.height), scene.fps)
+    revised = CountingPipeline(  # the v0.1 revision, with its renderer-specific pair split
+        BASE, (scene.width, scene.height), scene.fps,
+        detector=MotionDetector(MotionConfig(pair_split=True, fill_confidence=True)),
+    )  # fmt: skip
     legacy = CountingPipeline(
         BASE, (scene.width, scene.height), scene.fps, detector=MotionDetector(MotionConfig(legacy=True))
     )
@@ -49,7 +52,7 @@ def test_encoded_regressions_resolve_noise_and_adjacent_walkers(scene: SceneSpec
 # Scenario [REL-02] (docs/test-scenarios.md)
 @pytest.mark.parametrize(
     ("model", "algorithm", "expected"),
-    [(LEGACY_MOTION_MODEL_VERSION, LEGACY_ALGORITHM_VERSION, 1), (MOTION_MODEL_VERSION, ALGORITHM_VERSION, 2)],
+    [(LEGACY_MOTION_MODEL_VERSION, LEGACY_ALGORITHM_VERSION, 1), (REVISED_MOTION_MODEL_VERSION, ALGORITHM_VERSION, 2)],
 )
 def test_replay_keeps_the_persisted_detector_and_event_identity(
     model: str, algorithm: str, expected: int, tmp_path: Path

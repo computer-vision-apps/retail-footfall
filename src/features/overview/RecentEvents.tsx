@@ -48,7 +48,8 @@ export function RecentEvents({ api, sessionId, timeZone, countKey }: Props): Rea
               <tr>
                 <th scope="col">{t('events.time')}</th>
                 <th scope="col">{t('events.direction')}</th>
-                <th scope="col" className="num">{t('events.confidence')}</th>
+                <th scope="col" className="num">{t('events.score')}</th>
+                <th scope="col" className="num">{t('events.hits')}</th>
                 <th scope="col" className="num">{t('events.frame')}</th>
               </tr>
             </thead>
@@ -57,7 +58,10 @@ export function RecentEvents({ api, sessionId, timeZone, countKey }: Props): Rea
                 <tr key={event.eventId}>
                   <td className="mono">{clipTime(event, timeZone, locale)}</td>
                   <td>{t(event.direction === 'IN' ? 'events.in' : 'events.out')}</td>
-                  <td className="num">{Math.round(event.confidence * 100)}%</td>
+                  <td className="num">
+                    {event.detectorScore === null ? t('events.noScore') : event.detectorScore.toFixed(2)}
+                  </td>
+                  <td className="num">{event.trackHits ?? t('events.noScore')}</td>
                   <td className="num">{event.frameIndex}</td>
                 </tr>
               ))}

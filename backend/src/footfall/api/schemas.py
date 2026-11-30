@@ -70,7 +70,7 @@ class SourceCreate(_Strict):
 class SessionCreate(_Strict):
     sourceId: str = Field(min_length=1, max_length=64)
     initialOccupancy: int = Field(0, ge=-100_000, le=100_000)
-    detector: Literal["motion", "yolox"] = "motion"
+    detector: Literal["motion", "yolox"] = "yolox"
     stride: int | None = Field(None, ge=1, le=8)
     speed: float = Field(0.0, ge=0, le=64)
 

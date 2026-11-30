@@ -51,11 +51,13 @@ def session_json(row: SessionRow) -> dict[str, Any]:
     }
 
 
-def event_json(row: EventRow, fps: float) -> dict[str, Any]:
+def event_json(row: EventRow, fps: float, *, scored: bool) -> dict[str, Any]:
     """Track IDs are ephemeral working data and are deliberately not part of the public contract.
 
     ``mediaSeconds`` is where the crossing happened in the clip. It is what a person can check against the video;
     ``occurredAt`` is the run start plus that offset, so for a run played faster than real time it lies in the future.
+    ``detectorScore`` is the detector's own score for the person, or null when the detector has none (background
+    subtraction). ``trackHits`` is how many frames the person had been followed when they were counted.
     """
     return {
         "eventId": row.event_id,
@@ -63,7 +65,8 @@ def event_json(row: EventRow, fps: float) -> dict[str, Any]:
         "occurredAt": row.occurred_at_utc,
         "mediaSeconds": round(row.frame_index / fps, 2) if fps > 0 else None,
         "frameIndex": row.frame_index,
-        "confidence": round(row.confidence, 3),
+        "detectorScore": round(row.confidence, 3) if scored else None,
+        "trackHits": row.track_hits,
         "algorithmVersion": row.algorithm_version,
     }
 

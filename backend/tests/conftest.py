@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 from footfall.catalog import Catalog
 from footfall.domain.geometry import EntrySide
 from footfall.service.config import LineConfig
+from footfall.service.detectors import model_version
 from footfall.service.manager import SessionManager
 from footfall.service.source_config import SourceConfig
 from footfall.settings import Settings
@@ -58,8 +59,10 @@ class Stack:
         config = SourceConfig.from_json(self.repo.get_source(source_id).config_json)
         snapshot = SourceConfig(config.line, config.anchor, config.band_fraction, config.min_track_frames,
                                 config.min_confidence, detector, config.stride)  # fmt: skip
-        session = self.repo.create_session(source_id=source_id, initial_occupancy=0, model_version=detector,
-                                           line_config_json=snapshot.to_json(), speed=speed)  # fmt: skip
+        session = self.repo.create_session(
+            source_id=source_id, initial_occupancy=0, model_version=model_version(detector),
+            line_config_json=snapshot.to_json(), speed=speed,
+        )  # fmt: skip
         return session.session_id
 
     def wait(self, session_id: str, timeout: float = 60.0) -> str:
@@ -120,7 +123,8 @@ class Api:
         return dict(response.json())
 
     def make_session(self, source_id: str, **overrides: object) -> dict[str, Any]:
-        response = self.http.post("/api/v1/sessions", json={"sourceId": source_id, "initialOccupancy": 0, **overrides})
+        body = {"sourceId": source_id, "initialOccupancy": 0, "detector": "motion", **overrides}
+        response = self.http.post("/api/v1/sessions", json=body)
         assert response.status_code == 202, response.text
         return dict(response.json())
 

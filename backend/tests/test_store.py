@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from footfall.store.db import Database, SchemaTooNewError, StoreError
+from footfall.store.db import Database, SchemaTooNewError, StoreError, latest_version
 from footfall.store.repo import ConflictError, LimitError, NotFoundError, Repository
 
 LINE = '{"line":{"ax":0.6,"ay":0.42,"bx":0.4,"by":0.98,"entrySide":"left"}}'
@@ -55,7 +55,7 @@ def test_migrating_twice_is_a_no_op(tmp_path: Path) -> None:
     database.migrate()
     database.migrate()
     with database.connect() as conn:
-        assert conn.execute("pragma user_version").fetchone()[0] == 1
+        assert conn.execute("pragma user_version").fetchone()[0] == latest_version()
 
 
 def test_a_database_from_a_newer_app_is_refused_not_downgraded(tmp_path: Path) -> None:

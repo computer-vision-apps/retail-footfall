@@ -22,7 +22,7 @@ function Seed({ children }: { readonly children: ReactNode }): ReactNode {
 
 const event = (id: string, direction: 'IN' | 'OUT', frame: number) => ({
   eventId: id, direction, occurredAt: '2026-11-10T12:00:05.000Z', frameIndex: frame, mediaSeconds: frame / 12,
-  confidence: 0.82, algorithmVersion: 'crossing-v1',
+  detectorScore: 0.82, trackHits: 9, algorithmVersion: 'crossing-v1',
 });
 
 const base: Route[] = [
@@ -71,8 +71,22 @@ describe('Overview', () => {
     await userEvent.selectOptions(screen.getByLabelText('Playback speed'), '16');
     await userEvent.click(screen.getByRole('button', { name: 'Start counting' }));
     await waitFor(() => expect(bodies).toHaveLength(1));
-    expect(bodies[0]).toEqual({ sourceId: 'src-1', initialOccupancy: 12, detector: 'motion', speed: 16 });
+    expect(bodies[0]).toEqual({ sourceId: 'src-1', initialOccupancy: 12, detector: 'yolox', speed: 16 });
     expect((await screen.findAllByText('7'))[0]).toBeInTheDocument();
+  });
+
+  it('[RUN-01] can analyse one frame in N with the classical baseline', async () => {
+    const bodies: unknown[] = [];
+    const routes: Route[] = [
+      { method: 'POST', match: '/api/v1/sessions', respond: (_u, init) => { bodies.push(JSON.parse(bodyText(init))); return json(session({ sessionId: 'ses-2', status: 'RUNNING' }), { status: 202 }); } },
+      ...base,
+    ];
+    renderApp(<Overview onNavigate={vi.fn()} />, apiFor(routes));
+    await userEvent.selectOptions(await screen.findByLabelText('Detector'), 'motion');
+    await userEvent.selectOptions(screen.getByLabelText('Frames to analyse'), 'One frame in 3');
+    await userEvent.click(screen.getByRole('button', { name: 'Start counting' }));
+    await waitFor(() => expect(bodies).toHaveLength(1));
+    expect(bodies[0]).toMatchObject({ detector: 'motion', stride: 3 });
   });
 
   it('[RUN-02] will not start with an invalid starting occupancy', async () => {

@@ -15,12 +15,12 @@ from footfall.evaluation.events import EventRecord
 from footfall.evaluation.metrics import count_errors, match_events
 from footfall.evaluation.runner import TOLERANCE_SECONDS
 from footfall.evaluation.truthfile import TruthError, load_truth
+from footfall.service.detectors import model_version
 from footfall.service.manager import SessionManager
 from footfall.service.source_config import SourceConfig
 from footfall.settings import Settings
 from footfall.store.records import SessionRow
 from footfall.store.repo import ConflictError, LimitError, Repository, iso, utcnow
-from footfall.version import MOTION_MODEL_VERSION
 
 MAX_BUCKETS = 500
 _FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
@@ -58,7 +58,7 @@ class SessionService:
             track_id_ttl_hours=self._settings.track_id_ttl_hours, retention_days=self._settings.retention_days
         )
         session = self._repo.create_session(
-            source_id=source_id, initial_occupancy=initial_occupancy, model_version=_model_id(detector),
+            source_id=source_id, initial_occupancy=initial_occupancy, model_version=model_version(detector),
             line_config_json=snapshot.to_json(), speed=speed,
         )  # fmt: skip
         try:
@@ -205,7 +205,3 @@ class SessionService:
             found += [EventRecord(e.frame_index, Direction(e.direction)) for e in page]
             if cursor is None:
                 return found
-
-
-def _model_id(detector: str) -> str:
-    return "yolox-s-2022nov" if detector == "yolox" else MOTION_MODEL_VERSION

@@ -18,7 +18,8 @@ def finished_session(api: Api, **session_overrides: object) -> tuple[str, str]:
 # Scenario [RUN-01] (docs/test-scenarios.md)
 def test_starting_a_session_returns_202_and_it_runs_to_completion(api: Api) -> None:
     source = api.make_source()
-    response = api.http.post("/api/v1/sessions", json={"sourceId": source["sourceId"], "initialOccupancy": 3})
+    body = {"sourceId": source["sourceId"], "initialOccupancy": 3, "detector": "motion"}
+    response = api.http.post("/api/v1/sessions", json=body)
     assert response.status_code == 202
     assert response.headers["location"].startswith("/api/v1/sessions/")
     summary = api.wait(response.json()["sessionId"])
@@ -54,6 +55,23 @@ def test_a_fast_run_reports_each_crossing_as_time_into_the_clip(api: Api) -> Non
     assert all(0 <= seconds <= summary["mediaSeconds"] for seconds in clip_times)
     assert all(abs(e["mediaSeconds"] - e["frameIndex"] / fps) < 0.02 for e in events)
     assert summary["lastEventMediaSeconds"] == clip_times[-1]
+
+
+def test_events_report_track_age_and_no_score_for_background_subtraction(api: Api) -> None:
+    """The fill ratio of a motion blob is not a confidence, so the API never presents it as one."""
+    _, session_id = finished_session(api, speed=0)
+    events = api.http.get(f"/api/v1/sessions/{session_id}/events").json()["items"]
+    assert events
+    assert all(event["detectorScore"] is None for event in events)
+    assert all(isinstance(event["trackHits"], int) and event["trackHits"] >= 1 for event in events)
+    assert all("confidence" not in event for event in events)
+
+
+def test_the_pretrained_detector_is_the_default_and_needs_its_model(api: Api) -> None:
+    source = api.make_source()
+    response = api.http.post("/api/v1/sessions", json={"sourceId": source["sourceId"]})
+    assert response.status_code == 409
+    assert "model" in response.json()["error"]["message"]
 
 
 def test_a_run_without_crossings_has_no_last_crossing_time(api: Api) -> None:
@@ -208,7 +226,7 @@ def test_stop_is_idempotent_and_resume_is_only_for_interrupted_sessions(api: Api
 def test_the_number_of_running_sessions_is_capped_with_a_429(api: Api) -> None:
     source = api.make_source()
     ids = [api.make_session(source["sourceId"], speed=1)["sessionId"] for _ in range(2)]
-    over = api.http.post("/api/v1/sessions", json={"sourceId": source["sourceId"], "initialOccupancy": 0, "speed": 1})
+    over = api.http.post("/api/v1/sessions", json={"sourceId": source["sourceId"], "speed": 1, "detector": "motion"})
     assert over.status_code == 429
     assert over.json()["error"]["code"] == "limit_reached"
     for session_id in ids:

@@ -25,7 +25,7 @@ function Seed({ children }: { readonly children: ReactNode }): ReactNode {
 
 const crossing = (id: string, direction: 'IN' | 'OUT', frame: number) => ({
   eventId: id, direction, occurredAt: '2026-11-10T12:00:40.000Z', frameIndex: frame, mediaSeconds: frame / 12,
-  confidence: 0.8, algorithmVersion: 'crossing-v1',
+  detectorScore: 0.82, trackHits: 9, algorithmVersion: 'crossing-v1',
 });
 
 const base: Route[] = [

@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from footfall.store.backup import REQUIRED_TABLES, BackupError, backup, main, restore, verify
-from footfall.store.db import Database, SchemaTooNewError
+from footfall.store.db import Database, SchemaTooNewError, latest_version
 from footfall.store.repo import Repository
 
 LINE = '{"line":{"ax":0.6,"ay":0.42,"bx":0.4,"by":0.98,"entrySide":"left"}}'
@@ -48,7 +48,7 @@ def test_a_backup_is_one_verified_file_with_the_same_contents(
     path, repo, session_id = live
     report = backup(path, tmp_path / "out" / "copy.db")
     assert report.file == "copy.db"
-    assert report.schema_version == 1
+    assert report.schema_version == latest_version()
     assert report.rows["crossing_events"] == 6
     assert report.rows.keys() >= REQUIRED_TABLES
     assert sorted(p.name for p in (tmp_path / "out").iterdir()) == ["copy.db"]  # no log files, no temporary leftovers

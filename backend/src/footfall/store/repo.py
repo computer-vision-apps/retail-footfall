@@ -195,9 +195,10 @@ class Repository:  # ruff: ignore[too-many-public-methods] - the one persistence
             ).rowcount
 
     # ---- events --------------------------------------------------------------------------------------------
-    def insert_event(
+    # Keyword-only fields of one event row; a wrapper object would only rename them.
+    def insert_event(  # ruff: ignore[too-many-arguments]
         self, session_id: str, *, frame_index: int, track_id: int, direction: str, confidence: float,
-        media_seconds: float,
+        media_seconds: float, track_hits: int | None = None,
     ) -> bool:  # fmt: skip
         """Idempotent: the event ID is derived from its identity, so replaying a frame cannot add a second row."""
         event_id = str(uuid.uuid5(_EVENT_NAMESPACE, f"{session_id}:{frame_index}:{track_id}:{direction}"))
@@ -209,9 +210,9 @@ class Repository:  # ruff: ignore[too-many-public-methods] - the one persistence
         )
         with self._db.connect() as conn:
             cursor = conn.execute(
-                "INSERT OR IGNORE INTO crossing_events VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "INSERT OR IGNORE INTO crossing_events VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (event_id, session_id, session.source_id, track_id, direction, occurred, frame_index,
-                 confidence, algorithm),
+                 confidence, algorithm, track_hits),
             )  # fmt: skip
             if cursor.rowcount == 0:
                 return False
@@ -367,5 +368,5 @@ def _session(row: sqlite3.Row) -> SessionRow:
 def _event(row: sqlite3.Row) -> EventRow:
     return EventRow(
         row["event_id"], row["session_id"], row["track_ephemeral_id"], row["direction"], row["occurred_at_utc"],
-        row["frame_index"], row["confidence"], row["algorithm_version"],
+        row["frame_index"], row["confidence"], row["algorithm_version"], row["track_hits"],
     )  # fmt: skip

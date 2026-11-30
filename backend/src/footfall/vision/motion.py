@@ -1,8 +1,12 @@
 """Classical baseline: background subtraction (MOG2) and contours.
 
-Known weaknesses, all measured in docs/architecture.md: a person who stops is absorbed into the background,
-people who overlap merge into one blob, and a global lighting change fools the model until it re-learns.
-Frames that cannot be judged are reported as unusable rather than as empty scenes.
+Known weaknesses: a person who stops is absorbed into the background, people who overlap merge into one blob, and
+a global lighting change fools the model until it re-learns. Frames that cannot be judged are reported as unusable
+rather than as empty scenes.
+
+Background subtraction has no notion of how sure it is, so its detections carry no score: their confidence is
+fixed at 1.0 and the interface shows "no score". Runs recorded by v0.1 used the blob's fill ratio instead and
+a pair split tuned to the synthetic renderer; both are kept only to replay those runs exactly.
 """
 
 from dataclasses import dataclass
@@ -39,6 +43,8 @@ class MotionConfig:
     # match the floor) so a single walker is not reported as two stacked boxes.
     close_height_fraction: float = 0.08
     legacy: bool = False  # reproduce persisted motion-mog2-v1 sessions on restart
+    pair_split: bool = False  # reproduce motion-mog2-v2 sessions: split two heads found in one blob
+    fill_confidence: bool = False  # reproduce v1/v2 sessions: report the fill ratio as a "confidence"
 
     def __post_init__(self) -> None:
         valid = (
@@ -146,12 +152,12 @@ class MotionDetector:
             if area < minimum or h < min_height:
                 continue
             fill = min(area / max(w * h, 1), 1.0)
-            confidence = round(0.5 + 0.5 * fill, 3)
+            confidence = round(0.5 + 0.5 * fill, 3) if self._config.fill_confidence else 1.0
             box = Box(float(x), float(y), float(x + w), float(y + h))
             # Seed the split from the mask before closing can bridge the upper silhouettes.
             pair = (
                 []
-                if self._config.legacy
+                if self._config.legacy or not self._config.pair_split
                 else _split_pair(
                     cleaned[y : y + h, x : x + w],
                     foreground[y : y + h, x : x + w],

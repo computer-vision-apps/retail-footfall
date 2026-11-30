@@ -118,7 +118,10 @@ export const eventSchema = z.object({
   occurredAt: z.string(),
   mediaSeconds: z.number().nullable(),
   frameIndex: z.number(),
-  confidence: z.number(),
+  /** The detector's own score, or null for a detector without one (background subtraction). */
+  detectorScore: z.number().nullable(),
+  /** Frames the person had been followed when counted; null for runs recorded before v0.2. */
+  trackHits: z.number().nullable(),
   algorithmVersion: z.string(),
 });
 export type CrossingEvent = z.infer<typeof eventSchema>;

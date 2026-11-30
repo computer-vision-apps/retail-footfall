@@ -29,6 +29,12 @@ def test_environment_values_are_read_and_validated(tmp_path: Path) -> None:
     assert (settings.port, settings.max_concurrent_sessions, settings.stale_after_seconds) == (9001, 3, 9.0)
 
 
+def test_detector_thresholds_and_threads_are_configurable(tmp_path: Path) -> None:
+    env = {"FOOTFALL_DETECTOR_SCORE": "0.5", "FOOTFALL_DETECTOR_NMS": "0.6", "FOOTFALL_DETECTOR_THREADS": "8"}
+    detector = Settings.from_env(env, root=tmp_path).detector
+    assert (detector.score_threshold, detector.nms_threshold, detector.threads) == (0.5, 0.6, 8)
+
+
 @pytest.mark.parametrize(
     "env",
     [
@@ -37,6 +43,8 @@ def test_environment_values_are_read_and_validated(tmp_path: Path) -> None:
         {"FOOTFALL_PORT": "abc"},
         {"FOOTFALL_MAX_CONCURRENT_SESSIONS": "0"},
         {"FOOTFALL_STALE_AFTER_SECONDS": "-1"},
+        {"FOOTFALL_DETECTOR_SCORE": "1.5"},
+        {"FOOTFALL_DETECTOR_THREADS": "0"},
     ],
 )
 def test_invalid_settings_stop_startup(tmp_path: Path, env: dict[str, str]) -> None:

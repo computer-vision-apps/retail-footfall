@@ -6,6 +6,7 @@ import { useContent } from '../../content/context';
 import { errorText } from '../../lib/errorText';
 
 const SPEEDS = [1, 4, 16, 0] as const;
+const STRIDES = [0, 1, 2, 3, 4] as const; // 0 = the server's default for the chosen detector
 const MAX_OCCUPANCY = 100_000;
 
 interface Props {
@@ -17,20 +18,33 @@ interface Props {
 interface Options {
   readonly detector: 'motion' | 'yolox';
   readonly speed: number;
+  readonly stride: number;
   readonly onDetector: (value: 'motion' | 'yolox') => void;
   readonly onSpeed: (value: number) => void;
+  readonly onStride: (value: number) => void;
 }
 
-function OptionFields({ detector, speed, onDetector, onSpeed }: Options): ReactNode {
+function OptionFields({ detector, speed, stride, onDetector, onSpeed, onStride }: Options): ReactNode {
   const { t } = useContent();
   return (
     <>
       <div className="field">
         <label htmlFor="detector">{t('start.detector')}</label>
-        <select id="detector" value={detector} onChange={(e) => onDetector(e.target.value === 'yolox' ? 'yolox' : 'motion')}>
-          <option value="motion">{t('start.detector.motion')}</option>
+        <select id="detector" value={detector} aria-describedby="detector-help"
+          onChange={(e) => onDetector(e.target.value === 'motion' ? 'motion' : 'yolox')}>
           <option value="yolox">{t('start.detector.yolox')}</option>
+          <option value="motion">{t('start.detector.motion')}</option>
         </select>
+        <p id="detector-help" className="hint">{t('start.detectorHelp')}</p>
+      </div>
+      <div className="field">
+        <label htmlFor="stride">{t('start.stride')}</label>
+        <select id="stride" value={stride} aria-describedby="stride-help" onChange={(e) => onStride(Number(e.target.value))}>
+          {STRIDES.map((s) => (
+            <option key={s} value={s}>{s === 0 ? t('start.stride.auto') : t('start.stride.every', { n: s })}</option>
+          ))}
+        </select>
+        <p id="stride-help" className="hint">{t('start.strideHelp')}</p>
       </div>
       <div className="field">
         <label htmlFor="speed">{t('start.speed')}</label>
@@ -47,8 +61,9 @@ function OptionFields({ detector, speed, onDetector, onSpeed }: Options): ReactN
 export function StartForm({ api, sourceId, onStarted }: Props): ReactNode {
   const { t, has } = useContent();
   const [initial, setInitial] = useState('0');
-  const [detector, setDetector] = useState<'motion' | 'yolox'>('motion');
+  const [detector, setDetector] = useState<'motion' | 'yolox'>('yolox');
   const [speed, setSpeed] = useState<number>(4);
+  const [stride, setStride] = useState<number>(0);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const parsed = Number(initial);
@@ -59,7 +74,8 @@ export function StartForm({ api, sourceId, onStarted }: Props): ReactNode {
     if (!valid) return;
     setBusy(true);
     setProblem(null);
-    api.startSession({ sourceId, initialOccupancy: parsed, detector, speed }).then(
+    const sampling = stride > 0 ? { stride } : {};
+    api.startSession({ sourceId, initialOccupancy: parsed, detector, speed, ...sampling }).then(
       (session) => { setBusy(false); onStarted(session); },
       (failure: unknown) => { setBusy(false); setProblem(errorText(t, has, failure)); },
     );
@@ -74,7 +90,8 @@ export function StartForm({ api, sourceId, onStarted }: Props): ReactNode {
           aria-describedby="initial-help" onChange={(e) => setInitial(e.target.value)} />
         <p id="initial-help" className="hint">{valid ? t('start.initialHelp') : t('start.initialInvalid')}</p>
       </div>
-      <OptionFields detector={detector} speed={speed} onDetector={setDetector} onSpeed={setSpeed} />
+      <OptionFields detector={detector} speed={speed} stride={stride} onDetector={setDetector} onSpeed={setSpeed}
+        onStride={setStride} />
       {problem ? <StatusMessage kind="error">{problem}</StatusMessage> : null}
       <button type="submit" className="primary" disabled={busy || !valid}>
         {busy ? t('common.loading') : t('start.submit')}

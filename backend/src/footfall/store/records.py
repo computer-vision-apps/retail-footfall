@@ -45,6 +45,7 @@ class EventRow:
     frame_index: int
     confidence: float
     algorithm_version: str
+    track_hits: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
