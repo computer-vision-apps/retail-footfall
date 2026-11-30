@@ -58,6 +58,8 @@ def open_session(path: Path, threads: int) -> InferenceSession:
     verify_model(path)
     import onnxruntime  # type: ignore[import-untyped]
 
+    onnxruntime.disable_telemetry_events()  # this app sends nothing anywhere; onnxruntime must not either
+
     options = onnxruntime.SessionOptions()
     options.intra_op_num_threads = threads
     options.inter_op_num_threads = 1

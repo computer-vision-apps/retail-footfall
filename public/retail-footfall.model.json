@@ -325,7 +325,7 @@
         "start.tracker.greedy": "Greedy overlap matching (simplest)",
         "start.trackerHelp": "The tracker links each person's boxes from frame to frame. If it loses someone and picks them up again under a new number, that person can be counted twice.",
         "upload.heading": "Use your own video",
-        "upload.privacy": "MP4 or WebM, up to 1080p and 30 minutes. The video is saved in this app's data folder on the computer running it, and is deleted when you delete the source that uses it. Only upload video you have permission to use.",
+        "upload.privacy": "The video is saved in this app's data folder on the computer running it, and is deleted when you delete the source that uses it. Only upload video you have permission to use.",
         "upload.file": "Video file",
         "upload.name": "Name shown in the clip list",
         "upload.submit": "Upload video",
@@ -381,7 +381,11 @@
         "real.env.logicalCores": "Logical cores",
         "real.env.ramGb": "Memory (GB)",
         "real.env.revision": "Code revision",
-        "real.env.command": "Command"
+        "real.env.command": "Command",
+        "demo.banner": "Public demo: do not upload private video. Anything you upload or count here is deleted within 30 minutes.",
+        "error.rate_limited": "You have started many uploads or runs in a short time. Wait a few minutes and try again.",
+        "error.run_limit": "This run reached the time limit for the public demo and was stopped. Shorter clips finish in time.",
+        "upload.limits": "MP4 or WebM, up to 1080p, {minutes, plural, one {# minute} other {# minutes}} and {megabytes} MB."
       }
     }
   }

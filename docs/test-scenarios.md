@@ -141,6 +141,13 @@ Goal: see how wrong the counter is, against truth that is known exactly.
 | EV-06 | Given Evaluation, then it says which run is being compared. | P2 | UI |
 | EV-07 | Given saved real-footage results, then Evaluation shows them first, per detector and tracker and per clip, with the default marked, before the synthetic fixtures, which are labelled as not real-world accuracy. | P1 | UI, API |
 
+### Public demo (DEMO)
+
+| ID | Scenario | Pri | Tested by |
+| --- | --- | --- | --- |
+| DEMO-01 | Given the public demo, then every page says not to upload private video, cameras are off, and anything uploaded or counted is deleted within 30 minutes. | P1 | UI, API |
+| DEMO-02 | Given a visitor who uploads or starts runs too often, or a server already counting its limit of runs, then the request is refused with 429 and a Retry-After time before any video is read. | P1 | API |
+
 ### Watch the counter work (OV)
 
 | ID | Scenario | Pri | Tested by |

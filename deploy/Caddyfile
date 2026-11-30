@@ -1,0 +1,8 @@
+# Public HTTPS entrance for the demo. Caddy gets and renews the certificate itself.
+{$DEMO_DOMAIN} {
+	encode zstd gzip
+	request_body {
+		max_size 60MB
+	}
+	reverse_proxy app:8010
+}

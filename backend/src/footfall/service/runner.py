@@ -148,13 +148,24 @@ class SessionRunner:
             clip.video_path, self._settings.video_limits, stride=config.stride, max_width=config.max_width
         )
 
+    def _check_caps(self, started: float, cpu_started: float) -> None:
+        """Public demo: one run may not take more than its share of wall-clock or CPU time."""
+        demo = self._settings.demo
+        if demo is None:
+            return
+        wall = time.monotonic() - started > demo.run_max_seconds
+        if wall or time.thread_time() - cpu_started > demo.run_max_cpu_seconds:
+            raise RunnerFailure("run_limit")
+
     def _loop(self, pipeline: CountingPipeline, clip: ClipEntry, config: CountingConfig) -> None:
-        last_flush = time.monotonic()
+        last_flush = started = time.monotonic()
+        cpu_started = time.thread_time()
         frames = self._frames(clip, config)
         last: tuple[int, FrameResult] | None = None
         for processed, frame in enumerate(frames, start=1):
             if self._cancel.is_set():
                 break
+            self._check_caps(started, cpu_started)
             self._pace(frame.media_seconds, frame.index)
             result = pipeline.process(frame)
             for event in result.events:

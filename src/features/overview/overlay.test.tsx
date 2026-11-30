@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useEffect, type ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -48,7 +48,10 @@ describe('Overlay playback', () => {
       </Remember>,
       apiFor([]),
     );
-    expect(await screen.findByLabelText(/The clip, with each tracked person/)).toHaveAttribute('src', 'blob:local-copy');
+    const video = await screen.findByLabelText(/The clip, with each tracked person/);
+    expect(video).toHaveAttribute('src', 'blob:local-copy');
+    fireEvent.error(video); // this browser cannot play the file: fall back to the server's playable copy
+    expect(video).toHaveAttribute('src', '/api/v1/catalog/upload_x/video');
   });
 
   it('says when the overlay is no longer held, and when nothing was counted', async () => {

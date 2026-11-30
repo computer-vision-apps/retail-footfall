@@ -10,6 +10,7 @@ import logging
 import re
 import uuid
 from collections.abc import Awaitable, Callable, MutableMapping
+from dataclasses import dataclass
 from typing import Any, NamedTuple
 
 from starlette.datastructures import Headers
@@ -71,9 +72,9 @@ async def _reject(problem: Problem, cid: str, *, scope: Scope, receive: Receive,
 class _Responder:
     """Adds the security headers and correlation ID to whichever response is sent, and remembers if it started."""
 
-    def __init__(self, send: Send, cid: str, *, no_store: bool) -> None:
+    def __init__(self, send: Send, cid: str, *, no_store: bool, extra: dict[str, str]) -> None:
         self._send = send
-        self._extra = {**_SECURITY_HEADERS, "x-correlation-id": cid}
+        self._extra = {**_SECURITY_HEADERS, **extra, "x-correlation-id": cid}
         if no_store:
             self._extra["cache-control"] = "no-store"
         self.started = False
@@ -103,6 +104,15 @@ def _bounded(receive: Receive, limit: int) -> Receive:
     return limited
 
 
+@dataclass(frozen=True, slots=True)
+class Uploads:
+    """The one path that takes a video body instead of JSON, and its own size bound."""
+
+    paths: frozenset[str] = frozenset()
+    max_bytes: int = 0
+    https_only: bool = False  # served behind HTTPS (public demo): browsers must never come back over plain HTTP
+
+
 class GuardMiddleware:
     def __init__(
         self,
@@ -111,11 +121,11 @@ class GuardMiddleware:
         allowed_hosts: frozenset[str],
         allowed_origins: frozenset[str],
         max_body: int = MAX_BODY_BYTES,
-        upload_paths: frozenset[str] = frozenset(),
-        max_upload: int = 0,
+        uploads: Uploads = Uploads(),  # ruff: ignore[function-call-in-default-argument] - an immutable default
     ) -> None:
         self._app, self._hosts, self._origins, self._max = app, allowed_hosts, allowed_origins, max_body
-        self._uploads, self._max_upload = upload_paths, max_upload
+        self._uploads, self._max_upload = uploads.paths, uploads.max_bytes
+        self._headers = {"strict-transport-security": "max-age=31536000"} if uploads.https_only else {}
 
     def _limit(self, scope: Scope) -> int:
         is_upload = scope["method"] == "POST" and scope["path"] in self._uploads
@@ -129,7 +139,7 @@ class GuardMiddleware:
         raw = headers.get("x-correlation-id", "")
         cid = raw if _SAFE_ID.match(raw) else uuid.uuid4().hex
         scope.setdefault("state", {})["correlation_id"] = cid
-        responder = _Responder(send, cid, no_store=scope["path"].startswith(("/api", "/health")))
+        responder = _Responder(send, cid, no_store=scope["path"].startswith(("/api", "/health")), extra=self._headers)
         problem = self._check(scope, headers)
         if problem is not None:
             await _reject(problem, cid, scope=scope, receive=receive, send=responder.send)

@@ -57,16 +57,23 @@ function CrossingsTable({ timeline, onSeek }: TableProps): ReactNode {
   );
 }
 
+/** The browser's own copy of a clip uploaded from this tab, unless it cannot play that file's codec. */
+function usePlayableSource(api: ApiClient, sampleId: string): { src: string; onError: (() => void) | undefined } {
+  const { localVideos } = useApp();
+  const [localFailed, setLocalFailed] = useState(false);
+  const local = localFailed ? undefined : localVideos.get(sampleId);
+  return { src: local ?? api.videoUrl(sampleId), onError: local ? () => setLocalFailed(true) : undefined };
+}
+
 /**
  * After a run: the clip plays with what the counter saw drawn on top (boxes, short-lived track numbers, trails,
  * the line and a flash on each count). The browser plays its own copy of an uploaded clip when it has one.
  */
 export function OverlayPlayback({ api, sessionId, sampleId, line }: Props): ReactNode {
   const { t } = useContent();
-  const { localVideos } = useApp();
   const tracks = useResource((signal) => api.tracks(sessionId, signal), `tracks:${sessionId}`);
   const timeline = useMemo(() => (tracks.data ? indexTimeline(tracks.data) : null), [tracks.data]);
-  const src = localVideos.get(sampleId) ?? api.videoUrl(sampleId);
+  const { src, onError } = usePlayableSource(api, sampleId);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const playback = usePlayback(videoRef, timeline?.fps ?? 30, src);
   const [showTracks, setShowTracks] = useState(true);
@@ -81,7 +88,8 @@ export function OverlayPlayback({ api, sessionId, sampleId, line }: Props): Reac
   const { width, height } = tracks.data;
   return (
     <div>
-      <VideoStage src={src} label={t('overlay.video')} videoRef={videoRef} draw={draw} width={width} height={height} />
+      <VideoStage src={src} label={t('overlay.video')} videoRef={videoRef} draw={draw} width={width} height={height}
+        onError={onError} />
       <PlaybackControls playback={playback} idPrefix="overlay">
         <span className="check">
           <input id="overlay-toggle" type="checkbox" checked={showTracks} onChange={(e) => setShowTracks(e.target.checked)} />

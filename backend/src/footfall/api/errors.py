@@ -9,6 +9,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from footfall.api.limits import RateLimitedError
 from footfall.catalog import CatalogError
 from footfall.service.cameras import CamerasDisabledError
 from footfall.service.uploads import UploadLimitError
@@ -44,9 +45,13 @@ def correlation_id(request: Request) -> str:
     return str(request.scope.get("state", {}).get("correlation_id", ""))
 
 
+_RETRY_SECONDS = 30  # a run takes about this long to free a slot
+
+
 def error_response(request: Request, status: int, code: str, message: str) -> JSONResponse:
     body = {"error": {"code": code, "message": message, "correlationId": correlation_id(request)}}
-    return JSONResponse(body, status_code=status)
+    headers = {"Retry-After": str(_RETRY_SECONDS)} if status == HTTPStatus.TOO_MANY_REQUESTS else None
+    return JSONResponse(body, status_code=status, headers=headers)
 
 
 def _validation_message(error: RequestValidationError) -> str:
@@ -74,7 +79,14 @@ def register_handlers(app: FastAPI) -> None:
         message = "no such resource" if error.status_code == HTTPStatus.NOT_FOUND else "not allowed"
         return error_response(request, error.status_code, code, message)
 
+    def limited(request: Request, error: Exception) -> JSONResponse:
+        assert isinstance(error, RateLimitedError)
+        response = error_response(request, HTTPStatus.TOO_MANY_REQUESTS, "rate_limited", str(error))
+        response.headers["Retry-After"] = str(error.retry_after)
+        return response
+
     app.add_exception_handler(ApiError, api)
+    app.add_exception_handler(RateLimitedError, limited)
     app.add_exception_handler(RequestValidationError, validation)
     app.add_exception_handler(StarletteHTTPException, http)
     for exception_type, status, code, expose in _MAPPED:

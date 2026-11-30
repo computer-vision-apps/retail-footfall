@@ -14,6 +14,8 @@ interface Props {
   readonly draw: DrawOverlay;
   readonly width: number;
   readonly height: number;
+  /** Called when the browser cannot load or play the video. */
+  readonly onError?: () => void;
 }
 
 /**
@@ -21,7 +23,7 @@ interface Props {
  * and after every seek or step while it is paused. The canvas is decoration for sighted users; the same
  * information is available as text next to the player.
  */
-export function VideoStage({ src, label, videoRef, draw, width, height }: Props): ReactNode {
+export function VideoStage({ src, label, videoRef, draw, width, height, onError }: Props): ReactNode {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const drawRef = useRef(draw);
 
@@ -66,7 +68,7 @@ export function VideoStage({ src, label, videoRef, draw, width, height }: Props)
 
   return (
     <div className="stage" style={{ aspectRatio: `${width} / ${height}` }}>
-      <video ref={videoRef} src={src} aria-label={label} muted playsInline preload="auto" />
+      <video ref={videoRef} src={src} aria-label={label} muted playsInline preload="auto" onError={onError} />
       <canvas ref={canvasRef} width={width} height={height} aria-hidden="true" />
     </div>
   );

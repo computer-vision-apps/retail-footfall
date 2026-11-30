@@ -4,6 +4,7 @@ import datetime
 from collections.abc import Iterator
 from pathlib import Path
 
+import cv2
 import pytest
 from conftest import DOOR, Api
 from fastapi.testclient import TestClient
@@ -37,6 +38,19 @@ def upload(api: Api, data: bytes, name: str = "My door", headers: dict[str, str]
     return dict(response.json())
 
 
+def frame_count(path: Path) -> int:
+    capture = cv2.VideoCapture(str(path))
+    count = 0
+    while capture.grab():
+        count += 1
+    capture.release()
+    return count
+
+
+def api_clip_path(tmp_path: Path, upload_id: str) -> Path:
+    return next((tmp_path / "data" / "uploads").glob(f"{upload_id}.*"))
+
+
 def uploaded_files(tmp_path: Path) -> list[str]:
     folder = tmp_path / "data" / "uploads"
     return sorted(p.name for p in folder.iterdir()) if folder.is_dir() else []
@@ -53,7 +67,11 @@ def test_an_uploaded_video_becomes_a_clip_that_counts_like_a_sample(api: Api, vi
     assert upload_id in {item["sampleId"] for item in listed}
     assert api.http.get(f"/api/v1/catalog/{upload_id}/frame.jpg").headers["content-type"] == "image/jpeg"
     served = api.http.get(f"/api/v1/catalog/{upload_id}/video")
-    assert (served.headers["content-type"], served.content) == ("video/mp4", video)
+    # The test clip is MPEG-4 Part 2, which browsers cannot play, so a VP8 WebM copy is served instead.
+    assert served.headers["content-type"] == "video/webm"
+    copy = tmp_path / "served.webm"
+    copy.write_bytes(served.content)
+    assert frame_count(copy) == frame_count(api_clip_path(tmp_path, upload_id))
     source = api.make_source(sampleId=upload_id)
     assert source["kind"] == "upload"
     session = api.make_session(source["sourceId"])

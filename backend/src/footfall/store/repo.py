@@ -331,6 +331,15 @@ class Repository:  # ruff: ignore[too-many-public-methods] - the one persistence
         with self._db.connect() as conn:
             return int(conn.execute("SELECT count(*) FROM audit_log").fetchone()[0])
 
+    def delete_sources_created_before(self, cutoff: datetime.datetime) -> int:
+        """Public demo housekeeping: drop old sources with all their runs, except ones still counting."""
+        with self._db.connect() as conn:
+            return conn.execute(
+                "DELETE FROM sources WHERE created_at_utc < ? AND source_id NOT IN "
+                "(SELECT source_id FROM count_sessions WHERE status IN ('RUNNING', 'QUEUED'))",
+                (iso(cutoff),),
+            ).rowcount
+
     def purge(self, *, track_id_ttl_hours: float, retention_days: int) -> tuple[int, int]:
         """Forget ephemeral track IDs of ended sessions and delete sessions past retention. Returns both counts."""
         now = self._clock()

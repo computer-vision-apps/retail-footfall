@@ -45,10 +45,11 @@ def config(c: Annotated[Container, Depends(get_container)]) -> dict[str, Any]:
     """What this server allows, so the interface only offers what will work."""
     s = c.settings
     return {
-        "mode": "local",
+        "mode": s.mode,
         "uploads": s.uploads_enabled,
         "cameras": s.cameras_enabled,
         "maxUploadBytes": s.video_limits.max_bytes,
+        "maxUploadSeconds": s.video_limits.max_duration_s,
         "cameraMaxSeconds": s.camera_max_seconds,
     }
 

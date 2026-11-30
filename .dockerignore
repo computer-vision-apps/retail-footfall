@@ -1,0 +1,25 @@
+# Only what the image build needs is sent to Docker.
+**/node_modules
+**/__pycache__
+**/*.egg-info
+.venv
+.cache
+.tmp
+.tmp-*
+data
+dist
+coverage
+test-results
+playwright-report
+.git
+.mypy_cache
+.ruff_cache
+.pytest_cache
+.coverage
+samples/*.mp4
+models/*.onnx
+docs
+evaluation/revision-2
+*.log
+.env
+.env.*

@@ -17,6 +17,8 @@ from footfall.service.source_config import SourceConfig
 from footfall.store.repo import ConflictError
 
 router = APIRouter(prefix="/api/v1/sources")
+# Catalog and licensed stock clips are read-only files: both are stored as "sample" sources.
+_SOURCE_KINDS = {"upload": "upload", "camera": "camera"}
 _IF_MATCH = re.compile(r'^(?:W/)?"(\d{1,9})"$')
 
 
@@ -33,7 +35,7 @@ def create(body: SourceCreate, c: Annotated[Container, Depends(get_container)]) 
     )  # fmt: skip
     row = c.repo.create_source(
         name=body.name, sample_id=body.sampleId, config_json=config.to_json(), timezone=body.timezone,
-        retention_days=body.retentionDays, kind=clip.kind,
+        retention_days=body.retentionDays, kind=_SOURCE_KINDS.get(clip.kind, "sample"),
     )  # fmt: skip
     c.repo.audit(actor="local", action="source.create", resource=row.source_id, detail=row.sample_id)
     return JSONResponse(

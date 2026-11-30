@@ -27,7 +27,10 @@ function NewSourcePanels({ api, config, onAdded }: PanelProps): ReactNode {
   if (!config) return null;
   return (
     <>
-      {config.uploads ? <UploadPanel api={api} onUploaded={onAdded} /> : null}
+      {config.uploads ? (
+        <UploadPanel api={api} onUploaded={onAdded} maxSeconds={config.maxUploadSeconds}
+          maxBytes={config.maxUploadBytes} />
+      ) : null}
       {config.cameras ? (
         <CameraPanel api={api} maxMinutes={Math.round(config.cameraMaxSeconds / 60)} onAdded={onAdded} />
       ) : null}

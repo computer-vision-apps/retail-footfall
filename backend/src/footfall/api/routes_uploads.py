@@ -6,10 +6,11 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 
-from footfall.api.deps import Container, get_container
+from footfall.api.deps import Container, admit, get_container
 from footfall.api.errors import ApiError
 from footfall.api.presenters import clip_json
 from footfall.api.schemas import clean_text
+from footfall.service.playable import playable
 from footfall.service.uploads import CONTENT_TYPES, UploadStore, UploadTooLargeError
 
 router = APIRouter()
@@ -27,6 +28,7 @@ def _store(c: Container) -> UploadStore:
 async def upload(request: Request, c: Dep, name: Annotated[str, Query(min_length=1, max_length=80)]) -> JSONResponse:
     """The body is the video itself (Content-Type video/mp4 or video/webm), read in chunks and never buffered whole."""
     store = _store(c)
+    admit(request, c)  # before a single byte of the body is read
     label = clean_text(name)
     if not label:
         raise ApiError(422, "validation_failed", "name: must not be empty")
@@ -57,11 +59,12 @@ def delete(upload_id: str, c: Dep) -> Response:
 
 
 @router.get("/api/v1/catalog/{sample_id}/video")
-def video(sample_id: str, c: Dep) -> FileResponse:
-    """The clip itself, so the browser can play it under the overlay. Only catalog and uploaded clips are served."""
-    clip = c.media.get(sample_id)
-    if not clip.available:
+async def video(sample_id: str, c: Dep) -> FileResponse:
+    """The clip, so the browser can play it under the overlay (re-encoded once if browsers cannot play its codec)."""
+    clip = await asyncio.to_thread(c.media.get, sample_id)
+    if clip.kind == "camera" or not clip.available:
         raise ApiError(404, "source_unavailable", "the clip is not on this server")
-    c.media.verify(clip)
-    media_type = _MEDIA_TYPES.get(clip.video_path.suffix.lower(), "application/octet-stream")
-    return FileResponse(clip.video_path, media_type=media_type, headers={"Cache-Control": "no-store"})
+    await asyncio.to_thread(c.media.verify, clip)
+    path = await asyncio.to_thread(playable, clip, c.settings.data_dir / "playable", c.settings.video_limits)
+    media_type = _MEDIA_TYPES.get(path.suffix.lower(), "application/octet-stream")
+    return FileResponse(path, media_type=media_type, headers={"Cache-Control": "no-store"})

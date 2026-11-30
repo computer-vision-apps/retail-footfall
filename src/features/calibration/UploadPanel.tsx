@@ -12,6 +12,8 @@ const MAX_NAME = 80;
 interface Props {
   readonly api: ApiClient;
   readonly onUploaded: (clip: Clip) => void;
+  readonly maxSeconds: number;
+  readonly maxBytes: number;
 }
 
 /** A label from the file name: no extension, no path, at most 80 characters. */
@@ -20,7 +22,7 @@ export function nameFromFile(file: File): string {
 }
 
 /** Upload your own MP4 or WebM video. It then appears in the clip list like a sample. */
-export function UploadPanel({ api, onUploaded }: Props): ReactNode {
+export function UploadPanel({ api, onUploaded, maxSeconds, maxBytes }: Props): ReactNode {
   const { t, has } = useContent();
   const { rememberVideo } = useApp();
   const [file, setFile] = useState<File | null>(null);
@@ -55,7 +57,10 @@ export function UploadPanel({ api, onUploaded }: Props): ReactNode {
   return (
     <form className="panel" aria-labelledby="upload-heading" onSubmit={submit} noValidate>
       <h3 id="upload-heading">{t('upload.heading')}</h3>
-      <p className="hint">{t('upload.privacy')}</p>
+      <p className="hint">
+        {t('upload.limits', { minutes: Math.round(maxSeconds / 60), megabytes: Math.round(maxBytes / 1e6) })}{' '}
+        {t('upload.privacy')}
+      </p>
       <div className="field">
         <label htmlFor="upload-file">{t('upload.file')}</label>
         <input id="upload-file" type="file" accept={ACCEPT} onChange={(e) => choose(e.target.files?.[0] ?? null)} />

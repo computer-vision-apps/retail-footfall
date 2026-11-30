@@ -1,0 +1,51 @@
+# Public demo behind Caddy (automatic HTTPS). See docs/deploy.md.
+#   DEMO_DOMAIN=footfall.example.com docker compose up -d --build
+# Without DEMO_DOMAIN set, only the app runs, on http://localhost:8010 (for a local check).
+services:
+  app:
+    build: .
+    image: retail-footfall:demo
+    restart: unless-stopped
+    environment:
+      FOOTFALL_PUBLIC_ORIGIN: ${DEMO_ORIGIN:-http://localhost:8010}
+      # Caddy has a fixed address on the internal network; only it may say who the visitor is.
+      FOOTFALL_TRUSTED_PROXIES: 172.28.0.2
+    ports:
+      - "127.0.0.1:8010:8010"  # reachable only from this machine; Caddy is the public entrance
+    read_only: true
+    tmpfs:
+      - /tmp:size=512m  # the database and uploads live here and disappear on restart
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    cpus: 2
+    mem_limit: 2g
+    pids_limit: 256
+    networks:
+      demo:
+        ipv4_address: 172.28.0.3
+
+  caddy:
+    image: caddy:2
+    profiles: ["https"]  # docker compose --profile https up -d
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DEMO_DOMAIN: ${DEMO_DOMAIN:-}  # the public host name, for example footfall.example.com
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on: [app]
+    networks:
+      demo:
+        ipv4_address: 172.28.0.2
+
+networks:
+  demo:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+
+volumes:
+  caddy-data:

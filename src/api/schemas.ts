@@ -31,7 +31,7 @@ export const clipSchema = z.object({
   /** Only built-in samples have a known true count. */
   expectedIn: z.number().nullable(),
   expectedOut: z.number().nullable(),
-  kind: z.enum(['sample', 'upload']).default('sample'),
+  kind: z.enum(['sample', 'stock', 'upload', 'camera']).default('sample'),
 });
 export type Clip = z.infer<typeof clipSchema>;
 
@@ -43,6 +43,7 @@ export const configSchema = z.object({
   uploads: z.boolean(),
   cameras: z.boolean(),
   maxUploadBytes: z.number(),
+  maxUploadSeconds: z.number().default(1800),
   cameraMaxSeconds: z.number(),
 });
 export type ServerConfig = z.infer<typeof configSchema>;

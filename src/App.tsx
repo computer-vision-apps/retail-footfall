@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { LanguagePicker } from './components/LanguagePicker';
 import { MainNav } from './components/MainNav';
 import { StatusMessage } from './components/StatusMessage';
+import { useResource } from './lib/useResource';
+import { useApp } from './state/AppContext';
 import { useContent } from './content/context';
 import { Annotate } from './features/annotate/Annotate';
 import { Calibration } from './features/calibration/Calibration';
@@ -42,6 +44,15 @@ function useFocusHeading(tab: Tab): void {
   }, [tab]);
 }
 
+/** On a public demo server, every page says so before anything else. */
+function DemoBanner(): ReactNode {
+  const { t } = useContent();
+  const { api } = useApp();
+  const server = useResource((signal) => api.config(signal), 'config');
+  if (server.data?.mode !== 'demo') return null;
+  return <p className="demo-banner" role="note">{t('demo.banner')}</p>;
+}
+
 export function App(): ReactNode {
   const { t, loadProblem, retryLoad } = useContent();
   const [tab, setTab] = useState<Tab>('overview');
@@ -59,6 +70,7 @@ export function App(): ReactNode {
       >
         {t('app.skip')}
       </a>
+      <DemoBanner />
       <header className="app-header">
         <div>
           <h1>{t('app.title')}</h1>

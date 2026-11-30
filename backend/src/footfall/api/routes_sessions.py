@@ -8,7 +8,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 
-from footfall.api.deps import Container, get_container
+from footfall.api.deps import Container, admit, get_container
 from footfall.api.errors import ApiError
 from footfall.api.presenters import adjustment_json, event_json, session_json
 from footfall.api.schemas import AdjustmentCreate, SessionCreate
@@ -23,7 +23,8 @@ Dep = Annotated[Container, Depends(get_container)]
 
 
 @router.post("", status_code=202)
-def create(body: SessionCreate, c: Dep) -> JSONResponse:
+def create(body: SessionCreate, request: Request, c: Dep) -> JSONResponse:
+    admit(request, c)  # before any video is opened
     session = c.sessions.create(
         source_id=body.sourceId, initial_occupancy=body.initialOccupancy, detector=body.detector,
         stride=body.stride, speed=body.speed, tracker=body.tracker,

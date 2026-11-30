@@ -9,15 +9,18 @@ from footfall.service.uploads import PREFIX, UploadStore
 
 
 class MediaLibrary:
-    def __init__(self, catalog: Catalog, uploads: UploadStore, cameras: CameraRegistry) -> None:
+    def __init__(
+        self, catalog: Catalog, uploads: UploadStore, cameras: CameraRegistry, stock: list[ClipEntry] | None = None
+    ) -> None:
         self._catalog = catalog
+        self._stock = {clip.sample_id: clip for clip in stock or []}
         self._uploads = uploads
         self._cameras = cameras
         self._verified: dict[str, tuple[int, int]] = {}
 
     @property
     def clips(self) -> list[ClipEntry]:
-        return [*self._catalog.clips, *self._uploads.entries(), *self._cameras.entries]
+        return [*self._catalog.clips, *self._stock.values(), *self._uploads.entries(), *self._cameras.entries]
 
     @property
     def problem(self) -> str | None:
@@ -36,7 +39,7 @@ class MediaLibrary:
             return self._uploads.get(sample_id)
         if sample_id.startswith(CAMERA_PREFIX):
             return self._cameras.get(sample_id)
-        return self._catalog.get(sample_id)
+        return self._stock.get(sample_id) or self._catalog.get(sample_id)
 
     def verify(self, clip: ClipEntry) -> None:
         """Samples are checked against the manifest; an upload against the hash taken when it arrived."""
