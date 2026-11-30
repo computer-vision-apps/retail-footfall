@@ -1,6 +1,7 @@
 """Health, the sample catalog, still frames for calibration and the committed measured results."""
 
 import json
+from pathlib import Path
 from typing import Annotated, Any
 
 import cv2
@@ -97,9 +98,7 @@ def frame(
     return Response(bytes(encoded.tobytes()), media_type="image/jpeg", headers={"Cache-Control": "no-store"})
 
 
-@router.get("/api/v1/evaluation/results")
-def results(c: Annotated[Container, Depends(get_container)]) -> JSONResponse:
-    path = c.settings.results_path
+def _results_file(path: Path) -> JSONResponse:
     if not path.is_file():
         raise ApiError(404, "not_available", "no evaluation results have been generated yet")
     if path.stat().st_size > _MAX_RESULTS_BYTES:
@@ -109,3 +108,15 @@ def results(c: Annotated[Container, Depends(get_container)]) -> JSONResponse:
     except (ValueError, OSError) as error:
         raise ApiError(500, "results_unreadable", "the results file is not valid JSON") from error
     return JSONResponse(document)
+
+
+@router.get("/api/v1/evaluation/results")
+def results(c: Annotated[Container, Depends(get_container)]) -> JSONResponse:
+    """The synthetic regression fixtures: drawn figures with scripted truth, not real-world accuracy."""
+    return _results_file(c.settings.results_path)
+
+
+@router.get("/api/v1/evaluation/real")
+def real_results(c: Annotated[Container, Depends(get_container)]) -> JSONResponse:
+    """Measured accuracy on the held-out real clips (python -m footfall.evaluation.realeval)."""
+    return _results_file(c.settings.real_results_path)

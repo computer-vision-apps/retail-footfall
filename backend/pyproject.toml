@@ -24,6 +24,7 @@ dev = [
   "httpx2==2.16.0",
   "motmetrics==1.4.0",  # tracking metrics for the evaluation (MIT); pulls in pandas
   "mypy==2.4.1",
+  "pillow==13.0.0",  # writes the README animation (MIT-CMU)
   "pytest==9.2.0",
   "pytest-cov==7.1.0",
   "ruff==0.17.4",

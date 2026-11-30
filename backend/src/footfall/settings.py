@@ -10,6 +10,7 @@ from pathlib import Path
 from footfall.service.detectors import DetectorSettings
 from footfall.vision.decode import VideoLimits
 
+REAL_RESULTS = Path("evaluation") / "real" / "results" / "test-stride1.json"
 _DEV_ORIGINS = ("http://127.0.0.1:5175", "http://localhost:5175")
 
 
@@ -64,6 +65,7 @@ class Settings:
     samples_dir: Path
     static_dir: Path | None
     results_path: Path
+    real_results_path: Path
     model_path: Path
     detector: DetectorSettings
     max_concurrent_sessions: int
@@ -102,6 +104,7 @@ class Settings:
             results_path=Path(
                 read.text("FOOTFALL_RESULTS_PATH", str(base / "evaluation" / "results" / "results.json"))
             ),
+            real_results_path=Path(read.text("FOOTFALL_REAL_RESULTS_PATH", str(base / REAL_RESULTS))),
             model_path=Path(read.text("FOOTFALL_MODEL_PATH", str(model))),
             detector=DetectorSettings(
                 model_path=Path(read.text("FOOTFALL_MODEL_PATH", str(model))),

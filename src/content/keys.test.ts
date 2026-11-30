@@ -16,7 +16,7 @@ const backend = import.meta.glob('/backend/src/footfall/**/*.py', { query: '?raw
 
 const NAMESPACES =
   'nav|status|freshness|stream|error|overview|picker|start|session|summary|kpi|meta|feed|events|calibration|' +
-  'history|chart|adjust|eval|help|app|language|content|common|annotate|player|overlay|upload|camera|overlay';
+  'history|chart|adjust|eval|help|app|language|content|common|annotate|player|overlay|upload|camera|overlay|real';
 const KEY = new RegExp(`'((?:${NAMESPACES})\\.[A-Za-z0-9_.]+)'`, 'g');
 
 function keysUsed(): Set<string> {

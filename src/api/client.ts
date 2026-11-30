@@ -6,6 +6,7 @@ import {
   configSchema,
   eventPageSchema,
   evaluationSchema,
+  realResultsSchema,
   resultsSchema,
   sessionListSchema,
   sessionSchema,
@@ -119,6 +120,7 @@ export function createApiClient(fetchImpl: typeof fetch = (...args) => fetch(...
     evaluation: (id: string, signal?: AbortSignal): Promise<Evaluation> =>
       read(evaluationSchema, `${sessionPath(id)}/evaluation`, { signal }),
     results: (signal?: AbortSignal): Promise<Results> => read(resultsSchema, '/api/v1/evaluation/results', { signal }),
+    realResults: (signal?: AbortSignal) => read(realResultsSchema, '/api/v1/evaluation/real', { signal }),
     tracks: (id: string, signal?: AbortSignal) => read(trackTimelineSchema, `${sessionPath(id)}/tracks`, { signal }),
     previewUrl: (id: string, tick: number) => `${sessionPath(id)}/preview.jpg?t=${tick}`,
     exportUrl: (id: string) => `${sessionPath(id)}/export.csv`,

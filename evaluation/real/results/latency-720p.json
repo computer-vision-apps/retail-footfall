@@ -1,0 +1,72 @@
+{
+  "clip": "pexels-6641527",
+  "frameSize": [
+    1280,
+    720
+  ],
+  "framesTimed": 150,
+  "milliseconds": {
+    "yolox threads=1": {
+      "p50": 265.85,
+      "p95": 282.07,
+      "mean": 267.4
+    },
+    "yolox threads=2": {
+      "p50": 155.05,
+      "p95": 197.58,
+      "mean": 158.94
+    },
+    "yolox threads=4": {
+      "p50": 111.72,
+      "p95": 132.7,
+      "mean": 112.39
+    },
+    "yolox threads=8": {
+      "p50": 82.3,
+      "p95": 97.02,
+      "mean": 84.64
+    },
+    "motion (classical baseline)": {
+      "p50": 18.88,
+      "p95": 20.74,
+      "mean": 18.7
+    },
+    "track + count (bytetrack)": {
+      "p50": 0.128,
+      "p95": 0.224
+    },
+    "track + count (sort)": {
+      "p50": 0.123,
+      "p95": 0.228
+    },
+    "track + count (greedy)": {
+      "p50": 0.018,
+      "p95": 0.064
+    }
+  },
+  "backgroundCpuPercent": {
+    "before": 36.9,
+    "after": 40.3
+  },
+  "environment": {
+    "countingSources": {
+      "domain/geometry.py": "e543495dd414e864595b016203f46b753a14990b935bda1af6aef3c6a5579624",
+      "domain/crossing.py": "8d9d15b26a93237dbf0453c8f7ae63cc9d739679b52a83d18e9e93acad9e358c",
+      "vision/motion.py": "d0af929610fc94a271bdee3699b13b2c72aa05fa12f6c969a6abb978345be496",
+      "vision/tracker.py": "0e5176a60d27c08191cc19939b439d8339dde5c6b4c5b5a8970e18fd20acf9d6",
+      "service/config.py": "cb618fe91102dcccd3a6da0c0e5c24b703a9c35915f445416652cf08b07282f9",
+      "service/pipeline.py": "670dbd8de1fbd22ee937d7e6407f5b0ff1aaf145d3eee354d8e040692205f7dd"
+    },
+    "date": "2026-11-30T06:30:20+00:00",
+    "command": "python -m footfall.evaluation.latency --clip pexels-6641527 --frames 150 --out evaluation/real/results/latency-720p.json",
+    "revision": "745298a+uncommitted",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+    "logicalCores": 16,
+    "ramGb": 33.5,
+    "gpu": "none used (CPU only)",
+    "python": "3.13.15",
+    "opencv": "4.14.0",
+    "numpy": "2.5.4"
+  }
+}

@@ -139,6 +139,7 @@ Goal: see how wrong the counter is, against truth that is known exactly.
 | EV-04 | Given tuning, held-out and sealed scenes, then their totals are kept apart and never averaged. | P1 | UI, API |
 | EV-05 | Given a corrupt results file, then it is reported, not served. | P2 | UI, API |
 | EV-06 | Given Evaluation, then it says which run is being compared. | P2 | UI |
+| EV-07 | Given saved real-footage results, then Evaluation shows them first, per detector and tracker and per clip, with the default marked, before the synthetic fixtures, which are labelled as not real-world accuracy. | P1 | UI, API |
 
 ### Watch the counter work (OV)
 

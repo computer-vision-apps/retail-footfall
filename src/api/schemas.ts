@@ -259,6 +259,41 @@ export const resultsSchema = z.object({
 });
 export type Results = z.infer<typeof resultsSchema>;
 
+const realClipSchema = z.looseObject({
+  clip: z.string(),
+  predicted: z.object({ in: z.number(), out: z.number() }),
+  counting: z
+    .looseObject({ entry_truth: z.number(), exit_truth: z.number(), missed: z.number(), falseCounts: z.number() })
+    .optional(),
+  detector: z.looseObject({ precision: z.number().nullable(), recall: z.number().nullable() }).optional(),
+  tracking: z.looseObject({ mota: z.number(), idf1: z.number(), id_switches: z.number() }).optional(),
+});
+
+const realRunSchema = z.looseObject({
+  totals: z.looseObject({
+    truth: z.object({ in: z.number(), out: z.number() }),
+    entryAbsError: z.number(),
+    exitAbsError: z.number(),
+    missed: z.number(),
+    falseCounts: z.number(),
+    occupancyDriftMax: z.number().nullable(),
+    meanMota: z.number().nullable(),
+    meanIdf1: z.number().nullable(),
+    idSwitches: z.number(),
+  }),
+  clips: z.array(realClipSchema),
+});
+export type RealRun = z.infer<typeof realRunSchema>;
+
+/** Measured accuracy on the held-out real clips (python -m footfall.evaluation.realeval). */
+export const realResultsSchema = z.looseObject({
+  environment: z.record(z.string(), z.unknown()),
+  split: z.string(),
+  stride: z.number(),
+  results: z.record(z.string(), realRunSchema),
+});
+export type RealResults = z.infer<typeof realResultsSchema>;
+
 export const errorBodySchema = z.object({
   error: z.object({ code: z.string(), message: z.string(), correlationId: z.string().optional() }),
 });
