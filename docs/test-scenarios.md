@@ -140,6 +140,14 @@ Goal: see how wrong the counter is, against truth that is known exactly.
 | EV-05 | Given a corrupt results file, then it is reported, not served. | P2 | UI, API |
 | EV-06 | Given Evaluation, then it says which run is being compared. | P2 | UI |
 
+### Mark crossings for ground truth (AN)
+
+| ID | Scenario | Pri | Tested by |
+| --- | --- | --- | --- |
+| AN-01 | Given a local video, when I mark entries and exits with the buttons or the I and O keys, then each mark is listed in time order and I can remove one. | P1 | UI |
+| AN-02 | Given a saved marks file, when I open it, then its clip, line and marks load; saving needs a clip name and my name. | P2 | UI |
+| AN-03 | Given a file that is not a marks file, when I open it, then nothing is loaded and the page says why. | P2 | UI |
+
 ## 8. Delete and keep data (DEL)
 
 | ID | Scenario | Pri | Tested by |

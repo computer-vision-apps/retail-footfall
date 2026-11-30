@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "clip": "pexels-6641527",
+  "line": { "ax": 0.29, "ay": 0.73, "bx": 0.46, "by": 0.86, "entrySide": "left" },
+  "annotation": {
+    "method": "Marked by the coding assistant (an AI model) from cropped frame strips sampled every 0.2 to 0.33 s with the counting line drawn on each frame. Times are accurate to about half a second.",
+    "annotator": "AI coding assistant (Claude), not yet checked by a person",
+    "date": "2026-11-29",
+    "reviewedByPerson": false,
+    "confidence": "medium"
+  },
+  "events": [
+    { "time_ms": 1900, "direction": "IN" },
+    { "time_ms": 3500, "direction": "IN" },
+    { "time_ms": 12500, "direction": "IN" },
+    { "time_ms": 14200, "direction": "IN" },
+    { "time_ms": 17300, "direction": "OUT" }
+  ]
+}

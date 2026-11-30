@@ -16,21 +16,18 @@
         "common.loading": "Loading…",
         "common.deleteYes": "Delete permanently",
         "common.deleteNo": "Keep it",
-
         "nav.label": "Sections",
         "nav.overview": "Overview",
         "nav.calibration": "Calibration",
         "nav.history": "History",
         "nav.evaluation": "Evaluation",
         "nav.help": "Privacy and limits",
-
         "status.QUEUED": "Waiting to start",
         "status.RUNNING": "Running",
         "status.STOPPED": "Stopped",
         "status.COMPLETED": "Finished",
         "status.FAILED": "Failed",
         "status.INTERRUPTED": "Interrupted",
-
         "freshness.live": "Live",
         "freshness.live.detail": "Frames are arriving now.",
         "freshness.stale": "Stale",
@@ -40,13 +37,11 @@
         "freshness.unknown": "Unknown",
         "freshness.unknown.detail": "There is no current reading. This is not zero traffic.",
         "freshness.silent.detail": "No update has reached this page for several seconds. The app or the connection may have stopped, so these are the last counts received, not the current traffic.",
-
         "stream.connecting": "Connecting to the live feed",
         "stream.live": "Live feed connected",
         "stream.reconnecting": "Reconnecting to the live feed",
         "stream.polling": "Live feed unavailable; checking every two seconds",
         "stream.closed": "Updates stopped because the run ended",
-
         "error.generic": "Something went wrong. Try again.",
         "error.reference": "Reference: {id}.",
         "error.network": "The server could not be reached. Check that the app is running, then try again.",
@@ -81,14 +76,12 @@
         "error.not_available": "That has not been generated yet.",
         "error.results_unreadable": "The saved evaluation results could not be read.",
         "error.method_not_allowed": "That action is not allowed.",
-
         "overview.heading": "Overview",
         "overview.noSources": "There is no counting source yet. A source is a sample clip plus the doorway line you draw on it.",
         "overview.setUp": "Set up a source",
         "picker.source": "Source",
         "picker.session": "Run",
         "picker.noSessions": "No runs yet",
-
         "start.heading": "Start counting",
         "start.initial": "People already inside when the run starts",
         "start.initialHelp": "Occupancy is a running total of entries minus exits, so it needs a starting value. Leave it at 0 if you do not know.",
@@ -104,7 +97,6 @@
         "session.resume": "Resume",
         "session.delete": "Delete this run",
         "session.delete.confirm": "Delete this run and its counts permanently? This cannot be undone.",
-
         "summary.heading": "Counts so far",
         "summary.noData": "No frames have been processed yet, so there is nothing to count. The dashes below mean no data, not zero.",
         "summary.uncertainty": "Every figure here is an estimate from one camera view. People can be missed when they overlap, stand still, or the view is blocked, and the occupancy figure drifts when entries or exits are missed. Nothing here is a verified head count.",
@@ -125,7 +117,6 @@
         "meta.model": "Detector",
         "meta.config": "Doorway line",
         "meta.configValue": "version {version}",
-
         "feed.heading": "What the counter sees",
         "feed.alt": "The latest video frame with the doorway line, the entry arrow and a box and number on each person being tracked.",
         "feed.caption": "This picture only shows what the counter saw. The counts come from the stored crossings, not from this image. Track numbers are temporary and are not stored with your counts.",
@@ -133,7 +124,6 @@
         "feed.gone": "No picture is kept for this run. Pictures are held in memory only, so none survives a restart of the app.",
         "feed.pause": "Pause the picture",
         "feed.resume": "Resume the picture",
-
         "events.heading": "Latest crossings",
         "events.caption": "Latest {shown, plural, one {# crossing} other {# crossings}}, newest first",
         "events.empty": "No crossings have been counted yet.",
@@ -143,7 +133,6 @@
         "events.out": "Exited",
         "events.confidence": "Track confidence",
         "events.frame": "Frame",
-
         "calibration.heading": "Calibration",
         "calibration.intro": "Choose a sample clip and place the doorway line across the entrance. A person counts when they move from one side of the line to the other. Drag the two end points, use the arrow keys on a focused end point, or type exact positions.",
         "calibration.noClips": "No sample clips are available. Run npm run samples to generate them.",
@@ -183,7 +172,6 @@
         "calibration.toOverview": "Go to the overview",
         "calibration.delete": "Delete this source",
         "calibration.delete.confirm": "Delete this source and every run under it permanently? This cannot be undone.",
-
         "context.run": "Showing the run of {source} that started {started} ({status}).",
         "history.heading": "History",
         "history.noSession": "Choose or start a run on the Overview page first.",
@@ -199,7 +187,6 @@
         "chart.entered": "Entered",
         "chart.exited": "Exited",
         "chart.summary": "Bar chart of crossings in {buckets, plural, one {# time bucket} other {# time buckets}}: {entered} entered and {exited} exited in total. The same figures are in the table below.",
-
         "adjust.heading": "Manual corrections",
         "adjust.intro": "If you know the estimate is off, record a correction with a reason. It changes the occupancy estimate only, never the stored crossings, and it is kept as an auditable record.",
         "adjust.amount": "Correction (positive adds people, negative removes)",
@@ -210,7 +197,6 @@
         "adjust.submit": "Record correction",
         "adjust.none": "No corrections have been recorded.",
         "adjust.by": "recorded by {actor} at {time}",
-
         "eval.heading": "Evaluation",
         "eval.intro": "How wrong is the counter? Here its output is compared with ground truth that was scripted into the synthetic clips, so the true answer is known exactly. These clips contain drawn figures, not real people, so the numbers describe this method on these scenes and are not a claim about any real doorway.",
         "eval.session.heading": "This run against the ground truth",
@@ -276,7 +262,6 @@
         "eval.restart.heading": "Stopping and resuming a run",
         "eval.restart.replay": "Replaying the clip from the start after an interruption gave exactly the uninterrupted result at {exact} of {total} interruption points tested.",
         "eval.restart.window": "Restarting only a short window before the interruption gave the exact result at {exact} of {total} points, with {doubled} crossings counted twice and {lost} lost in total. That is why resuming replays from the start.",
-
         "help.heading": "Privacy and limits",
         "help.what.title": "What this does",
         "help.what.body": "It watches a video of a doorway, finds moving people, follows each one for a short time and counts a person when they cross a line you placed. It reports entries, exits and an occupancy estimate. It does not identify anyone.",
@@ -287,7 +272,46 @@
         "help.limits.title": "What the numbers can and cannot tell you",
         "help.limits.body": "Counts are estimates. People who walk close together can be counted as one, someone who stops can fade into the background, and anyone who crosses while the camera is blocked is missed. Occupancy is entries minus exits plus a starting value, so every miss carries forward. One camera cannot tell you how many different people visited, and the measurements here come from drawn figures, so they say nothing certain about a real store.",
         "help.sources.title": "Where the clips and the detector come from",
-        "help.sources.body": "The clips are generated by this project and contain only drawn figures, so there are no rights or consent questions. The optional pretrained detector is YOLOX-s from the OpenCV Zoo under the Apache 2.0 licence, and it is only used if you download it yourself."
+        "help.sources.body": "The clips are generated by this project and contain only drawn figures, so there are no rights or consent questions. The optional pretrained detector is YOLOX-s from the OpenCV Zoo under the Apache 2.0 licence, and it is only used if you download it yourself.",
+        "nav.annotate": "Mark crossings",
+        "annotate.heading": "Mark crossings",
+        "annotate.intro": "Watch a video frame by frame and mark every time a person crosses the doorway line. The marks become the true answer the counter is scored against. The video stays in your browser and is never uploaded.",
+        "annotate.setup": "Video and details",
+        "annotate.chooseVideo": "Video file (MP4 or WebM)",
+        "annotate.openMarks": "Open saved marks to check or continue them (optional)",
+        "annotate.clip": "Clip name, as listed in the evaluation manifest",
+        "annotate.annotator": "Your name or initials",
+        "annotate.fps": "Frames per second of the video (used by the frame step buttons)",
+        "annotate.badFile": "That file is not a marks file saved from this page, so nothing was loaded.",
+        "annotate.noVideo": "Choose a video file to start marking.",
+        "annotate.player": "Video player for marking crossings",
+        "annotate.video": "The chosen video with the doorway line drawn on it",
+        "annotate.markIn": "Mark entry (I)",
+        "annotate.markOut": "Mark exit (O)",
+        "annotate.keys": "Keys while the player has focus: Space plays or pauses, the left and right arrows step one frame, I marks an entry and O marks an exit at the current time.",
+        "annotate.marked": "Marked {direction} at {value} s",
+        "annotate.line": "Doorway line",
+        "annotate.marks": "Your marks",
+        "annotate.noMarks": "No marks yet.",
+        "annotate.marksLabel": "Marked crossings",
+        "annotate.marksCaption": "{count, plural, one {# marked crossing} other {# marked crossings}}, in time order",
+        "annotate.col.time": "Time in the video",
+        "annotate.col.direction": "Direction",
+        "annotate.col.actions": "Actions",
+        "annotate.seconds": "{value} s",
+        "annotate.goTo": "Go to",
+        "annotate.remove": "Remove",
+        "annotate.save": "Save marks file",
+        "annotate.saveNeeds": "Enter a clip name and your name to save.",
+        "annotate.method": "Marked by a person on the Mark crossings page, stepping through the video frame by frame with the doorway line drawn on it.",
+        "player.play": "Play",
+        "player.pause": "Pause",
+        "player.back": "Back one frame",
+        "player.forward": "Forward one frame",
+        "player.speed": "Speed",
+        "player.rate": "{rate}×",
+        "player.position": "{now} s of {total} s",
+        "overlay.in": "IN"
       }
     }
   }

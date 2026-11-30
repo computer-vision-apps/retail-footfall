@@ -1,0 +1,28 @@
+{
+  "frozenOn": "2026-11-29",
+  "rule": "Split by location, never by frames. All clips from one location are in the same split. Chosen before any detector or tracker setting was tuned on real footage.",
+  "dev": [
+    "mot17-02"
+  ],
+  "test": [
+    "mot17-04",
+    "mot17-09",
+    "pexels-6641527",
+    "pexels-6641343",
+    "pexels-37563067",
+    "pexels-39905194",
+    "pexels-4352807",
+    "pexels-3647789"
+  ],
+  "truth": {
+    "mot17-02": "MOT17 gt.txt sha256 2e3ecb488da8886d3200d402b2b08890c6d2879923839444e9b74fa43a551440",
+    "mot17-04": "MOT17 gt.txt sha256 f8cfbe36ef38a2e1857d7ebfe7d754b2355a3ffb9e1f9cedea435e86e4fbc948",
+    "mot17-09": "MOT17 gt.txt sha256 592f0d5b519c03b35bb1578c33d726460f63abb91ea0c515f87e8d6d76be001d",
+    "pexels-6641527": "truth/pexels-6641527.truth.json sha256 9c118211f05bcd7f00be32f6bcdd0db06f35e0a7cb0201b9b6f6f62741ffaa23",
+    "pexels-6641343": "truth/pexels-6641343.truth.json sha256 7bb0948ca483e1aa83f7f6c51462d7dd9ba2c85abd4a96428aff8c9e71296f3a",
+    "pexels-37563067": "truth/pexels-37563067.truth.json sha256 0fd0d6c7cf5b69ad97f1aec48adc6a31f24d0c9dd9fa94259433520f4dcbdab2",
+    "pexels-39905194": "not annotated",
+    "pexels-4352807": "not annotated",
+    "pexels-3647789": "not annotated"
+  }
+}

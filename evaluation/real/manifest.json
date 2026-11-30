@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "mot17Labels": {
+    "url": "https://motchallenge.net/data/MOT17Labels.zip",
+    "sha256": "0aa79322e91583369f42f17c4d79a0b145380d8732487bba59272048dc82b2b9",
+    "bytes": 10107022,
+    "file": "MOT17Labels.zip"
+  },
+  "clips": [
+    {
+      "id": "mot17-02",
+      "kind": "mot17",
+      "split": "dev",
+      "location": "MOT17-02 large square",
+      "title": "People walking around a large square (static camera)",
+      "download": {
+        "url": "https://motchallenge.net/sequenceVideos/MOT17-02-SDP-raw.mp4",
+        "sha256": "d560bc50e1942d5c7335c937c8ac513aa87bb41ea51ae21fa02f661151d5a066",
+        "bytes": 14780307,
+        "file": "MOT17-02-SDP-raw.mp4"
+      },
+      "pageUrl": "https://motchallenge.net/data/MOT17/",
+      "author": "MOTChallenge (Milan, Leal-Taixe, Reid, Roth, Schindler, 2016)",
+      "license": "CC BY-NC-SA 3.0; original footage from vimeo.com/60139361",
+      "line": { "ax": 0.5, "ay": 0.55, "bx": 0.5, "by": 0.98, "entrySide": "left" },
+      "sequence": "MOT17-02-SDP",
+      "scale": 0.5,
+      "note": "Virtual line across the main walking direction. Walking to the right counts as IN."
+    },
+    {
+      "id": "mot17-04",
+      "kind": "mot17",
+      "split": "test",
+      "location": "MOT17-04 pedestrian street at night",
+      "title": "Pedestrian street at night, elevated viewpoint",
+      "download": {
+        "url": "https://motchallenge.net/sequenceVideos/MOT17-04-SDP-raw.mp4",
+        "sha256": "ab0d2fc03bce5e112abe9a173de7a2d70b39875c0af3eca49d6160c6e317e495",
+        "bytes": 14745062,
+        "file": "MOT17-04-SDP-raw.mp4"
+      },
+      "pageUrl": "https://motchallenge.net/data/MOT17/",
+      "author": "MOTChallenge (Milan, Leal-Taixe, Reid, Roth, Schindler, 2016)",
+      "license": "CC BY-NC-SA 3.0",
+      "line": { "ax": 0.08, "ay": 0.6, "bx": 0.62, "by": 0.6, "entrySide": "right" },
+      "sequence": "MOT17-04-SDP",
+      "scale": 0.5,
+      "note": "Virtual line across the street. Walking toward the camera counts as IN."
+    },
+    {
+      "id": "mot17-09",
+      "kind": "mot17",
+      "split": "test",
+      "location": "MOT17-09 shopping street",
+      "title": "Pedestrian street in front of shop entrances, low angle",
+      "download": {
+        "url": "https://motchallenge.net/sequenceVideos/MOT17-09-SDP-raw.mp4",
+        "sha256": "44472faa5643b173fa9b0d4837d3018cd1f5c4a3f13ab4bc9f865cf552022f9d",
+        "bytes": 15326116,
+        "file": "MOT17-09-SDP-raw.mp4"
+      },
+      "pageUrl": "https://motchallenge.net/data/MOT17/",
+      "author": "MOTChallenge (Milan, Leal-Taixe, Reid, Roth, Schindler, 2016)",
+      "license": "CC BY-NC-SA 3.0",
+      "line": { "ax": 0.5, "ay": 0.6, "bx": 0.5, "by": 0.98, "entrySide": "left" },
+      "sequence": "MOT17-09-SDP",
+      "scale": 0.5,
+      "note": "Virtual line across the walkway. Walking to the right counts as IN."
+    },
+    {
+      "id": "pexels-6641527",
+      "kind": "stock",
+      "split": "test",
+      "location": "Grocery store with a mural (Pexels, Casey Whalen)",
+      "title": "People going inside a store with automatic sliding doors",
+      "download": {
+        "url": "https://videos.pexels.com/video-files/6641527/6641527-hd_1280_720_30fps.mp4",
+        "sha256": "b138e803567fa1252a9b5d150709d7ac2ba188bcca7340da8dd79b5db98b0cf9",
+        "bytes": 6769395,
+        "file": "pexels-6641527-720p.mp4"
+      },
+      "pageUrl": "https://www.pexels.com/video/people-going-inside-a-store-with-automatic-sliding-doors-6641527/",
+      "author": "Casey Whalen",
+      "license": "Pexels License (free to use, attribution not required, no redistribution on stock platforms)",
+      "line": { "ax": 0.29, "ay": 0.73, "bx": 0.46, "by": 0.86, "entrySide": "left" },
+      "truth": "pexels-6641527.truth.json",
+      "note": "Line on the door threshold, seen from the side. Walking into the door counts as IN."
+    },
+    {
+      "id": "pexels-6641343",
+      "kind": "stock",
+      "split": "test",
+      "location": "Grocery store with a mural (Pexels, Casey Whalen)",
+      "title": "A person entering a commercial establishment",
+      "download": {
+        "url": "https://videos.pexels.com/video-files/6641343/6641343-hd_1280_720_30fps.mp4",
+        "sha256": "519fee3c87866643705f6b793a02f4e3cb144ed5a99a818f5ce9dcfd9d973cbe",
+        "bytes": 6934919,
+        "file": "pexels-6641343-720p.mp4"
+      },
+      "pageUrl": "https://www.pexels.com/video/a-person-entering-a-commercial-establishment-6641343/",
+      "author": "Casey Whalen",
+      "license": "Pexels License (free to use, attribution not required, no redistribution on stock platforms)",
+      "line": { "ax": 0.2, "ay": 0.86, "bx": 0.85, "by": 0.86, "entrySide": "left" },
+      "truth": "pexels-6641343.truth.json",
+      "note": "Same store as pexels-6641527, filmed from the front. Walking into the door counts as IN."
+    },
+    {
+      "id": "pexels-37563067",
+      "kind": "stock",
+      "split": "test",
+      "location": "Metro station entrance (Pexels, Travel Oyo)",
+      "title": "Commuters at a metro entrance with glass doors",
+      "download": {
+        "url": "https://videos.pexels.com/video-files/37563067/15916706_3840_2160_21fps.mp4",
+        "sha256": "a06c5c434d21345354ce6f64be5239468c277f798983cfc3ec3941ea24816775",
+        "bytes": 36407370,
+        "file": "pexels-37563067-2160p.mp4"
+      },
+      "pageUrl": "https://www.pexels.com/video/commuters-at-dubai-internet-city-metro-entrance-37563067/",
+      "author": "Travel Oyo",
+      "license": "Pexels License (free to use, attribution not required, no redistribution on stock platforms)",
+      "line": { "ax": 0.1, "ay": 0.84, "bx": 0.75, "by": 0.84, "entrySide": "left" },
+      "truth": "pexels-37563067.truth.json",
+      "note": "Glass doors make people behind them faint. Walking into the station counts as IN."
+    },
+    {
+      "id": "pexels-39905194",
+      "kind": "stock",
+      "split": "test",
+      "location": "Discount grocery store entrance (Pexels, Altaf Shah)",
+      "title": "Shoppers entering and leaving a grocery store, black and white",
+      "download": {
+        "url": "https://videos.pexels.com/video-files/39905194/17022334_3840_2160_50fps.mp4",
+        "sha256": "6ec97c560c17ff379e9100e39634cfcfaece20f88e3bd81a82027e5aeeeeb7a9",
+        "bytes": 62419159,
+        "file": "pexels-39905194-2160p.mp4"
+      },
+      "pageUrl": "https://www.pexels.com/video/entrance-at-farmfoods-grocery-store-39905194/",
+      "author": "Altaf Shah",
+      "license": "Pexels License (free to use, attribution not required, no redistribution on stock platforms)",
+      "line": { "ax": 0.2, "ay": 0.93, "bx": 0.86, "by": 0.93, "entrySide": "left" },
+      "note": "Not annotated yet: people are small and the clip contains camera cuts."
+    },
+    {
+      "id": "pexels-4352807",
+      "kind": "stock",
+      "split": "test",
+      "location": "Small shop front in the rain (Pexels, Davron Usmonov)",
+      "title": "People waiting at a shop front while it rains",
+      "download": {
+        "url": "https://videos.pexels.com/video-files/4352807/4352807-hd_1280_720_30fps.mp4",
+        "sha256": "428941dfa83aca3a755dfcf8da13115ff703816dc6d9b1685c887c1300163d2f",
+        "bytes": 4663001,
+        "file": "pexels-4352807-720p.mp4"
+      },
+      "pageUrl": "https://www.pexels.com/video/people-waiting-at-the-shop-front-while-raining-4352807/",
+      "author": "Davron Usmonov",
+      "license": "Pexels License (free to use, attribution not required, no redistribution on stock platforms)",
+      "line": { "ax": 0.45, "ay": 0.76, "bx": 0.6, "by": 0.76, "entrySide": "left" },
+      "note": "Not annotated yet: people stand on the doorstep, a useful hard case."
+    },
+    {
+      "id": "pexels-3647789",
+      "kind": "stock",
+      "split": "test",
+      "location": "City storefront and sidewalk (Pexels, George Morina)",
+      "title": "Pedestrians passing by a storefront",
+      "download": {
+        "url": "https://videos.pexels.com/video-files/3647789/3647789-hd_1280_720_30fps.mp4",
+        "sha256": "c4357bb80c9ba10b46371decef1d36957fb7dc796386fe05703f612dc498cc36",
+        "bytes": 7896173,
+        "file": "pexels-3647789-720p.mp4"
+      },
+      "pageUrl": "https://www.pexels.com/video/pedestrians-passing-by-a-storefront-3647789/",
+      "author": "George Morina",
+      "license": "Pexels License (free to use, attribution not required, no redistribution on stock platforms)",
+      "line": { "ax": 0.5, "ay": 0.7, "bx": 0.5, "by": 1.0, "entrySide": "left" },
+      "note": "Not annotated yet: pass-by traffic on a busy sidewalk rather than a doorway."
+    }
+  ]
+}

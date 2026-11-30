@@ -40,3 +40,5 @@ models/*.part
 .idea/
 Thumbs.db
 .DS_Store
+# downloaded evaluation data (third-party video; never committed)
+.cache/

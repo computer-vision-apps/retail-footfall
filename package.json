@@ -22,6 +22,7 @@
     "lint:backend": "node tools/run-python.mjs -m ruff check backend tools",
     "types:backend": "node tools/run-python.mjs -m mypy backend/src",
     "evaluate": "node tools/run-python.mjs -m footfall.evaluation.revision",
+    "fetch:eval": "node tools/run-python.mjs -m footfall.evaluation.fetch",
     "check": "node tools/check.mjs"
   },
   "dependencies": {

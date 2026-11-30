@@ -7,3 +7,5 @@
 *.onnx binary
 # Fixture bytes are hashed in samples/manifest.json; never let Git rewrite them.
 samples/** -text
+# Truth bytes are hashed in evaluation/real/split.json; never let Git rewrite them.
+evaluation/real/truth/** -text

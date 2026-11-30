@@ -3,14 +3,15 @@ import { LanguagePicker } from './components/LanguagePicker';
 import { MainNav } from './components/MainNav';
 import { StatusMessage } from './components/StatusMessage';
 import { useContent } from './content/context';
+import { Annotate } from './features/annotate/Annotate';
 import { Calibration } from './features/calibration/Calibration';
 import { Evaluation } from './features/evaluation/Evaluation';
 import { HelpView } from './features/help/HelpView';
 import { History } from './features/history/History';
 import { Overview } from './features/overview/Overview';
 
-export type Tab = 'overview' | 'calibration' | 'history' | 'evaluation' | 'help';
-const TABS: readonly Tab[] = ['overview', 'calibration', 'history', 'evaluation', 'help'];
+export type Tab = 'overview' | 'calibration' | 'history' | 'evaluation' | 'annotate' | 'help';
+const TABS: readonly Tab[] = ['overview', 'calibration', 'history', 'evaluation', 'annotate', 'help'];
 
 function currentView(tab: Tab, setTab: (tab: Tab) => void): ReactNode {
   switch (tab) {
@@ -22,6 +23,8 @@ function currentView(tab: Tab, setTab: (tab: Tab) => void): ReactNode {
       return <History />;
     case 'evaluation':
       return <Evaluation />;
+    case 'annotate':
+      return <Annotate />;
     case 'help':
       return <HelpView />;
   }
