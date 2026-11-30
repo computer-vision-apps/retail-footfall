@@ -67,6 +67,14 @@ def test_events_report_track_age_and_no_score_for_background_subtraction(api: Ap
     assert all("confidence" not in event for event in events)
 
 
+def test_a_tracker_can_be_chosen_and_an_unknown_one_is_refused(api: Api) -> None:
+    source = api.make_source()
+    started = api.make_session(source["sourceId"], tracker="sort")
+    assert api.wait(started["sessionId"])["status"] == "COMPLETED"
+    bad = api.http.post("/api/v1/sessions", json={"sourceId": source["sourceId"], "tracker": "magic"})
+    assert bad.status_code == 422
+
+
 def test_the_pretrained_detector_is_the_default_and_needs_its_model(api: Api) -> None:
     source = api.make_source()
     response = api.http.post("/api/v1/sessions", json={"sourceId": source["sourceId"]})

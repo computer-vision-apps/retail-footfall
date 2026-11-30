@@ -4,8 +4,8 @@ from dataclasses import dataclass
 
 from fastapi import Request
 
-from footfall.catalog import Catalog
 from footfall.service.manager import SessionManager
+from footfall.service.media import MediaLibrary
 from footfall.service.sessions import SessionService
 from footfall.service.streams import StreamLimiter
 from footfall.settings import Settings
@@ -16,7 +16,7 @@ from footfall.store.repo import Repository
 class Container:
     settings: Settings
     repo: Repository
-    catalog: Catalog
+    media: MediaLibrary
     manager: SessionManager
     sessions: SessionService
     streams: StreamLimiter

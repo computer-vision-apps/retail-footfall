@@ -8,7 +8,7 @@ from collections.abc import Callable
 from dataclasses import replace
 from typing import Any
 
-from footfall.catalog import Catalog
+from footfall.catalog import ClipLibrary
 from footfall.domain.crossing import Direction
 from footfall.domain.occupancy import estimate_occupancy
 from footfall.evaluation.events import EventRecord
@@ -17,14 +17,13 @@ from footfall.evaluation.runner import TOLERANCE_SECONDS
 from footfall.evaluation.truthfile import TruthError, load_truth
 from footfall.service.detectors import model_version
 from footfall.service.manager import SessionManager
-from footfall.service.source_config import SourceConfig
+from footfall.service.source_config import DEFAULT_TRACKER, SourceConfig
 from footfall.settings import Settings
 from footfall.store.records import SessionRow
 from footfall.store.repo import ConflictError, LimitError, Repository, iso, utcnow
 
 MAX_BUCKETS = 500
 _FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
-_YOLOX_DEFAULT_STRIDE = 3
 _ENDED_FOR_EVALUATION = ("COMPLETED", "STOPPED")
 _EVENT_PAGE = 500
 
@@ -39,7 +38,7 @@ class SessionService:
         self,
         repo: Repository,
         manager: SessionManager,
-        catalog: Catalog,
+        catalog: ClipLibrary,
         settings: Settings,
         *,
         clock: Callable[[], datetime.datetime] = utcnow,
@@ -47,13 +46,18 @@ class SessionService:
         self._repo, self._manager, self._catalog, self._settings, self._clock = repo, manager, catalog, settings, clock
 
     def create(
-        self, *, source_id: str, initial_occupancy: int, detector: str, stride: int | None, speed: float
-    ) -> SessionRow:
+        self, *, source_id: str, initial_occupancy: int, detector: str, stride: int | None, speed: float,
+        tracker: str | None = None,
+    ) -> SessionRow:  # fmt: skip
         source = self._repo.get_source(source_id)
         if detector == "yolox" and not self._settings.model_path.is_file():
             raise ConflictError("the pretrained model is not installed (run tools/fetch_model.py)")
-        chosen = stride if stride is not None else (_YOLOX_DEFAULT_STRIDE if detector == "yolox" else 1)
-        snapshot = replace(SourceConfig.from_json(source.config_json), detector=detector, stride=chosen)
+        # Every frame by default: on the dev clip, one frame in three cost a count (docs/evaluation.md).
+        chosen = stride if stride is not None else 1
+        snapshot = replace(
+            SourceConfig.from_json(source.config_json), detector=detector, stride=chosen,
+            tracker=tracker or DEFAULT_TRACKER[detector],
+        )  # fmt: skip
         self._repo.purge(
             track_id_ttl_hours=self._settings.track_id_ttl_hours, retention_days=self._settings.retention_days
         )

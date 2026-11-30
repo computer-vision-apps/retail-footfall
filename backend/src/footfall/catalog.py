@@ -5,6 +5,7 @@ import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Protocol
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
@@ -56,10 +57,11 @@ class ClipEntry:
     subjects: str
     expected_in: int
     expected_out: int
+    kind: str = "sample"  # "sample" from the manifest, or "upload" from the user
 
     @property
     def available(self) -> bool:
-        return self.video_path.is_file()
+        return self.kind == "camera" or self.video_path.is_file()
 
     @property
     def duration_seconds(self) -> float:
@@ -71,6 +73,20 @@ def _inside(directory: Path, name: str) -> Path | None:
         return None
     candidate = (directory / name).resolve()
     return candidate if candidate.parent == directory.resolve() else None
+
+
+class ClipLibrary(Protocol):
+    """Where a source's video comes from: the sample catalog, or the catalog plus the user's uploads."""
+
+    @property
+    def clips(self) -> list["ClipEntry"]: ...
+
+    @property
+    def problem(self) -> str | None: ...
+
+    def get(self, sample_id: str) -> "ClipEntry": ...
+
+    def verify(self, clip: "ClipEntry") -> None: ...
 
 
 class Catalog:

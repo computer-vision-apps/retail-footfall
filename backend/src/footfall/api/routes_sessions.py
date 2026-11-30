@@ -26,7 +26,7 @@ Dep = Annotated[Container, Depends(get_container)]
 def create(body: SessionCreate, c: Dep) -> JSONResponse:
     session = c.sessions.create(
         source_id=body.sourceId, initial_occupancy=body.initialOccupancy, detector=body.detector,
-        stride=body.stride, speed=body.speed,
+        stride=body.stride, speed=body.speed, tracker=body.tracker,
     )  # fmt: skip
     return JSONResponse(
         session_json(session), status_code=202, headers={"Location": f"/api/v1/sessions/{session.session_id}"}
@@ -52,8 +52,11 @@ def stop(session_id: str, c: Dep) -> dict[str, Any]:
 
 @router.post("/{session_id}/resume", status_code=202)
 def resume(session_id: str, c: Dep) -> dict[str, Any]:
-    if c.repo.get_session(session_id).status != "INTERRUPTED":
+    session = c.repo.get_session(session_id)
+    if session.status != "INTERRUPTED":
         raise ConflictError("only an interrupted session can be resumed")
+    if c.repo.get_source(session.source_id).kind == "camera":
+        raise ConflictError("a live camera run cannot be resumed; start a new run")
     c.manager.start(session_id)
     c.repo.audit(actor="local", action="session.resume", resource=session_id, detail="")
     return session_json(c.repo.get_session(session_id))
@@ -64,6 +67,7 @@ def delete(session_id: str, c: Dep) -> Response:
     if c.repo.get_session(session_id).status in {"QUEUED", "RUNNING"}:
         raise ConflictError("stop the session before deleting it")
     c.repo.delete_session(session_id)
+    c.manager.timelines.forget(session_id)
     c.repo.audit(actor="local", action="session.delete", resource=session_id, detail="")
     return Response(status_code=204)
 
@@ -103,6 +107,16 @@ def preview(session_id: str, c: Dep) -> Response:
     if jpeg is None:
         raise ApiError(404, "no_preview", "no annotated frame is available for this session yet")
     return Response(jpeg, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+
+
+@router.get("/{session_id}/tracks")
+def tracks(session_id: str, c: Dep) -> dict[str, Any]:
+    """Per-frame boxes and track numbers for drawing over the video. Held in memory only, never stored or exported."""
+    c.repo.get_session(session_id)
+    document = c.manager.timelines.document(session_id)
+    if document is None:
+        raise ApiError(404, "no_timeline", "the tracks of this run are no longer held; run it again to see them")
+    return document
 
 
 @router.get("/{session_id}/export.csv")

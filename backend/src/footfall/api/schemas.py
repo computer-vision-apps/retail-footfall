@@ -10,7 +10,8 @@ from footfall.domain.geometry import LineError, Point, validate_normalized_line
 _BAD_CHARS = {chr(c) for c in range(32)} | {chr(127)}
 
 
-def _clean(value: str) -> str:
+def clean_text(value: str) -> str:
+    """Trimmed text without control characters (labels shown back to the user)."""
     value = value.strip()
     if any(ch in _BAD_CHARS for ch in value):
         raise ValueError("control characters are not allowed")
@@ -55,7 +56,7 @@ class SourceCreate(_Strict):
     @field_validator("name")
     @classmethod
     def _name(cls, value: str) -> str:
-        return _clean(value)
+        return clean_text(value)
 
     @field_validator("timezone")
     @classmethod
@@ -71,8 +72,13 @@ class SessionCreate(_Strict):
     sourceId: str = Field(min_length=1, max_length=64)
     initialOccupancy: int = Field(0, ge=-100_000, le=100_000)
     detector: Literal["motion", "yolox"] = "yolox"
+    tracker: Literal["bytetrack", "sort", "greedy"] | None = None  # None: the default for the detector
     stride: int | None = Field(None, ge=1, le=8)
     speed: float = Field(0.0, ge=0, le=64)
+
+
+class CameraCreate(_Strict):
+    index: int = Field(ge=0, le=9)  # a device number only: never a path, URL or stream address
 
 
 class AdjustmentCreate(_Strict):
@@ -89,4 +95,4 @@ class AdjustmentCreate(_Strict):
     @field_validator("reason")
     @classmethod
     def _reason(cls, value: str) -> str:
-        return _clean(value)
+        return clean_text(value)

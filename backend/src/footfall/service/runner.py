@@ -11,17 +11,22 @@ import logging
 import sqlite3
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from dataclasses import dataclass
 
-from footfall.catalog import Catalog, CatalogError, ClipEntry
+from footfall.catalog import CatalogError, ClipEntry, ClipLibrary
+from footfall.service.cameras import camera_index
 from footfall.service.config import CountingConfig
 from footfall.service.detectors import build_detector
 from footfall.service.pipeline import CountingPipeline, FrameResult, PipelineEvent
 from footfall.service.source_config import SourceConfig
+from footfall.service.timelines import TimelineStore
 from footfall.settings import Settings
 from footfall.store.db import StoreError
 from footfall.store.repo import LimitError, Repository
+from footfall.vision.camera import iter_camera
 from footfall.vision.decode import DecodeError, iter_frames, probe_video
+from footfall.vision.types import VideoFrame
 from footfall.vision.yolox import ModelError
 
 log = logging.getLogger("footfall.runner")
@@ -56,28 +61,38 @@ def failure_code(error: Exception) -> str:
     return next((code for kind, code in _FAILURE_CODES if isinstance(error, kind)), "internal_error")
 
 
+@dataclass(frozen=True, slots=True)
+class RunObservers:
+    """Who else sees a run as it happens: the live preview picture and the in-memory track timeline."""
+
+    preview: Callable[[str, bytes], None]
+    timelines: TimelineStore | None = None
+
+
 class SessionRunner:
     def __init__(
         self,
         repo: Repository,
         settings: Settings,
-        catalog: Catalog,
+        catalog: ClipLibrary,
         *,
         session_id: str,
         cancel: threading.Event,
-        on_preview: Callable[[str, bytes], None],
+        observers: "RunObservers",
     ) -> None:
         self._repo = repo
         self._settings = settings
         self._catalog = catalog
         self._session_id = session_id
         self._cancel = cancel
-        self._on_preview = on_preview
+        self._on_preview = observers.preview
+        self._timelines = observers.timelines
         self.cancel_reason = "stop"
         self._origin: float | None = None
         self._resume_from = 0
         self._speed = 0.0
         self._source_id = ""
+        self._live = False  # a camera: frames arrive in real time and are never paced
 
     def run(self) -> None:
         try:
@@ -91,6 +106,8 @@ class SessionRunner:
             self._end("FAILED", code)
 
     def _end(self, status: str, code: str | None) -> None:
+        if self._timelines is not None:
+            self._timelines.finish(self._session_id)
         self._repo.finish_session(self._session_id, status, error_code=code)
         health = "FAILED" if status == "FAILED" else status
         self._repo.set_health(self._source_id, status=health, last_frame_at=None, error_code=code)
@@ -104,24 +121,36 @@ class SessionRunner:
             raise RunnerFailure("source_unavailable")
         self._catalog.verify(clip)
         config = SourceConfig.from_json(session.line_config_json).to_counting()
-        info = probe_video(clip.video_path, self._settings.video_limits)
+        self._live = clip.kind == "camera"
+        if self._live:
+            size, fps = (clip.width, clip.height), clip.fps
+        else:
+            info = probe_video(clip.video_path, self._settings.video_limits)
+            size, fps = (info.width, info.height), info.fps
         pipeline = CountingPipeline(
-            config,
-            (info.width, info.height),
-            info.fps,
-            detector=build_detector(session.model_version, self._settings.detector),
+            config, size, fps, detector=build_detector(session.model_version, self._settings.detector)
         )
+        if self._timelines is not None:
+            self._timelines.start(self._session_id, size=size, fps=fps, stride=config.stride)
         self._loop(pipeline, clip, config)
         if self._cancel.is_set():
             self._end("STOPPED" if self.cancel_reason == "stop" else "INTERRUPTED", None)
         else:
             self._end("COMPLETED", None)
 
-    def _loop(self, pipeline: CountingPipeline, clip: ClipEntry, config: CountingConfig) -> None:
-        last_flush = time.monotonic()
-        frames = iter_frames(
+    def _frames(self, clip: ClipEntry, config: CountingConfig) -> Iterator[VideoFrame]:
+        if self._live:
+            return iter_camera(
+                camera_index(clip.sample_id), max_seconds=self._settings.camera_max_seconds,
+                expected_size=(clip.width, clip.height), max_width=config.max_width,
+            )  # fmt: skip
+        return iter_frames(
             clip.video_path, self._settings.video_limits, stride=config.stride, max_width=config.max_width
         )
+
+    def _loop(self, pipeline: CountingPipeline, clip: ClipEntry, config: CountingConfig) -> None:
+        last_flush = time.monotonic()
+        frames = self._frames(clip, config)
         last: tuple[int, FrameResult] | None = None
         for processed, frame in enumerate(frames, start=1):
             if self._cancel.is_set():
@@ -130,6 +159,8 @@ class SessionRunner:
             result = pipeline.process(frame)
             for event in result.events:
                 self._store(event)
+            if self._timelines is not None:
+                self._timelines.record(self._session_id, result)
             if processed % _PREVIEW_FRAMES == 0 or result.events:
                 self._on_preview(self._session_id, pipeline.render_preview(frame.image, result))
             last = (frame.index, result)
@@ -140,7 +171,7 @@ class SessionRunner:
             self._flush(pipeline, last[0], last[1])
 
     def _pace(self, media_seconds: float, frame_index: int) -> None:
-        if self._speed <= 0 or frame_index <= self._resume_from:
+        if self._live or self._speed <= 0 or frame_index <= self._resume_from:
             return  # unpaced: either a fast run, or replaying frames that were already counted
         if self._origin is None:
             self._origin = time.monotonic() - media_seconds / self._speed

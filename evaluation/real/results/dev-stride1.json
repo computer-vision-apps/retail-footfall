@@ -1,0 +1,382 @@
+{
+  "environment": {
+    "countingSources": {
+      "domain/geometry.py": "e543495dd414e864595b016203f46b753a14990b935bda1af6aef3c6a5579624",
+      "domain/crossing.py": "8d9d15b26a93237dbf0453c8f7ae63cc9d739679b52a83d18e9e93acad9e358c",
+      "vision/motion.py": "d0af929610fc94a271bdee3699b13b2c72aa05fa12f6c969a6abb978345be496",
+      "vision/tracker.py": "0e5176a60d27c08191cc19939b439d8339dde5c6b4c5b5a8970e18fd20acf9d6",
+      "service/config.py": "cb618fe91102dcccd3a6da0c0e5c24b703a9c35915f445416652cf08b07282f9",
+      "service/pipeline.py": "670dbd8de1fbd22ee937d7e6407f5b0ff1aaf145d3eee354d8e040692205f7dd"
+    },
+    "date": "2026-11-30T06:16:01+00:00",
+    "command": "python -m footfall.evaluation.realeval --split dev --out evaluation/real/results/dev-stride1.json",
+    "revision": "c71752c+uncommitted",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+    "logicalCores": 16,
+    "ramGb": 33.5,
+    "gpu": "none used (CPU only)",
+    "python": "3.13.15",
+    "opencv": "4.14.0",
+    "numpy": "2.5.4"
+  },
+  "split": "dev",
+  "splitFileSha256": "afad193f0d3fc0e792c07af47ea3bdeaa2537fc6071e4bd1a87d5215c1f4e1f9",
+  "stride": 1,
+  "detectorFloor": 0.1,
+  "overrides": {},
+  "results": {
+    "motion+greedy": {
+      "settings": {
+        "detector": "motion",
+        "tracker": "greedy",
+        "anchor": "foot",
+        "stride": 1,
+        "max_width": null,
+        "band_fraction": 0.04,
+        "min_track_frames": 4,
+        "track_ttl_seconds": 1.5,
+        "min_confidence": 0.3,
+        "iou_threshold": 0.15,
+        "tracker_max_age_seconds": 1.0,
+        "tracker_min_hits": 2,
+        "distance_gate": 1.5,
+        "duplicate_radius_fraction": 0.0,
+        "duplicate_window_seconds": 0.5,
+        "track_score": 0.3,
+        "low_score": 0.1,
+        "second_iou": 0.5,
+        "birth_margin": 0.0
+      },
+      "totals": {
+        "clips": 1,
+        "truth": {
+          "in": 11,
+          "out": 1
+        },
+        "entryAbsError": 9,
+        "exitAbsError": 0,
+        "entryRelError": 0.8181818181818182,
+        "exitRelError": 0.0,
+        "missed": 9,
+        "falseCounts": 0,
+        "occupancyDriftMax": 9,
+        "meanMota": -0.09461277649211564,
+        "meanIdf1": 0.01643282721506823,
+        "idSwitches": 5,
+        "detectP50": 11.145,
+        "detectP95": 14.875
+      },
+      "clips": [
+        {
+          "clip": "mot17-02",
+          "annotated": true,
+          "frames": 600,
+          "predicted": {
+            "in": 2,
+            "out": 1
+          },
+          "latency": {
+            "detectP50": 11.145,
+            "detectP95": 14.875,
+            "trackCountP50": 0.13920000128564425,
+            "trackCountP95": 0.32160000409930944
+          },
+          "counting": {
+            "entry_truth": 11,
+            "entry_predicted": 2,
+            "exit_truth": 1,
+            "exit_predicted": 1,
+            "entry_absolute_error": 9,
+            "exit_absolute_error": 0,
+            "entry_percent_error": 81.81818181818181,
+            "exit_percent_error": 0.0,
+            "matched": 3,
+            "falseCounts": 0,
+            "missed": 9,
+            "directionSwaps": 0,
+            "occupancyDriftMax": 9,
+            "occupancyDriftFinal": -9
+          },
+          "detector": {
+            "precision": 0.1101123595505618,
+            "recall": 0.03365384615384615,
+            "sampledFrames": 120
+          },
+          "tracking": {
+            "mota": -0.09461277649211564,
+            "idf1": 0.01643282721506823,
+            "id_switches": 5,
+            "false_positives": 1992,
+            "misses": 18342,
+            "truth_boxes": 18581
+          }
+        }
+      ]
+    },
+    "yolox+greedy": {
+      "settings": {
+        "detector": "yolox",
+        "tracker": "greedy",
+        "anchor": "foot",
+        "stride": 1,
+        "max_width": null,
+        "band_fraction": 0.04,
+        "min_track_frames": 4,
+        "track_ttl_seconds": 1.5,
+        "min_confidence": 0.3,
+        "iou_threshold": 0.15,
+        "tracker_max_age_seconds": 1.0,
+        "tracker_min_hits": 2,
+        "distance_gate": 1.5,
+        "duplicate_radius_fraction": 0.0,
+        "duplicate_window_seconds": 0.5,
+        "track_score": 0.3,
+        "low_score": 0.1,
+        "second_iou": 0.5,
+        "birth_margin": 0.0
+      },
+      "totals": {
+        "clips": 1,
+        "truth": {
+          "in": 11,
+          "out": 1
+        },
+        "entryAbsError": 0,
+        "exitAbsError": 1,
+        "entryRelError": 0.0,
+        "exitRelError": 1.0,
+        "missed": 1,
+        "falseCounts": 2,
+        "occupancyDriftMax": 2,
+        "meanMota": 0.20811581723265704,
+        "meanIdf1": 0.2967238565343736,
+        "idSwitches": 71,
+        "detectP50": 88.537,
+        "detectP95": 124.299
+      },
+      "clips": [
+        {
+          "clip": "mot17-02",
+          "annotated": true,
+          "frames": 600,
+          "predicted": {
+            "in": 11,
+            "out": 2
+          },
+          "latency": {
+            "detectP50": 88.537,
+            "detectP95": 124.299,
+            "trackCountP50": 0.9073500004888047,
+            "trackCountP95": 1.5710000006947666
+          },
+          "counting": {
+            "entry_truth": 11,
+            "entry_predicted": 11,
+            "exit_truth": 1,
+            "exit_predicted": 2,
+            "entry_absolute_error": 0,
+            "exit_absolute_error": 1,
+            "entry_percent_error": 0.0,
+            "exit_percent_error": 100.0,
+            "matched": 11,
+            "falseCounts": 2,
+            "missed": 1,
+            "directionSwaps": 0,
+            "occupancyDriftMax": 2,
+            "occupancyDriftFinal": -1
+          },
+          "detector": {
+            "precision": 0.7088803088803088,
+            "recall": 0.6304945054945055,
+            "sampledFrames": 120
+          },
+          "tracking": {
+            "mota": 0.20811581723265704,
+            "idf1": 0.2967238565343736,
+            "id_switches": 71,
+            "false_positives": 1301,
+            "misses": 13342,
+            "truth_boxes": 18581
+          }
+        }
+      ]
+    },
+    "yolox+sort": {
+      "settings": {
+        "detector": "yolox",
+        "tracker": "sort",
+        "anchor": "foot",
+        "stride": 1,
+        "max_width": null,
+        "band_fraction": 0.04,
+        "min_track_frames": 4,
+        "track_ttl_seconds": 1.5,
+        "min_confidence": 0.3,
+        "iou_threshold": 0.1,
+        "tracker_max_age_seconds": 2.0,
+        "tracker_min_hits": 2,
+        "distance_gate": 1.5,
+        "duplicate_radius_fraction": 0.0,
+        "duplicate_window_seconds": 0.5,
+        "track_score": 0.5,
+        "low_score": 0.1,
+        "second_iou": 0.5,
+        "birth_margin": 0.0
+      },
+      "totals": {
+        "clips": 1,
+        "truth": {
+          "in": 11,
+          "out": 1
+        },
+        "entryAbsError": 2,
+        "exitAbsError": 1,
+        "entryRelError": 0.18181818181818182,
+        "exitRelError": 1.0,
+        "missed": 2,
+        "falseCounts": 1,
+        "occupancyDriftMax": 3,
+        "meanMota": 0.19600667348366607,
+        "meanIdf1": 0.30532839803735906,
+        "idSwitches": 25,
+        "detectP50": 88.537,
+        "detectP95": 124.299
+      },
+      "clips": [
+        {
+          "clip": "mot17-02",
+          "annotated": true,
+          "frames": 600,
+          "predicted": {
+            "in": 9,
+            "out": 2
+          },
+          "latency": {
+            "detectP50": 88.537,
+            "detectP95": 124.299,
+            "trackCountP50": 0.9473999998590443,
+            "trackCountP95": 1.5590000039082952
+          },
+          "counting": {
+            "entry_truth": 11,
+            "entry_predicted": 9,
+            "exit_truth": 1,
+            "exit_predicted": 2,
+            "entry_absolute_error": 2,
+            "exit_absolute_error": 1,
+            "entry_percent_error": 18.181818181818183,
+            "exit_percent_error": 100.0,
+            "matched": 10,
+            "falseCounts": 1,
+            "missed": 2,
+            "directionSwaps": 0,
+            "occupancyDriftMax": 3,
+            "occupancyDriftFinal": -3
+          },
+          "detector": {
+            "precision": 0.832967032967033,
+            "recall": 0.5206043956043956,
+            "sampledFrames": 120
+          },
+          "tracking": {
+            "mota": 0.19600667348366607,
+            "idf1": 0.30532839803735906,
+            "id_switches": 25,
+            "false_positives": 493,
+            "misses": 14421,
+            "truth_boxes": 18581
+          }
+        }
+      ]
+    },
+    "yolox+bytetrack": {
+      "settings": {
+        "detector": "yolox",
+        "tracker": "bytetrack",
+        "anchor": "foot",
+        "stride": 1,
+        "max_width": null,
+        "band_fraction": 0.04,
+        "min_track_frames": 4,
+        "track_ttl_seconds": 1.5,
+        "min_confidence": 0.3,
+        "iou_threshold": 0.1,
+        "tracker_max_age_seconds": 2.0,
+        "tracker_min_hits": 2,
+        "distance_gate": 1.5,
+        "duplicate_radius_fraction": 0.0,
+        "duplicate_window_seconds": 0.5,
+        "track_score": 0.5,
+        "low_score": 0.1,
+        "second_iou": 0.5,
+        "birth_margin": 0.0
+      },
+      "totals": {
+        "clips": 1,
+        "truth": {
+          "in": 11,
+          "out": 1
+        },
+        "entryAbsError": 3,
+        "exitAbsError": 0,
+        "entryRelError": 0.2727272727272727,
+        "exitRelError": 0.0,
+        "missed": 4,
+        "falseCounts": 1,
+        "occupancyDriftMax": 3,
+        "meanMota": 0.2117216511490232,
+        "meanIdf1": 0.33456334563345635,
+        "idSwitches": 37,
+        "detectP50": 88.537,
+        "detectP95": 124.299
+      },
+      "clips": [
+        {
+          "clip": "mot17-02",
+          "annotated": true,
+          "frames": 600,
+          "predicted": {
+            "in": 8,
+            "out": 1
+          },
+          "latency": {
+            "detectP50": 88.537,
+            "detectP95": 124.299,
+            "trackCountP50": 1.144699999713339,
+            "trackCountP95": 1.8013000008068047
+          },
+          "counting": {
+            "entry_truth": 11,
+            "entry_predicted": 8,
+            "exit_truth": 1,
+            "exit_predicted": 1,
+            "entry_absolute_error": 3,
+            "exit_absolute_error": 0,
+            "entry_percent_error": 27.272727272727273,
+            "exit_percent_error": 0.0,
+            "matched": 8,
+            "falseCounts": 1,
+            "missed": 4,
+            "directionSwaps": 1,
+            "occupancyDriftMax": 3,
+            "occupancyDriftFinal": -3
+          },
+          "detector": {
+            "precision": 0.832967032967033,
+            "recall": 0.5206043956043956,
+            "sampledFrames": 120
+          },
+          "tracking": {
+            "mota": 0.2117216511490232,
+            "idf1": 0.33456334563345635,
+            "id_switches": 37,
+            "false_positives": 919,
+            "misses": 13691,
+            "truth_boxes": 18581
+          }
+        }
+      ]
+    }
+  }
+}

@@ -28,12 +28,24 @@ export const clipSchema = z.object({
   annotation: z.string(),
   subjects: z.string(),
   available: z.boolean(),
-  expectedIn: z.number(),
-  expectedOut: z.number(),
+  /** Only built-in samples have a known true count. */
+  expectedIn: z.number().nullable(),
+  expectedOut: z.number().nullable(),
+  kind: z.enum(['sample', 'upload']).default('sample'),
 });
 export type Clip = z.infer<typeof clipSchema>;
 
 export const catalogSchema = z.object({ items: z.array(clipSchema), problem: z.string().nullable() });
+
+/** What this server allows: the interface only offers what will work. */
+export const configSchema = z.object({
+  mode: z.enum(['local', 'demo']),
+  uploads: z.boolean(),
+  cameras: z.boolean(),
+  maxUploadBytes: z.number(),
+  cameraMaxSeconds: z.number(),
+});
+export type ServerConfig = z.infer<typeof configSchema>;
 
 export const sourceSchema = z.object({
   sourceId: z.string(),
@@ -125,6 +137,23 @@ export const eventSchema = z.object({
   algorithmVersion: z.string(),
 });
 export type CrossingEvent = z.infer<typeof eventSchema>;
+
+const trackBox = z.tuple([z.number(), z.number(), z.number(), z.number(), z.number()]);
+
+/** Per-frame boxes for overlay playback. Coordinates are in 1/scale of the frame; held by the server in memory only. */
+export const trackTimelineSchema = z.object({
+  scale: z.number().positive(),
+  width: z.number().positive(),
+  height: z.number().positive(),
+  fps: z.number().positive(),
+  stride: z.number(),
+  complete: z.boolean(),
+  truncated: z.boolean(),
+  // [frame, [[track, x1, y1, x2, y2], ...]]
+  frames: z.array(z.tuple([z.number(), z.array(trackBox)])),
+  events: z.array(z.object({ frame: z.number(), direction: z.enum(['IN', 'OUT']), track: z.number() })),
+});
+export type TrackTimeline = z.infer<typeof trackTimelineSchema>;
 export const eventPageSchema = z.object({ items: z.array(eventSchema), nextCursor: z.string().nullable() });
 
 export const bucketSchema = z.object({

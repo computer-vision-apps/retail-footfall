@@ -21,6 +21,8 @@ export interface Versioned<T> {
 export interface Call {
   readonly method?: string;
   readonly body?: unknown;
+  /** A file sent as-is (for example a video), with its own Content-Type header. */
+  readonly raw?: Blob;
   readonly headers?: Record<string, string>;
   readonly signal?: AbortSignal;
 }
@@ -50,7 +52,7 @@ export function createTransport(fetchImpl: typeof fetch) {
       response = await fetchImpl(path, {
         method: call.method ?? 'GET',
         headers: { ...(hasBody ? { 'Content-Type': 'application/json' } : {}), ...call.headers },
-        body: hasBody ? JSON.stringify(call.body) : undefined,
+        body: call.raw ?? (hasBody ? JSON.stringify(call.body) : undefined),
         signal: call.signal,
         cache: 'no-store',
       });

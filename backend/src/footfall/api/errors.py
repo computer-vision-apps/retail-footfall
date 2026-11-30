@@ -10,6 +10,8 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from footfall.catalog import CatalogError
+from footfall.service.cameras import CamerasDisabledError
+from footfall.service.uploads import UploadLimitError
 from footfall.store.db import StoreError
 from footfall.store.repo import ConflictError, LimitError, NotFoundError
 from footfall.vision.decode import DecodeError
@@ -26,6 +28,8 @@ _MAPPED: tuple[tuple[type[Exception], int, str, bool], ...] = (
     (LimitError, HTTPStatus.TOO_MANY_REQUESTS, "limit_reached", True),
     (CatalogError, HTTPStatus.UNPROCESSABLE_ENTITY, "unknown_sample", True),
     (DecodeError, HTTPStatus.UNPROCESSABLE_ENTITY, "invalid_media", False),
+    (UploadLimitError, HTTPStatus.CONFLICT, "upload_limit", True),
+    (CamerasDisabledError, HTTPStatus.FORBIDDEN, "cameras_disabled", True),
     (StoreError, HTTPStatus.SERVICE_UNAVAILABLE, "storage_unavailable", False),
 )
 

@@ -10,6 +10,9 @@ interface AppValue {
   /** Bumped after any write, so lists that depend on it reload. */
   readonly version: number;
   readonly changed: () => void;
+  /** Videos uploaded from this browser tab, played from the copy the browser already has. */
+  readonly localVideos: ReadonlyMap<string, string>;
+  readonly rememberVideo: (sampleId: string, file: File) => void;
 }
 
 const AppContext = createContext<AppValue | null>(null);
@@ -19,13 +22,19 @@ export function AppProvider({ api, children }: { readonly api: ApiClient; readon
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
   const changed = useCallback(() => setVersion((n) => n + 1), []);
+  const [localVideos, setLocalVideos] = useState<ReadonlyMap<string, string>>(new Map());
+  const rememberVideo = useCallback((sampleId: string, file: File) => {
+    setLocalVideos((known) => new Map(known).set(sampleId, URL.createObjectURL(file)));
+  }, []);
   const selectSource = useCallback((id: string | null) => {
     setSourceId(id);
     setSessionId(null); // a session belongs to one source, so a different source clears it
   }, []);
   const value = useMemo<AppValue>(
-    () => ({ api, sourceId, sessionId, selectSource, selectSession: setSessionId, version, changed }),
-    [api, sourceId, sessionId, selectSource, version, changed],
+    () => ({
+      api, sourceId, sessionId, selectSource, selectSession: setSessionId, version, changed, localVideos, rememberVideo,
+    }),
+    [api, sourceId, sessionId, selectSource, version, changed, localVideos, rememberVideo],
   );
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }

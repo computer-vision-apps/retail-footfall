@@ -31,6 +31,11 @@ const base: Route[] = [
   { match: '/api/v1/sessions?limit=50', respond: () => json({ items: [session()] }) },
   { match: '/api/v1/sessions/ses-1/summary', respond: () => json(summary()) },
   { match: '/api/v1/sessions/ses-1/events', respond: () => json({ items: [event('e1', 'IN', 50), event('e2', 'OUT', 120)], nextCursor: null }) },
+  { match: '/api/v1/sessions/ses-1/tracks', respond: () => json({
+    scale: 10000, width: 640, height: 360, fps: 12, stride: 1, complete: true, truncated: false,
+    frames: [[50, [[3, 1000, 2000, 1500, 6000]]], [120, [[4, 6000, 2000, 6500, 6000]]]],
+    events: [{ frame: 50, direction: 'IN', track: 3 }, { frame: 120, direction: 'OUT', track: 4 }],
+  }) },
 ];
 
 describe('Overview', () => {
@@ -49,10 +54,12 @@ describe('Overview', () => {
     expect(await screen.findByRole('heading', { name: 'Counts so far' })).toBeInTheDocument();
     expect(screen.getByLabelText('Source')).toHaveValue('src-1');
     expect(screen.getByLabelText('Run')).toHaveValue('ses-1');
-    const table = await screen.findByRole('table');
+    const table = await screen.findByRole('table', { name: /Latest 2 crossings/ });
     expect(within(table).getAllByRole('row')).toHaveLength(3); // header + two crossings
     expect(within(table).getByText('Entered')).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: /latest video frame/ })).toBeInTheDocument();
+    expect(await screen.findByLabelText(/The clip, with each tracked person/)).toBeInTheDocument();
+    const counted = screen.getByRole('table', { name: /2 counted crossings/ });
+    expect(within(counted).getByText('#3')).toBeInTheDocument();
   });
 
   it('[RUN-01] starts a run with the chosen settings and selects it', async () => {
@@ -84,9 +91,10 @@ describe('Overview', () => {
     renderApp(<Overview onNavigate={vi.fn()} />, apiFor(routes));
     await userEvent.selectOptions(await screen.findByLabelText('Detector'), 'motion');
     await userEvent.selectOptions(screen.getByLabelText('Frames to analyse'), 'One frame in 3');
+    await userEvent.selectOptions(screen.getByLabelText('Tracker'), 'sort');
     await userEvent.click(screen.getByRole('button', { name: 'Start counting' }));
     await waitFor(() => expect(bodies).toHaveLength(1));
-    expect(bodies[0]).toMatchObject({ detector: 'motion', stride: 3 });
+    expect(bodies[0]).toMatchObject({ detector: 'motion', stride: 3, tracker: 'sort' });
   });
 
   it('[RUN-02] will not start with an invalid starting occupancy', async () => {
@@ -203,11 +211,12 @@ describe('Overview', () => {
     expect(calls.some((c) => c.includes('preview.jpg'))).toBe(false);
   });
 
-  it('[OV-13] says the picture of a finished run is not kept, rather than "not yet", when the server has none', async () => {
-    renderApp(<Overview onNavigate={vi.fn()} />, apiFor(base));
-    const image = await screen.findByRole('img', { name: /latest video frame/ });
-    image.dispatchEvent(new Event('error'));
-    expect(await screen.findByText(/No picture is kept for this run/)).toBeInTheDocument();
+  it('[OV-13] says the overlay of a finished run is no longer held, rather than "not yet", when the server has none', async () => {
+    renderApp(<Overview onNavigate={vi.fn()} />, apiFor([
+      { match: '/api/v1/sessions/ses-1/tracks', respond: () => apiError(404, 'no_timeline') },
+      ...base,
+    ]));
+    expect(await screen.findByText(/no longer in memory/)).toBeInTheDocument();
     expect(screen.queryByText('No frame is available yet.')).not.toBeInTheDocument();
   });
 });

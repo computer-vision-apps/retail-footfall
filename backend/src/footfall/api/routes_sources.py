@@ -26,14 +26,14 @@ def _line(body: LineIn) -> LineConfig:
 
 @router.post("", status_code=201)
 def create(body: SourceCreate, c: Annotated[Container, Depends(get_container)]) -> JSONResponse:
-    c.catalog.get(body.sampleId)  # unknown samples are refused (422); paths are never accepted from clients
+    clip = c.media.get(body.sampleId)  # unknown clips are refused (422); paths are never accepted from clients
     config = SourceConfig(
         _line(body.config.line), body.config.anchor, body.config.bandFraction, body.config.minTrackFrames,
         body.config.minConfidence,
     )  # fmt: skip
     row = c.repo.create_source(
         name=body.name, sample_id=body.sampleId, config_json=config.to_json(), timezone=body.timezone,
-        retention_days=body.retentionDays,
+        retention_days=body.retentionDays, kind=clip.kind,
     )  # fmt: skip
     c.repo.audit(actor="local", action="source.create", resource=row.source_id, detail=row.sample_id)
     return JSONResponse(
@@ -83,9 +83,12 @@ def change_line(
 
 @router.delete("/{source_id}", status_code=204)
 def delete(source_id: str, c: Annotated[Container, Depends(get_container)]) -> Response:
-    c.repo.get_source(source_id)
+    source = c.repo.get_source(source_id)
     if c.repo.has_live_sessions(source_id):
         raise ConflictError("stop the running session before deleting its source")
     c.repo.delete_source(source_id)
+    uploads = c.media.uploads
+    if source.kind == "upload" and uploads.unused(source.sample_id):
+        uploads.delete(source.sample_id)  # an uploaded video goes with the last source that used it
     c.repo.audit(actor="local", action="source.delete", resource=source_id, detail="")
     return Response(status_code=204)

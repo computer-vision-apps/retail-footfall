@@ -2,6 +2,8 @@ import {
   adjustmentListSchema,
   adjustmentSchema,
   catalogSchema,
+  clipSchema,
+  configSchema,
   eventPageSchema,
   evaluationSchema,
   resultsSchema,
@@ -11,7 +13,9 @@ import {
   sourceSchema,
   summarySchema,
   timelineSchema,
+  trackTimelineSchema,
   type Adjustment,
+  type Clip,
   type Evaluation,
   type Line,
   type Results,
@@ -30,7 +34,11 @@ export interface SessionStart {
   readonly speed: number;
   /** Process every Nth frame; omitted means the server's default for the detector. */
   readonly stride?: number;
+  /** Omitted means the tracker measured best for the detector. */
+  readonly tracker?: Tracker;
 }
+
+export type Tracker = 'bytetrack' | 'sort' | 'greedy';
 
 export interface SourceCreate {
   readonly name: string;
@@ -43,11 +51,34 @@ const enc = encodeURIComponent;
 const sessionPath = (id: string): string => `/api/v1/sessions/${enc(id)}`;
 const sourcePath = (id: string): string => `/api/v1/sources/${enc(id)}`;
 
+type Transport = ReturnType<typeof createTransport>;
+
+/** Your own videos and cameras, and what the server allows. */
+function mediaCalls({ send, read }: Transport) {
+  return {
+    config: (signal?: AbortSignal) => read(configSchema, '/api/v1/config', { signal }),
+    addCamera: (index: number): Promise<Clip> =>
+      read(clipSchema, '/api/v1/cameras', { method: 'POST', body: { index } }),
+    videoUrl: (sampleId: string) => `/api/v1/catalog/${enc(sampleId)}/video`,
+    uploadVideo: (file: File, name: string): Promise<Clip> =>
+      read(clipSchema, `/api/v1/uploads?name=${enc(name)}`, {
+        method: 'POST',
+        raw: file,
+        headers: { 'Content-Type': file.type || 'video/mp4' },
+      }),
+    deleteUpload: async (id: string): Promise<void> => {
+      await send(`/api/v1/uploads/${enc(id)}`, { method: 'DELETE' });
+    },
+  };
+}
+
 export function createApiClient(fetchImpl: typeof fetch = (...args) => fetch(...args)) {
-  const { send, read, versioned } = createTransport(fetchImpl);
+  const transport = createTransport(fetchImpl);
+  const { send, read, versioned } = transport;
 
   return {
     catalog: (signal?: AbortSignal) => read(catalogSchema, '/api/v1/catalog', { signal }),
+    ...mediaCalls(transport),
     frameUrl: (sampleId: string, index: number) =>
       `/api/v1/catalog/${enc(sampleId)}/frame.jpg?index=${Math.max(0, Math.trunc(index))}`,
     listSources: async (signal?: AbortSignal): Promise<Source[]> =>
@@ -88,6 +119,7 @@ export function createApiClient(fetchImpl: typeof fetch = (...args) => fetch(...
     evaluation: (id: string, signal?: AbortSignal): Promise<Evaluation> =>
       read(evaluationSchema, `${sessionPath(id)}/evaluation`, { signal }),
     results: (signal?: AbortSignal): Promise<Results> => read(resultsSchema, '/api/v1/evaluation/results', { signal }),
+    tracks: (id: string, signal?: AbortSignal) => read(trackTimelineSchema, `${sessionPath(id)}/tracks`, { signal }),
     previewUrl: (id: string, tick: number) => `${sessionPath(id)}/preview.jpg?t=${tick}`,
     exportUrl: (id: string) => `${sessionPath(id)}/export.csv`,
     streamUrl: (id: string) => `${sessionPath(id)}/stream`,

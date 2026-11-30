@@ -4,14 +4,17 @@ import logging
 import threading
 from collections import OrderedDict
 
-from footfall.catalog import Catalog, CatalogError
-from footfall.service.runner import SessionRunner
+from footfall.catalog import CatalogError, ClipLibrary
+from footfall.service.runner import RunObservers, SessionRunner
+from footfall.service.timelines import TimelineStore
 from footfall.settings import Settings
 from footfall.store.repo import LimitError, Repository
 
 log = logging.getLogger("footfall.manager")
 _MAX_PREVIEWS = 32
 _JOIN_SECONDS = 10.0
+_MAX_TIMELINES = 8
+_MAX_TIMELINE_BOXES = 400_000  # about 15 MB of track boxes per run at most
 
 
 class _Active:
@@ -20,13 +23,16 @@ class _Active:
 
 
 class SessionManager:
-    def __init__(self, repo: Repository, settings: Settings, catalog: Catalog, *, recover: bool = True) -> None:
+    def __init__(self, repo: Repository, settings: Settings, catalog: ClipLibrary, *, recover: bool = True) -> None:
         self._repo = repo
         self._settings = settings
         self._catalog = catalog
         self._lock = threading.RLock()
         self._active: dict[str, _Active] = {}
         self._previews: OrderedDict[str, bytes] = OrderedDict()
+        self.timelines = TimelineStore(
+            max_runs=_MAX_TIMELINES, max_boxes=_MAX_TIMELINE_BOXES, ttl_seconds=settings.timeline_ttl_seconds
+        )
         if recover:
             recovered = repo.interrupt_running()
             if recovered:
@@ -64,7 +70,7 @@ class SessionManager:
                 self._catalog,
                 session_id=session_id,
                 cancel=cancel,
-                on_preview=self._remember_preview,
+                observers=RunObservers(self._remember_preview, self.timelines),
             )
             thread = threading.Thread(target=runner.run, name=f"session-{session_id[:8]}", daemon=True)
             self._active[session_id] = _Active(runner, thread, cancel)

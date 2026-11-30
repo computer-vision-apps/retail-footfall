@@ -15,7 +15,8 @@ from footfall.domain.geometry import EntrySide, OrientedLine, Point
 from footfall.service.config import CountingConfig
 from footfall.vision.detector import Detector
 from footfall.vision.motion import MotionConfig, MotionDetector
-from footfall.vision.tracker import IouTracker, TrackerConfig
+from footfall.vision.tracker import TrackerConfig
+from footfall.vision.tracking import build_tracker
 from footfall.vision.types import Detection, Image, Track, VideoFrame
 
 _LATENCY_SAMPLES = 50_000
@@ -86,14 +87,17 @@ class CountingPipeline:
         self._accept_from = accept_from_frame
         self._detector: Detector = detector or MotionDetector(MotionConfig())
         step_seconds = config.stride / fps
-        self._tracker = IouTracker(
-            TrackerConfig(
-                config.iou_threshold,
-                max(math.ceil(config.tracker_max_age_seconds / step_seconds), 1),
-                config.tracker_min_hits,
-                config.distance_gate,
-            )
+        tracking = TrackerConfig(
+            config.iou_threshold,
+            max(math.ceil(config.tracker_max_age_seconds / step_seconds), 1),
+            config.tracker_min_hits,
+            config.distance_gate,
+            high_score=config.track_score,
+            low_score=config.low_score,
+            second_iou=config.second_iou,
+            birth_margin=config.birth_margin,
         )
+        self._tracker = build_tracker(config.tracker, tracking)
         line = config.line
         self._line = OrientedLine.from_normalized(
             Point(line.ax, line.ay), Point(line.bx, line.by), EntrySide(line.entry_side), frame_size

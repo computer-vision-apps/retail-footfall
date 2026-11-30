@@ -2,7 +2,8 @@
 
 Because the app binds to loopback and has no login, the protection against a hostile web page in the user's
 browser is: an allowlisted Host header (DNS rebinding), Origin and Fetch-Metadata checks (CSRF), JSON-only
-writes, a hard body bound, and security headers on every response.
+writes, a hard body bound, and security headers on every response. The one exception to JSON-only writes is the
+upload path, which takes a video body (video/mp4 or video/webm) under its own, larger bound.
 """
 
 import logging
@@ -26,8 +27,10 @@ _SAFE_ID = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 _UNSAFE = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 _SAME_SITE = frozenset({"same-origin", "none"})
 MAX_BODY_BYTES = 65_536
+_VIDEO_TYPES = ("video/mp4", "video/webm")
 _CSP = (
-    "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; connect-src 'self'; "
+    "default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self'; "
+    "connect-src 'self'; "
     "frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
 )
 _SECURITY_HEADERS = {
@@ -108,8 +111,15 @@ class GuardMiddleware:
         allowed_hosts: frozenset[str],
         allowed_origins: frozenset[str],
         max_body: int = MAX_BODY_BYTES,
+        upload_paths: frozenset[str] = frozenset(),
+        max_upload: int = 0,
     ) -> None:
         self._app, self._hosts, self._origins, self._max = app, allowed_hosts, allowed_origins, max_body
+        self._uploads, self._max_upload = upload_paths, max_upload
+
+    def _limit(self, scope: Scope) -> int:
+        is_upload = scope["method"] == "POST" and scope["path"] in self._uploads
+        return self._max_upload if is_upload else self._max
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -125,7 +135,7 @@ class GuardMiddleware:
             await _reject(problem, cid, scope=scope, receive=receive, send=responder.send)
             return
         try:
-            await self._app(scope, _bounded(receive, self._max), responder.send)
+            await self._app(scope, _bounded(receive, self._limit(scope)), responder.send)
         except _TooLargeError:
             if not responder.started:
                 await _reject(_TOO_LARGE, cid, scope=scope, receive=receive, send=responder.send)
@@ -166,7 +176,9 @@ class GuardMiddleware:
         if length is None:
             return Problem(400, "invalid_content_length", "Content-Length must be a number")
         has_body = length > 0 or "transfer-encoding" in headers
-        wrong_type = not headers.get("content-type", "").lower().startswith("application/json")
-        if scope["method"] in _UNSAFE and has_body and wrong_type:
-            return Problem(415, "unsupported_media_type", "send application/json")
-        return _TOO_LARGE if length > self._max else None
+        content_type = headers.get("content-type", "").lower()
+        upload = scope["method"] == "POST" and scope["path"] in self._uploads
+        expected = _VIDEO_TYPES if upload else ("application/json",)
+        if scope["method"] in _UNSAFE and has_body and not content_type.startswith(expected):
+            return Problem(415, "unsupported_media_type", "send a video" if upload else "send application/json")
+        return _TOO_LARGE if length > self._limit(scope) else None

@@ -96,6 +96,7 @@ def clip_json(clip: ClipEntry) -> dict[str, Any]:
         "annotation": clip.annotation,
         "subjects": clip.subjects,
         "available": clip.available,
-        "expectedIn": clip.expected_in,
-        "expectedOut": clip.expected_out,
+        "expectedIn": clip.expected_in if clip.kind == "sample" else None,
+        "expectedOut": clip.expected_out if clip.kind == "sample" else None,
+        "kind": clip.kind,
     }

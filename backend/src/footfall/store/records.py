@@ -65,3 +65,18 @@ class HealthRow:
     last_frame_at_utc: str | None
     last_error_code: str | None
     updated_at_utc: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class UploadRow:
+    upload_id: str
+    name: str
+    extension: str
+    bytes: int
+    sha256: str
+    width: int
+    height: int
+    fps: float
+    frames: int
+    created_at_utc: str
+    expires_at_utc: str | None

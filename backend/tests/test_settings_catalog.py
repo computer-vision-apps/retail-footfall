@@ -122,6 +122,21 @@ def test_source_config_converts_to_a_counting_config() -> None:
     assert (counting.anchor, counting.line) == ("center", LINE)
 
 
+def test_the_tracker_choice_is_saved_and_brings_its_tuned_settings() -> None:
+    config = SourceConfig(LINE, detector="yolox", tracker="bytetrack", stride=3)
+    assert SourceConfig.from_json(config.to_json()) == config
+    counting = config.to_counting()
+    assert (counting.tracker, counting.iou_threshold, counting.track_score) == ("bytetrack", 0.1, 0.5)
+    assert SourceConfig(LINE).to_counting().iou_threshold == pytest.approx(0.15)  # greedy keeps v0.1 settings
+
+
+def test_a_configuration_saved_before_trackers_existed_replays_with_greedy() -> None:
+    old = '{"line": {"ax": 0.6, "ay": 0.42, "bx": 0.4, "by": 0.98, "entrySide": "left"}, "detector": "motion"}'
+    assert SourceConfig.from_json(old).tracker == "greedy"
+    with pytest.raises(ValueError, match="source configuration"):
+        SourceConfig.from_json(old.replace('"motion"}', '"motion", "tracker": "magic"}'))
+
+
 @pytest.mark.parametrize("text", ["not json", "[]", '{"line": 3}', '{"line": {"ax": 2}}'])
 def test_a_bad_stored_config_is_rejected(text: str) -> None:
     with pytest.raises(ValueError, match="source configuration"):

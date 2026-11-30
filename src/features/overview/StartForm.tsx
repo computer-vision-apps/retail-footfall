@@ -1,12 +1,15 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
-import type { ApiClient } from '../../api/client';
+import type { ApiClient, Tracker } from '../../api/client';
 import type { Session } from '../../api/schemas';
 import { StatusMessage } from '../../components/StatusMessage';
 import { useContent } from '../../content/context';
 import { errorText } from '../../lib/errorText';
 
 const SPEEDS = [1, 4, 16, 0] as const;
-const STRIDES = [0, 1, 2, 3, 4] as const; // 0 = the server's default for the chosen detector
+const STRIDES = [1, 2, 3, 4] as const;
+const TRACKERS = ['auto', 'bytetrack', 'sort', 'greedy'] as const;
+type TrackerChoice = (typeof TRACKERS)[number];
+const isTracker = (value: string): value is TrackerChoice => (TRACKERS as readonly string[]).includes(value);
 const MAX_OCCUPANCY = 100_000;
 
 interface Props {
@@ -19,12 +22,29 @@ interface Options {
   readonly detector: 'motion' | 'yolox';
   readonly speed: number;
   readonly stride: number;
+  readonly tracker: TrackerChoice;
   readonly onDetector: (value: 'motion' | 'yolox') => void;
   readonly onSpeed: (value: number) => void;
   readonly onStride: (value: number) => void;
+  readonly onTracker: (value: TrackerChoice) => void;
 }
 
-function OptionFields({ detector, speed, stride, onDetector, onSpeed, onStride }: Options): ReactNode {
+function TrackerField({ tracker, onTracker }: Pick<Options, 'tracker' | 'onTracker'>): ReactNode {
+  const { t } = useContent();
+  return (
+    <div className="field">
+      <label htmlFor="tracker">{t('start.tracker')}</label>
+      <select id="tracker" value={tracker} aria-describedby="tracker-help"
+        onChange={(e) => onTracker(isTracker(e.target.value) ? e.target.value : 'auto')}>
+        {TRACKERS.map((name) => <option key={name} value={name}>{t(`start.tracker.${name}`)}</option>)}
+      </select>
+      <p id="tracker-help" className="hint">{t('start.trackerHelp')}</p>
+    </div>
+  );
+}
+
+function OptionFields(options: Options): ReactNode {
+  const { detector, speed, stride, onDetector, onSpeed, onStride } = options;
   const { t } = useContent();
   return (
     <>
@@ -37,11 +57,12 @@ function OptionFields({ detector, speed, stride, onDetector, onSpeed, onStride }
         </select>
         <p id="detector-help" className="hint">{t('start.detectorHelp')}</p>
       </div>
+      <TrackerField tracker={options.tracker} onTracker={options.onTracker} />
       <div className="field">
         <label htmlFor="stride">{t('start.stride')}</label>
         <select id="stride" value={stride} aria-describedby="stride-help" onChange={(e) => onStride(Number(e.target.value))}>
           {STRIDES.map((s) => (
-            <option key={s} value={s}>{s === 0 ? t('start.stride.auto') : t('start.stride.every', { n: s })}</option>
+            <option key={s} value={s}>{t('start.stride.every', { n: s })}</option>
           ))}
         </select>
         <p id="stride-help" className="hint">{t('start.strideHelp')}</p>
@@ -63,7 +84,8 @@ export function StartForm({ api, sourceId, onStarted }: Props): ReactNode {
   const [initial, setInitial] = useState('0');
   const [detector, setDetector] = useState<'motion' | 'yolox'>('yolox');
   const [speed, setSpeed] = useState<number>(4);
-  const [stride, setStride] = useState<number>(0);
+  const [stride, setStride] = useState<number>(1);
+  const [tracker, setTracker] = useState<TrackerChoice>('auto');
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const parsed = Number(initial);
@@ -74,8 +96,9 @@ export function StartForm({ api, sourceId, onStarted }: Props): ReactNode {
     if (!valid) return;
     setBusy(true);
     setProblem(null);
-    const sampling = stride > 0 ? { stride } : {};
-    api.startSession({ sourceId, initialOccupancy: parsed, detector, speed, ...sampling }).then(
+    const sampling = stride > 1 ? { stride } : {};
+    const chosen: { tracker?: Tracker } = tracker === 'auto' ? {} : { tracker };
+    api.startSession({ sourceId, initialOccupancy: parsed, detector, speed, ...sampling, ...chosen }).then(
       (session) => { setBusy(false); onStarted(session); },
       (failure: unknown) => { setBusy(false); setProblem(errorText(t, has, failure)); },
     );
@@ -90,8 +113,8 @@ export function StartForm({ api, sourceId, onStarted }: Props): ReactNode {
           aria-describedby="initial-help" onChange={(e) => setInitial(e.target.value)} />
         <p id="initial-help" className="hint">{valid ? t('start.initialHelp') : t('start.initialInvalid')}</p>
       </div>
-      <OptionFields detector={detector} speed={speed} stride={stride} onDetector={setDetector} onSpeed={setSpeed}
-        onStride={setStride} />
+      <OptionFields detector={detector} speed={speed} stride={stride} tracker={tracker} onDetector={setDetector}
+        onSpeed={setSpeed} onStride={setStride} onTracker={setTracker} />
       {problem ? <StatusMessage kind="error">{problem}</StatusMessage> : null}
       <button type="submit" className="primary" disabled={busy || !valid}>
         {busy ? t('common.loading') : t('start.submit')}

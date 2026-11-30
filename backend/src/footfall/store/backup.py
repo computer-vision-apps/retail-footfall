@@ -25,6 +25,7 @@ from footfall.store.db import SchemaTooNewError, StoreError, latest_version
 
 REQUIRED_TABLES = frozenset(
     {"sources", "count_sessions", "crossing_events", "occupancy_adjustments", "processing_health", "audit_log"}
+    # "uploads" (schema 3) is not required, so a backup taken by v0.1 can still be restored
 )
 _TABLE_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 _BUSY_SECONDS = 5.0

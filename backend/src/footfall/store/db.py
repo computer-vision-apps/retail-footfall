@@ -69,9 +69,16 @@ class Database:
                 current = int(conn.execute("PRAGMA user_version").fetchone()[0])
                 if current > latest:
                     raise SchemaTooNewError(f"database schema {current} is newer than this app supports ({latest})")
-                for number, script in migrations:
-                    if number > current:
+                pending = [(number, script) for number, script in migrations if number > current]
+                if pending:
+                    # A table rebuild (CREATE new, copy, DROP old, RENAME) must not cascade deletes through
+                    # foreign keys, so they are off while migrating and every reference is checked afterwards.
+                    conn.execute("PRAGMA foreign_keys = OFF")
+                    for number, script in pending:
                         self._apply(conn, number, script)
+                    if conn.execute("PRAGMA foreign_key_check").fetchone() is not None:
+                        raise StoreError("a migration left a broken reference")
+                    conn.execute("PRAGMA foreign_keys = ON")
         except sqlite3.DatabaseError as error:
             raise StoreError("database file is corrupt or is not a SQLite database") from error
 

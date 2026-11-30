@@ -2,6 +2,7 @@ import type { Clip, Session, Source, Summary } from '../api/schemas';
 
 export const clip = (over: Partial<Clip> = {}): Clip => ({
   sampleId: 'walk',
+  kind: 'sample',
   title: 'Two walkers',
   width: 640,
   height: 360,

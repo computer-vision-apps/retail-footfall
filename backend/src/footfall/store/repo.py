@@ -63,15 +63,16 @@ class Repository:  # ruff: ignore[too-many-public-methods] - the one persistence
 
     # ---- sources -------------------------------------------------------------------------------------------
     def create_source(
-        self, *, name: str, sample_id: str, config_json: str, timezone: str, retention_days: int = 30
-    ) -> SourceRow:
+        self, *, name: str, sample_id: str, config_json: str, timezone: str, retention_days: int = 30,
+        kind: str = "sample",
+    ) -> SourceRow:  # fmt: skip
         source_id = str(uuid.uuid4())
         with self._db.connect() as conn:
             if conn.execute("SELECT count(*) FROM sources").fetchone()[0] >= self._max_sources:
                 raise LimitError("too many sources")
             conn.execute(
-                "INSERT INTO sources VALUES (?, ?, 'sample', ?, ?, 1, ?, ?, ?, ?)",
-                (source_id, name, sample_id, OWNER, config_json, timezone, retention_days, iso(self._clock())),
+                "INSERT INTO sources VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?, ?)",
+                (source_id, name, kind, sample_id, OWNER, config_json, timezone, retention_days, iso(self._clock())),
             )
         return self.get_source(source_id)
 

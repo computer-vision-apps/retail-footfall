@@ -1,4 +1,4 @@
-"""A small SORT-style tracker: constant-velocity prediction with greedy IoU assignment.
+"""The greedy baseline tracker: constant-velocity prediction with greedy IoU assignment.
 
 IDs are ephemeral: they exist only for one stream and are not linked to any identity. Assignment is
 greedy over a fully ordered score list, so a given detection sequence always yields the same IDs.
@@ -19,12 +19,18 @@ class TrackerConfig:
     iou_threshold: float
     max_age: int
     min_hits: int
-    distance_gate: float = 0.0  # maximum centre distance in box heights; 0 turns the fallback off
+    distance_gate: float = 0.0  # greedy only: maximum centre distance in box heights; 0 turns the fallback off
+    high_score: float = 0.0  # detections below this score never start or update a track in the first pass
+    low_score: float = 0.0  # ByteTrack only: scores in [low, high) are used in the second pass
+    second_iou: float = 0.5  # ByteTrack only: the stricter IoU gate for the second pass
+    birth_margin: float = 0.0  # SORT/ByteTrack: a new track needs high_score + this margin
 
     def __post_init__(self) -> None:
         valid = (
             0.0 <= self.iou_threshold <= 1.0 and self.max_age >= 0 and self.min_hits >= 1 and self.distance_gate >= 0
-        )
+            and 0.0 <= self.low_score <= self.high_score <= 1.0 and 0.0 <= self.second_iou <= 1.0
+            and self.birth_margin >= 0
+        )  # fmt: skip
         if not valid:
             raise ValueError("invalid tracker configuration")
 
@@ -86,6 +92,7 @@ class IouTracker:
         self._tracks.clear()
 
     def update(self, detections: list[Detection]) -> list[Track]:
+        detections = [d for d in detections if d.confidence >= self._config.high_score]
         matched_tracks, matched_detections = self._assign(detections)
         for track_index, detection_index in zip(matched_tracks, matched_detections, strict=True):
             self._tracks[track_index].apply(detections[detection_index])

@@ -1,5 +1,6 @@
 """Startup configuration read from real environment variables (no .env file is read) and validated up front."""
 
+import datetime
 import ipaddress
 import os
 from collections.abc import Mapping
@@ -69,6 +70,12 @@ class Settings:
     max_sessions: int
     max_events_per_session: int
     max_sources: int
+    max_uploads: int
+    uploads_enabled: bool
+    upload_ttl: datetime.timedelta | None  # None keeps uploads until deleted
+    cameras_enabled: bool
+    camera_max_seconds: float
+    timeline_ttl_seconds: float  # how long a finished run's track boxes stay in memory for overlay playback
     stale_after_seconds: float
     track_id_ttl_hours: float
     retention_days: int
@@ -106,6 +113,12 @@ class Settings:
             max_sessions=read.integer("FOOTFALL_MAX_SESSIONS", 1000, 1, 100_000),
             max_events_per_session=read.integer("FOOTFALL_MAX_EVENTS_PER_SESSION", 100_000, 1, 1_000_000),
             max_sources=read.integer("FOOTFALL_MAX_SOURCES", 100, 1, 10_000),
+            max_uploads=read.integer("FOOTFALL_MAX_UPLOADS", 50, 0, 10_000),
+            uploads_enabled=True,
+            upload_ttl=None,
+            cameras_enabled=True,
+            camera_max_seconds=read.number("FOOTFALL_CAMERA_MAX_SECONDS", 600.0, 10.0, 7200.0),
+            timeline_ttl_seconds=60 * read.number("FOOTFALL_TIMELINE_TTL_MINUTES", 120.0, 1.0, 24 * 60.0),
             stale_after_seconds=read.number("FOOTFALL_STALE_AFTER_SECONDS", 5.0, 0.5, 3600.0),
             track_id_ttl_hours=read.number("FOOTFALL_TRACK_ID_TTL_HOURS", 24.0, 0.1, 24 * 365.0),
             retention_days=read.integer("FOOTFALL_RETENTION_DAYS", 30, 1, 3650),

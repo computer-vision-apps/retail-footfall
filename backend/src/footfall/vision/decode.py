@@ -88,7 +88,8 @@ def probe_video(path: Path, limits: VideoLimits, *, check_declared: bool = True)
     return info
 
 
-def _scaled(image: Image, max_width: int | None) -> Image:
+def scale_to_width(image: Image, max_width: int | None) -> Image:
+    """Shrink to ``max_width`` pixels wide, keeping the aspect ratio. Never enlarges."""
     height, width = image.shape[:2]
     if max_width is None or width <= max_width:
         return image
@@ -128,7 +129,7 @@ def iter_frames(
                     return
                 if image.shape[1] != info.width or image.shape[0] != info.height:
                     raise DecodeError("video frame size changed mid-stream")
-                yield VideoFrame(index, _scaled(cast(Image, image), max_width), index / info.fps)
+                yield VideoFrame(index, scale_to_width(cast(Image, image), max_width), index / info.fps)
             index += 1
     finally:
         capture.release()

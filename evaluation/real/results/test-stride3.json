@@ -1,0 +1,1110 @@
+{
+  "environment": {
+    "countingSources": {
+      "domain/geometry.py": "e543495dd414e864595b016203f46b753a14990b935bda1af6aef3c6a5579624",
+      "domain/crossing.py": "8d9d15b26a93237dbf0453c8f7ae63cc9d739679b52a83d18e9e93acad9e358c",
+      "vision/motion.py": "d0af929610fc94a271bdee3699b13b2c72aa05fa12f6c969a6abb978345be496",
+      "vision/tracker.py": "0e5176a60d27c08191cc19939b439d8339dde5c6b4c5b5a8970e18fd20acf9d6",
+      "service/config.py": "cb618fe91102dcccd3a6da0c0e5c24b703a9c35915f445416652cf08b07282f9",
+      "service/pipeline.py": "670dbd8de1fbd22ee937d7e6407f5b0ff1aaf145d3eee354d8e040692205f7dd"
+    },
+    "date": "2026-11-30T06:15:54+00:00",
+    "command": "python -m footfall.evaluation.realeval --split test --stride 3 --out evaluation/real/results/test-stride3.json",
+    "revision": "c71752c+uncommitted",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+    "logicalCores": 16,
+    "ramGb": 33.5,
+    "gpu": "none used (CPU only)",
+    "python": "3.13.15",
+    "opencv": "4.14.0",
+    "numpy": "2.5.4"
+  },
+  "split": "test",
+  "splitFileSha256": "afad193f0d3fc0e792c07af47ea3bdeaa2537fc6071e4bd1a87d5215c1f4e1f9",
+  "stride": 3,
+  "detectorFloor": 0.1,
+  "overrides": {},
+  "results": {
+    "motion+greedy": {
+      "settings": {
+        "detector": "motion",
+        "tracker": "greedy",
+        "anchor": "foot",
+        "stride": 3,
+        "max_width": null,
+        "band_fraction": 0.04,
+        "min_track_frames": 4,
+        "track_ttl_seconds": 1.5,
+        "min_confidence": 0.3,
+        "iou_threshold": 0.15,
+        "tracker_max_age_seconds": 1.0,
+        "tracker_min_hits": 2,
+        "distance_gate": 1.5,
+        "duplicate_radius_fraction": 0.0,
+        "duplicate_window_seconds": 0.5,
+        "track_score": 0.3,
+        "low_score": 0.1,
+        "second_iou": 0.5,
+        "birth_margin": 0.0
+      },
+      "totals": {
+        "clips": 5,
+        "truth": {
+          "in": 26,
+          "out": 6
+        },
+        "entryAbsError": 13,
+        "exitAbsError": 9,
+        "entryRelError": 0.5,
+        "exitRelError": 1.5,
+        "missed": 21,
+        "falseCounts": 17,
+        "occupancyDriftMax": 9,
+        "meanMota": -0.1279372026354143,
+        "meanIdf1": 0.08657118854803761,
+        "idSwitches": 29,
+        "detectP50": 22.975,
+        "detectP95": 180.107
+      },
+      "clips": [
+        {
+          "clip": "mot17-04",
+          "annotated": true,
+          "frames": 350,
+          "predicted": {
+            "in": 8,
+            "out": 8
+          },
+          "latency": {
+            "detectP50": 22.262,
+            "detectP95": 57.238,
+            "trackCountP50": 0.35030000435654074,
+            "trackCountP95": 0.911999995878432
+          },
+          "counting": {
+            "entry_truth": 8,
+            "entry_predicted": 8,
+            "exit_truth": 4,
+            "exit_predicted": 8,
+            "entry_absolute_error": 0,
+            "exit_absolute_error": 4,
+            "entry_percent_error": 0.0,
+            "exit_percent_error": 100.0,
+            "matched": 6,
+            "falseCounts": 10,
+            "missed": 6,
+            "directionSwaps": 0,
+            "occupancyDriftMax": 4,
+            "occupancyDriftFinal": -4
+          },
+          "detector": {
+            "precision": 0.3136456211812627,
+            "recall": 0.07938144329896907,
+            "sampledFrames": 70
+          },
+          "tracking": {
+            "mota": -0.06410903584048455,
+            "idf1": 0.06995817717668786,
+            "id_switches": 21,
+            "false_positives": 1779,
+            "misses": 15064,
+            "truth_boxes": 15848
+          }
+        },
+        {
+          "clip": "mot17-09",
+          "annotated": true,
+          "frames": 175,
+          "predicted": {
+            "in": 5,
+            "out": 3
+          },
+          "latency": {
+            "detectP50": 12.228,
+            "detectP95": 14.877,
+            "trackCountP50": 0.15669999993406236,
+            "trackCountP95": 0.29510000604204834
+          },
+          "counting": {
+            "entry_truth": 10,
+            "entry_predicted": 5,
+            "exit_truth": 1,
+            "exit_predicted": 3,
+            "entry_absolute_error": 5,
+            "exit_absolute_error": 2,
+            "entry_percent_error": 50.0,
+            "exit_percent_error": 200.0,
+            "matched": 4,
+            "falseCounts": 4,
+            "missed": 7,
+            "directionSwaps": 2,
+            "occupancyDriftMax": 9,
+            "occupancyDriftFinal": -7
+          },
+          "detector": {
+            "precision": 0.23741007194244604,
+            "recall": 0.16176470588235295,
+            "sampledFrames": 35
+          },
+          "tracking": {
+            "mota": -0.19176536943034406,
+            "idf1": 0.10318419991938735,
+            "id_switches": 8,
+            "false_positives": 520,
+            "misses": 1585,
+            "truth_boxes": 1773
+          }
+        },
+        {
+          "clip": "pexels-6641527",
+          "annotated": true,
+          "frames": 198,
+          "predicted": {
+            "in": 0,
+            "out": 1
+          },
+          "latency": {
+            "detectP50": 23.117,
+            "detectP95": 30.943,
+            "trackCountP50": 0.06659999780822545,
+            "trackCountP95": 0.20319999748608097
+          },
+          "counting": {
+            "entry_truth": 4,
+            "entry_predicted": 0,
+            "exit_truth": 1,
+            "exit_predicted": 1,
+            "entry_absolute_error": 4,
+            "exit_absolute_error": 0,
+            "entry_percent_error": 100.0,
+            "exit_percent_error": 0.0,
+            "matched": 1,
+            "falseCounts": 0,
+            "missed": 4,
+            "directionSwaps": 0,
+            "occupancyDriftMax": 4,
+            "occupancyDriftFinal": -4
+          }
+        },
+        {
+          "clip": "pexels-6641343",
+          "annotated": true,
+          "frames": 184,
+          "predicted": {
+            "in": 0,
+            "out": 1
+          },
+          "latency": {
+            "detectP50": 23.845,
+            "detectP95": 62.151,
+            "trackCountP50": 0.03534999996190891,
+            "trackCountP95": 0.10320000001229346
+          },
+          "counting": {
+            "entry_truth": 1,
+            "entry_predicted": 0,
+            "exit_truth": 0,
+            "exit_predicted": 1,
+            "entry_absolute_error": 1,
+            "exit_absolute_error": 1,
+            "entry_percent_error": 100.0,
+            "exit_percent_error": null,
+            "matched": 0,
+            "falseCounts": 1,
+            "missed": 1,
+            "directionSwaps": 1,
+            "occupancyDriftMax": 2,
+            "occupancyDriftFinal": -2
+          }
+        },
+        {
+          "clip": "pexels-37563067",
+          "annotated": true,
+          "frames": 128,
+          "predicted": {
+            "in": 0,
+            "out": 2
+          },
+          "latency": {
+            "detectP50": 24.841,
+            "detectP95": 34.391,
+            "trackCountP50": 0.07695000022067688,
+            "trackCountP95": 0.3052000029128976
+          },
+          "counting": {
+            "entry_truth": 3,
+            "entry_predicted": 0,
+            "exit_truth": 0,
+            "exit_predicted": 2,
+            "entry_absolute_error": 3,
+            "exit_absolute_error": 2,
+            "entry_percent_error": 100.0,
+            "exit_percent_error": null,
+            "matched": 0,
+            "falseCounts": 2,
+            "missed": 3,
+            "directionSwaps": 1,
+            "occupancyDriftMax": 5,
+            "occupancyDriftFinal": -5
+          }
+        },
+        {
+          "clip": "pexels-39905194",
+          "annotated": false,
+          "frames": 640,
+          "predicted": {
+            "in": 12,
+            "out": 13
+          },
+          "latency": {
+            "detectP50": 22.263,
+            "detectP95": 30.124,
+            "trackCountP50": 0.25085000015678816,
+            "trackCountP95": 0.6264000039664097
+          }
+        },
+        {
+          "clip": "pexels-4352807",
+          "annotated": false,
+          "frames": 141,
+          "predicted": {
+            "in": 0,
+            "out": 0
+          },
+          "latency": {
+            "detectP50": 22.833,
+            "detectP95": 33.8,
+            "trackCountP50": 0.04410000110510737,
+            "trackCountP95": 0.13380000018514693
+          }
+        },
+        {
+          "clip": "pexels-3647789",
+          "annotated": false,
+          "frames": 208,
+          "predicted": {
+            "in": 4,
+            "out": 2
+          },
+          "latency": {
+            "detectP50": 30.908,
+            "detectP95": 180.107,
+            "trackCountP50": 0.14600000213249587,
+            "trackCountP95": 0.2700000040931627
+          }
+        }
+      ]
+    },
+    "yolox+greedy": {
+      "settings": {
+        "detector": "yolox",
+        "tracker": "greedy",
+        "anchor": "foot",
+        "stride": 3,
+        "max_width": null,
+        "band_fraction": 0.04,
+        "min_track_frames": 4,
+        "track_ttl_seconds": 1.5,
+        "min_confidence": 0.3,
+        "iou_threshold": 0.15,
+        "tracker_max_age_seconds": 1.0,
+        "tracker_min_hits": 2,
+        "distance_gate": 1.5,
+        "duplicate_radius_fraction": 0.0,
+        "duplicate_window_seconds": 0.5,
+        "track_score": 0.3,
+        "low_score": 0.1,
+        "second_iou": 0.5,
+        "birth_margin": 0.0
+      },
+      "totals": {
+        "clips": 5,
+        "truth": {
+          "in": 26,
+          "out": 6
+        },
+        "entryAbsError": 6,
+        "exitAbsError": 3,
+        "entryRelError": 0.23076923076923078,
+        "exitRelError": 0.5,
+        "missed": 8,
+        "falseCounts": 3,
+        "occupancyDriftMax": 3,
+        "meanMota": 0.4942084817042217,
+        "meanIdf1": 0.5147898543286544,
+        "idSwitches": 109,
+        "detectP50": 129.4005,
+        "detectP95": 788.723
+      },
+      "clips": [
+        {
+          "clip": "mot17-04",
+          "annotated": true,
+          "frames": 350,
+          "predicted": {
+            "in": 8,
+            "out": 4
+          },
+          "latency": {
+            "detectP50": 313.886,
+            "detectP95": 778.918,
+            "trackCountP50": 2.3602500004926696,
+            "trackCountP95": 3.4395999973639846
+          },
+          "counting": {
+            "entry_truth": 8,
+            "entry_predicted": 8,
+            "exit_truth": 4,
+            "exit_predicted": 4,
+            "entry_absolute_error": 0,
+            "exit_absolute_error": 0,
+            "entry_percent_error": 0.0,
+            "exit_percent_error": 0.0,
+            "matched": 11,
+            "falseCounts": 1,
+            "missed": 1,
+            "directionSwaps": 0,
+            "occupancyDriftMax": 1,
+            "occupancyDriftFinal": 0
+          },
+          "detector": {
+            "precision": 0.9341397849462365,
+            "recall": 0.7164948453608248,
+            "sampledFrames": 70
+          },
+          "tracking": {
+            "mota": 0.4052246340232206,
+            "idf1": 0.5082764505119454,
+            "id_switches": 74,
+            "false_positives": 548,
+            "misses": 8804,
+            "truth_boxes": 15848
+          }
+        },
+        {
+          "clip": "mot17-09",
+          "annotated": true,
+          "frames": 175,
+          "predicted": {
+            "in": 10,
+            "out": 3
+          },
+          "latency": {
+            "detectP50": 154.098,
+            "detectP95": 493.513,
+            "trackCountP50": 0.5918000024394132,
+            "trackCountP95": 1.0397000005468726
+          },
+          "counting": {
+            "entry_truth": 10,
+            "entry_predicted": 10,
+            "exit_truth": 1,
+            "exit_predicted": 3,
+            "entry_absolute_error": 0,
+            "exit_absolute_error": 2,
+            "entry_percent_error": 0.0,
+            "exit_percent_error": 200.0,
+            "matched": 11,
+            "falseCounts": 2,
+            "missed": 0,
+            "directionSwaps": 0,
+            "occupancyDriftMax": 2,
+            "occupancyDriftFinal": -2
+          },
+          "detector": {
+            "precision": 0.6827586206896552,
+            "recall": 0.9705882352941176,
+            "sampledFrames": 35
+          },
+          "tracking": {
+            "mota": 0.5831923293852228,
+            "idf1": 0.5213032581453634,
+            "id_switches": 35,
+            "false_positives": 175,
+            "misses": 529,
+            "truth_boxes": 1773
+          }
+        },
+        {
+          "clip": "pexels-6641527",
+          "annotated": true,
+          "frames": 198,
+          "predicted": {
+            "in": 1,
+            "out": 0
+          },
+          "latency": {
+            "detectP50": 139.471,
+            "detectP95": 401.01,
+            "trackCountP50": 0.022000000171829015,
+            "trackCountP95": 0.13349999790079892
+          },
+          "counting": {
+            "entry_truth": 4,
+            "entry_predicted": 1,
+            "exit_truth": 1,
+            "exit_predicted": 0,
+            "entry_absolute_error": 3,
+            "exit_absolute_error": 1,
+            "entry_percent_error": 75.0,
+            "exit_percent_error": 100.0,
+            "matched": 1,
+            "falseCounts": 0,
+            "missed": 4,
+            "directionSwaps": 0,
+            "occupancyDriftMax": 3,
+            "occupancyDriftFinal": -2
+          }
+        },
+        {
+          "clip": "pexels-6641343",
+          "annotated": true,
+          "frames": 184,
+          "predicted": {
+            "in": 0,
+            "out": 0
+          },
+          "latency": {
+            "detectP50": 116.458,
+            "detectP95": 291.158,
+            "trackCountP50": 0.012099997547920793,
+            "trackCountP95": 0.044699998397845775
+          },
+          "counting": {
+            "entry_truth": 1,
+            "entry_predicted": 0,
+            "exit_truth": 0,
+            "exit_predicted": 0,
+            "entry_absolute_error": 1,
+            "exit_absolute_error": 0,
+            "entry_percent_error": 100.0,
+            "exit_percent_error": null,
+            "matched": 0,
+            "falseCounts": 0,
+            "missed": 1,
+            "directionSwaps": 0,
+            "occupancyDriftMax": 1,
+            "occupancyDriftFinal": -1
+          }
+        },
+        {
+          "clip": "pexels-37563067",
+          "annotated": true,
+          "frames": 128,
+          "predicted": {
+            "in": 1,
+            "out": 0
+          },
+          "latency": {
+            "detectP50": 119.33,
+            "detectP95": 196.305,
+            "trackCountP50": 0.047850004193605855,
+            "trackCountP95": 0.21009999909438193
+          },
+          "counting": {
+            "entry_truth": 3,
+            "entry_predicted": 1,
+            "exit_truth": 0,
+            "exit_predicted": 0,
+            "entry_absolute_error": 2,
+            "exit_absolute_error": 0,
+            "entry_percent_error": 66.66666666666667,
+            "exit_percent_error": null,
+            "matched": 1,
+            "falseCounts": 0,
+            "missed": 2,
+            "directionSwaps": 0,
+            "occupancyDriftMax": 2,
+            "occupancyDriftFinal": -2
+          }
+        },
+        {
+          "clip": "pexels-39905194",
+          "annotated": false,
+          "frames": 640,
+          "predicted": {
+            "in": 3,
+            "out": 0
+          },
+          "latency": {
+            "detectP50": 118.741,
+            "detectP95": 305.682,
+            "trackCountP50": 0.016199999663513154,
+            "trackCountP95": 0.10299999848939478
+          }
+        },
+        {
+          "clip": "pexels-4352807",
+          "annotated": false,
+          "frames": 141,
+          "predicted": {
+            "in": 0,
+            "out": 0
+          },
+          "latency": {
+            "detectP50": 118.879,
+            "detectP95": 538.621,
+            "trackCountP50": 0.08099999831756577,
+            "trackCountP95": 0.1784999985829927
+          }
+        },
+        {
+          "clip": "pexels-3647789",
+          "annotated": false,
+          "frames": 208,
+          "predicted": {
+            "in": 10,
+            "out": 6
+          },
+          "latency": {
+            "detectP50": 350.236,
+            "detectP95": 788.723,
+            "trackCountP50": 0.5300999982864596,
+            "trackCountP95": 1.0192999980063178
+          }
+        }
+      ]
+    },
+    "yolox+sort": {
+      "settings": {
+        "detector": "yolox",
+        "tracker": "sort",
+        "anchor": "foot",
+        "stride": 3,
+        "max_width": null,
+        "band_fraction": 0.04,
+        "min_track_frames": 4,
+        "track_ttl_seconds": 1.5,
+        "min_confidence": 0.3,
+        "iou_threshold": 0.1,
+        "tracker_max_age_seconds": 2.0,
+        "tracker_min_hits": 2,
+        "distance_gate": 1.5,
+        "duplicate_radius_fraction": 0.0,
+        "duplicate_window_seconds": 0.5,
+        "track_score": 0.5,
+        "low_score": 0.1,
+        "second_iou": 0.5,
+        "birth_margin": 0.0
+      },
+      "totals": {
+        "clips": 5,
+        "truth": {
+          "in": 26,
+          "out": 6
+        },
+        "entryAbsError": 11,
+        "exitAbsError": 5,
+        "entryRelError": 0.4230769230769231,
+        "exitRelError": 0.8333333333333334,
+        "missed": 13,
+        "falseCounts": 5,
+        "occupancyDriftMax": 5,
+        "meanMota": 0.44752419915309366,
+        "meanIdf1": 0.5243660725143942,
+        "idSwitches": 70,
+        "detectP50": 129.4005,
+        "detectP95": 788.723
+      },
+      "clips": [
+        {
+          "clip": "mot17-04",
+          "annotated": true,
+          "frames": 350,
+          "predicted": {
+            "in": 8,
+            "out": 4
+          },
+          "latency": {
+            "detectP50": 313.886,
+            "detectP95": 778.918,
+            "trackCountP50": 1.7024000044330023,
+            "trackCountP95": 3.1047000011312775
+          },
+          "counting": {
+            "entry_truth": 8,
+            "entry_predicted": 8,
+            "exit_truth": 4,
+            "exit_predicted": 4,
+            "entry_absolute_error": 0,
+            "exit_absolute_error": 0,
+            "entry_percent_error": 0.0,
+            "exit_percent_error": 0.0,
+            "matched": 11,
+            "falseCounts": 1,
+            "missed": 1,
+            "directionSwaps": 0,
+            "occupancyDriftMax": 1,
+            "occupancyDriftFinal": 0
+          },
+          "detector": {
+            "precision": 0.9484346224677717,
+            "recall": 0.5309278350515464,
+            "sampledFrames": 70
+          },
+          "tracking": {
+            "mota": 0.2870393740535083,
+            "idf1": 0.4325871697404852,
+            "id_switches": 28,
+            "false_positives": 442,
+            "misses": 10829,
+            "truth_boxes": 15848
+          }
+        },
+        {
+          "clip": "mot17-09",
+          "annotated": true,
+          "frames": 175,
+          "predicted": {
+            "in": 7,
+            "out": 3
+          },
+          "latency": {
+            "detectP50": 154.098,
+            "detectP95": 493.513,
+            "trackCountP50": 0.9543000051053241,
+            "trackCountP95": 1.6018999958760105
+          },
+          "counting": {
+            "entry_truth": 10,
+            "entry_predicted": 7,
+            "exit_truth": 1,
+            "exit_predicted": 3,
+            "entry_absolute_error": 3,
+            "exit_absolute_error": 2,
+            "entry_percent_error": 30.0,
+            "exit_percent_error": 200.0,
+            "matched": 8,
+            "falseCounts": 2,
+            "missed": 3,
+            "directionSwaps": 1,
+            "occupancyDriftMax": 5,
+            "occupancyDriftFinal": -5
+          },
+          "detector": {
+            "precision": 0.7951807228915663,
+            "recall": 0.9705882352941176,
+            "sampledFrames": 35
+          },
+          "tracking": {
+            "mota": 0.608009024252679,
+            "idf1": 0.6161449752883031,
+            "id_switches": 42,
+            "false_positives": 71,
+            "misses": 582,
+            "truth_boxes": 1773
+          }
+        },
+        {
+          "clip": "pexels-6641527",
+          "annotated": true,
+          "frames": 198,
+          "predicted": {
+            "in": 0,
+            "out": 0
+          },
+          "latency": {
+            "detectP50": 139.471,
+            "detectP95": 401.01,
+            "trackCountP50": 0.17345000014756806,
+            "trackCountP95": 0.48329999845009297
+          },
+          "counting": {
+            "entry_truth": 4,
+            "entry_predicted": 0,
+            "exit_truth": 1,
+            "exit_predicted": 0,
+            "entry_absolute_error": 4,
+            "exit_absolute_error": 1,
+            "entry_percent_error": 100.0,
+            "exit_percent_error": 100.0,
+            "matched": 0,
+            "falseCounts": 0,
+            "missed": 5,
+            "directionSwaps": 0,
+            "occupancyDriftMax": 4,
+            "occupancyDriftFinal": -3
+          }
+        },
+        {
+          "clip": "pexels-6641343",
+          "annotated": true,
+          "frames": 184,
+          "predicted": {
+            "in": 0,
+            "out": 0
+          },
+          "latency": {
+            "detectP50": 116.458,
+            "detectP95": 291.158,
+            "trackCountP50": 0.12690000221482478,
+            "trackCountP95": 0.3412999940337613
+          },
+          "counting": {
+            "entry_truth": 1,
+            "entry_predicted": 0,
+            "exit_truth": 0,
+            "exit_predicted": 0,
+            "entry_absolute_error": 1,
+            "exit_absolute_error": 0,
+            "entry_percent_error": 100.0,
+            "exit_percent_error": null,
+            "matched": 0,
+            "falseCounts": 0,
+            "missed": 1,
+            "directionSwaps": 0,
+            "occupancyDriftMax": 1,
+            "occupancyDriftFinal": -1
+          }
+        },
+        {
+          "clip": "pexels-37563067",
+          "annotated": true,
+          "frames": 128,
+          "predicted": {
+            "in": 0,
+            "out": 2
+          },
+          "latency": {
+            "detectP50": 119.33,
+            "detectP95": 196.305,
+            "trackCountP50": 0.32899999860092066,
+            "trackCountP95": 0.7078999988152646
+          },
+          "counting": {
+            "entry_truth": 3,
+            "entry_predicted": 0,
+            "exit_truth": 0,
+            "exit_predicted": 2,
+            "entry_absolute_error": 3,
+            "exit_absolute_error": 2,
+            "entry_percent_error": 100.0,
+            "exit_percent_error": null,
+            "matched": 0,
+            "falseCounts": 2,
+            "missed": 3,
+            "directionSwaps": 2,
+            "occupancyDriftMax": 5,
+            "occupancyDriftFinal": -5
+          }
+        },
+        {
+          "clip": "pexels-39905194",
+          "annotated": false,
+          "frames": 640,
+          "predicted": {
+            "in": 3,
+            "out": 0
+          },
+          "latency": {
+            "detectP50": 118.741,
+            "detectP95": 305.682,
+            "trackCountP50": 0.17984999794862233,
+            "trackCountP95": 0.6045999980415218
+          }
+        },
+        {
+          "clip": "pexels-4352807",
+          "annotated": false,
+          "frames": 141,
+          "predicted": {
+            "in": 0,
+            "out": 0
+          },
+          "latency": {
+            "detectP50": 118.879,
+            "detectP95": 538.621,
+            "trackCountP50": 0.33519999851705506,
+            "trackCountP95": 0.5470999967656098
+          }
+        },
+        {
+          "clip": "pexels-3647789",
+          "annotated": false,
+          "frames": 208,
+          "predicted": {
+            "in": 10,
+            "out": 1
+          },
+          "latency": {
+            "detectP50": 350.236,
+            "detectP95": 788.723,
+            "trackCountP50": 0.9771999975782819,
+            "trackCountP95": 2.281499997479841
+          }
+        }
+      ]
+    },
+    "yolox+bytetrack": {
+      "settings": {
+        "detector": "yolox",
+        "tracker": "bytetrack",
+        "anchor": "foot",
+        "stride": 3,
+        "max_width": null,
+        "band_fraction": 0.04,
+        "min_track_frames": 4,
+        "track_ttl_seconds": 1.5,
+        "min_confidence": 0.3,
+        "iou_threshold": 0.1,
+        "tracker_max_age_seconds": 2.0,
+        "tracker_min_hits": 2,
+        "distance_gate": 1.5,
+        "duplicate_radius_fraction": 0.0,
+        "duplicate_window_seconds": 0.5,
+        "track_score": 0.5,
+        "low_score": 0.1,
+        "second_iou": 0.5,
+        "birth_margin": 0.0
+      },
+      "totals": {
+        "clips": 5,
+        "truth": {
+          "in": 26,
+          "out": 6
+        },
+        "entryAbsError": 11,
+        "exitAbsError": 5,
+        "entryRelError": 0.4230769230769231,
+        "exitRelError": 0.8333333333333334,
+        "missed": 13,
+        "falseCounts": 5,
+        "occupancyDriftMax": 5,
+        "meanMota": 0.488130631438599,
+        "meanIdf1": 0.5366507533546058,
+        "idSwitches": 72,
+        "detectP50": 129.4005,
+        "detectP95": 788.723
+      },
+      "clips": [
+        {
+          "clip": "mot17-04",
+          "annotated": true,
+          "frames": 350,
+          "predicted": {
+            "in": 7,
+            "out": 4
+          },
+          "latency": {
+            "detectP50": 313.886,
+            "detectP95": 778.918,
+            "trackCountP50": 2.1728000028815586,
+            "trackCountP95": 3.77920000028098
+          },
+          "counting": {
+            "entry_truth": 8,
+            "entry_predicted": 7,
+            "exit_truth": 4,
+            "exit_predicted": 4,
+            "entry_absolute_error": 1,
+            "exit_absolute_error": 0,
+            "entry_percent_error": 12.5,
+            "exit_percent_error": 0.0,
+            "matched": 10,
+            "falseCounts": 1,
+            "missed": 2,
+            "directionSwaps": 0,
+            "occupancyDriftMax": 2,
+            "occupancyDriftFinal": -1
+          },
+          "detector": {
+            "precision": 0.9484346224677717,
+            "recall": 0.5309278350515464,
+            "sampledFrames": 70
+          },
+          "tracking": {
+            "mota": 0.3688162544169611,
+            "idf1": 0.4901550792821049,
+            "id_switches": 31,
+            "false_positives": 616,
+            "misses": 9356,
+            "truth_boxes": 15848
+          }
+        },
+        {
+          "clip": "mot17-09",
+          "annotated": true,
+          "frames": 175,
+          "predicted": {
+            "in": 8,
+            "out": 3
+          },
+          "latency": {
+            "detectP50": 154.098,
+            "detectP95": 493.513,
+            "trackCountP50": 1.339000002190005,
+            "trackCountP95": 2.6294999988749623
+          },
+          "counting": {
+            "entry_truth": 10,
+            "entry_predicted": 8,
+            "exit_truth": 1,
+            "exit_predicted": 3,
+            "entry_absolute_error": 2,
+            "exit_absolute_error": 2,
+            "entry_percent_error": 20.0,
+            "exit_percent_error": 200.0,
+            "matched": 9,
+            "falseCounts": 2,
+            "missed": 2,
+            "directionSwaps": 1,
+            "occupancyDriftMax": 4,
+            "occupancyDriftFinal": -4
+          },
+          "detector": {
+            "precision": 0.7951807228915663,
+            "recall": 0.9705882352941176,
+            "sampledFrames": 35
+          },
+          "tracking": {
+            "mota": 0.607445008460237,
+            "idf1": 0.5831464274271067,
+            "id_switches": 41,
+            "false_positives": 115,
+            "misses": 540,
+            "truth_boxes": 1773
+          }
+        },
+        {
+          "clip": "pexels-6641527",
+          "annotated": true,
+          "frames": 198,
+          "predicted": {
+            "in": 0,
+            "out": 0
+          },
+          "latency": {
+            "detectP50": 139.471,
+            "detectP95": 401.01,
+            "trackCountP50": 0.1965000010386575,
+            "trackCountP95": 0.41000000055646524
+          },
+          "counting": {
+            "entry_truth": 4,
+            "entry_predicted": 0,
+            "exit_truth": 1,
+            "exit_predicted": 0,
+            "entry_absolute_error": 4,
+            "exit_absolute_error": 1,
+            "entry_percent_error": 100.0,
+            "exit_percent_error": 100.0,
+            "matched": 0,
+            "falseCounts": 0,
+            "missed": 5,
+            "directionSwaps": 0,
+            "occupancyDriftMax": 4,
+            "occupancyDriftFinal": -3
+          }
+        },
+        {
+          "clip": "pexels-6641343",
+          "annotated": true,
+          "frames": 184,
+          "predicted": {
+            "in": 0,
+            "out": 0
+          },
+          "latency": {
+            "detectP50": 116.458,
+            "detectP95": 291.158,
+            "trackCountP50": 0.1299499999731779,
+            "trackCountP95": 0.4448000036063604
+          },
+          "counting": {
+            "entry_truth": 1,
+            "entry_predicted": 0,
+            "exit_truth": 0,
+            "exit_predicted": 0,
+            "entry_absolute_error": 1,
+            "exit_absolute_error": 0,
+            "entry_percent_error": 100.0,
+            "exit_percent_error": null,
+            "matched": 0,
+            "falseCounts": 0,
+            "missed": 1,
+            "directionSwaps": 0,
+            "occupancyDriftMax": 1,
+            "occupancyDriftFinal": -1
+          }
+        },
+        {
+          "clip": "pexels-37563067",
+          "annotated": true,
+          "frames": 128,
+          "predicted": {
+            "in": 0,
+            "out": 2
+          },
+          "latency": {
+            "detectP50": 119.33,
+            "detectP95": 196.305,
+            "trackCountP50": 0.2867500006686896,
+            "trackCountP95": 0.7333000030484982
+          },
+          "counting": {
+            "entry_truth": 3,
+            "entry_predicted": 0,
+            "exit_truth": 0,
+            "exit_predicted": 2,
+            "entry_absolute_error": 3,
+            "exit_absolute_error": 2,
+            "entry_percent_error": 100.0,
+            "exit_percent_error": null,
+            "matched": 0,
+            "falseCounts": 2,
+            "missed": 3,
+            "directionSwaps": 2,
+            "occupancyDriftMax": 5,
+            "occupancyDriftFinal": -5
+          }
+        },
+        {
+          "clip": "pexels-39905194",
+          "annotated": false,
+          "frames": 640,
+          "predicted": {
+            "in": 3,
+            "out": 0
+          },
+          "latency": {
+            "detectP50": 118.741,
+            "detectP95": 305.682,
+            "trackCountP50": 0.152749998960644,
+            "trackCountP95": 0.6100000027799979
+          }
+        },
+        {
+          "clip": "pexels-4352807",
+          "annotated": false,
+          "frames": 141,
+          "predicted": {
+            "in": 0,
+            "out": 0
+          },
+          "latency": {
+            "detectP50": 118.879,
+            "detectP95": 538.621,
+            "trackCountP50": 0.42209999810438603,
+            "trackCountP95": 0.7506000038119964
+          }
+        },
+        {
+          "clip": "pexels-3647789",
+          "annotated": false,
+          "frames": 208,
+          "predicted": {
+            "in": 10,
+            "out": 1
+          },
+          "latency": {
+            "detectP50": 350.236,
+            "detectP95": 788.723,
+            "trackCountP50": 0.9672999985923525,
+            "trackCountP95": 1.4752999995835125
+          }
+        }
+      ]
+    }
+  }
+}

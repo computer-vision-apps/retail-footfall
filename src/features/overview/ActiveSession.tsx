@@ -1,12 +1,13 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { ApiClient } from '../../api/client';
-import type { Source } from '../../api/schemas';
+import type { SessionStatus, Source } from '../../api/schemas';
 import { StatusMessage } from '../../components/StatusMessage';
 import { useContent } from '../../content/context';
 import { errorText } from '../../lib/errorText';
 import { useSummary } from '../../lib/useSummary';
 import { DeleteRun } from './DeleteRun';
 import { LiveFeed } from './LiveFeed';
+import { OverlayPlayback } from './OverlayPlayback';
 import { RecentEvents } from './RecentEvents';
 import { SummaryPanel } from './SummaryPanel';
 
@@ -16,6 +17,31 @@ interface Props {
   readonly source: Source | undefined;
   readonly onChanged: () => void;
   readonly onDeleted: () => void;
+}
+
+interface PictureProps {
+  readonly api: ApiClient;
+  readonly sessionId: string;
+  readonly source: Source | undefined;
+  readonly status: SessionStatus;
+  readonly ready: boolean;
+}
+
+/** During a run, or after one that did not finish: the live picture. After a finished run: the overlay playback. */
+function Picture({ api, sessionId, source, status, ready }: PictureProps): ReactNode {
+  const { t } = useContent();
+  const running = status === 'RUNNING';
+  const finished = status === 'COMPLETED' || status === 'STOPPED';
+  if (!finished || !source || source.kind === 'camera') {
+    return <LiveFeed api={api} sessionId={sessionId} running={running} ready={ready} />;
+  }
+  return (
+    <section aria-labelledby="feed-heading" className="panel">
+      <h2 id="feed-heading">{t('feed.heading')}</h2>
+      <OverlayPlayback api={api} sessionId={sessionId} sampleId={source.sampleId} line={source.config.line} />
+      <p className="muted">{t('overlay.caption')}</p>
+    </section>
+  );
 }
 
 /** The summary, the live picture and the latest crossings of the selected run. */
@@ -57,7 +83,7 @@ export function ActiveSession({ api, sessionId, source, onChanged, onDeleted }: 
           <DeleteRun api={api} sessionId={sessionId} onDeleted={onDeleted} />
         )}
       </div>
-      <LiveFeed api={api} sessionId={sessionId} running={running} ready={summary.hasData} />
+      <Picture api={api} sessionId={sessionId} source={source} status={summary.status} ready={summary.hasData} />
       <RecentEvents api={api} sessionId={sessionId} timeZone={source?.timezone ?? 'UTC'}
         countKey={summary.entered + summary.exited} />
     </div>

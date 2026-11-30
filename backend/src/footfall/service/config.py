@@ -6,6 +6,7 @@ from footfall.domain.geometry import EntrySide, Point, validate_normalized_line
 
 ANCHORS = ("foot", "center")
 DETECTORS = ("motion", "yolox")
+TRACKERS = ("bytetrack", "sort", "greedy")
 MIN_WIDTH = 64
 MAX_BAND_FRACTION = 0.25  # of frame height; a wider hysteresis band would swallow the whole doorway
 MAX_DUPLICATE_RADIUS_FRACTION = 0.5
@@ -27,6 +28,7 @@ class LineConfig:
 class CountingConfig:
     line: LineConfig
     detector: str = "motion"
+    tracker: str = "greedy"
     anchor: str = "foot"
     stride: int = 1
     max_width: int | None = None
@@ -40,10 +42,18 @@ class CountingConfig:
     distance_gate: float = 1.5
     duplicate_radius_fraction: float = 0.0  # share of frame height; 0 turns split-track suppression off
     duplicate_window_seconds: float = 0.5
+    track_score: float = 0.3  # detector score needed to start or update a track (SORT, ByteTrack first pass)
+    low_score: float = 0.1  # ByteTrack second pass: scores from here up to track_score
+    second_iou: float = 0.5
+    birth_margin: float = 0.0
 
     def __post_init__(self) -> None:
         checks = {
             "detector": self.detector in DETECTORS,
+            "tracker": self.tracker in TRACKERS,
+            "track_score": 0.0 <= self.low_score <= self.track_score <= 1.0,
+            "second_iou": 0.0 <= self.second_iou <= 1.0,
+            "birth_margin": 0.0 <= self.birth_margin <= 1.0,
             "anchor": self.anchor in ANCHORS,
             "stride": self.stride >= 1,
             "max_width": self.max_width is None or self.max_width >= MIN_WIDTH,

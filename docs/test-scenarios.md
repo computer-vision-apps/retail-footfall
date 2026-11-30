@@ -140,6 +140,21 @@ Goal: see how wrong the counter is, against truth that is known exactly.
 | EV-05 | Given a corrupt results file, then it is reported, not served. | P2 | UI, API |
 | EV-06 | Given Evaluation, then it says which run is being compared. | P2 | UI |
 
+### Watch the counter work (OV)
+
+| ID | Scenario | Pri | Tested by |
+| --- | --- | --- | --- |
+| OV-15 | Given a finished run, when I open it, then the clip plays with boxes, track numbers, paths, the line and a flash on each count; I can pause, step, change speed, hide the overlay, and jump to any count from a table. | P1 | UI, API |
+
+### Your own video and cameras (UP, CAM)
+
+| ID | Scenario | Pri | Tested by |
+| --- | --- | --- | --- |
+| UP-01 | Given an MP4 or WebM file, when I upload it with a name, then it appears in the clip list, can be calibrated and counted like a sample, and is deleted with its source. | P1 | UI, API |
+| UP-02 | Given a file that is too large, not a video, or sent from another site, then it is refused while it arrives and nothing is kept. | P1 | UI, API |
+| CAM-01 | Given a camera on this computer, then nothing is switched on until I accept the notice; a live run counts, can be stopped, and cannot be resumed. | P1 | UI, API |
+| CAM-02 | Given a server with uploads or cameras turned off, then the page does not offer them and the API refuses them. | P2 | UI, API |
+
 ### Mark crossings for ground truth (AN)
 
 | ID | Scenario | Pri | Tested by |
