@@ -22,7 +22,7 @@ def run_pipeline(frames: list[VideoFrame]) -> list[PipelineEvent]:
     return pipeline.events
 
 
-# Scenario [REL-02] (docs/test-scenarios.md)
+# Scenario [REL-02] (docs/testing.md)
 def test_two_runs_over_the_same_frames_give_identical_events_and_track_ids() -> None:
     renderer = SceneRenderer(scene())
     frames = [VideoFrame(i, renderer.frame(i), i / 12) for i in range(170)]

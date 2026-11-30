@@ -49,7 +49,7 @@ def test_encoded_regressions_resolve_noise_and_adjacent_walkers(scene: SceneSpec
         assert legacy.entered + legacy.exited > 0
 
 
-# Scenario [REL-02] (docs/test-scenarios.md)
+# Scenario [REL-02] (docs/testing.md)
 @pytest.mark.parametrize(
     ("model", "algorithm", "expected"),
     [(LEGACY_MOTION_MODEL_VERSION, LEGACY_ALGORITHM_VERSION, 1), (REVISED_MOTION_MODEL_VERSION, ALGORITHM_VERSION, 2)],

@@ -1,6 +1,6 @@
 /**
  * Scenarios found by testing the running app as a user would (QA pass, 2026-11-17). Each test is one user story
- * with its scenario ID from docs/test-scenarios.md, written before its fix and seen to fail first.
+ * with its scenario ID from docs/testing.md, written before its fix and seen to fail first.
  */
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';

@@ -87,7 +87,7 @@ def test_the_code_fingerprint_is_listed_as_short_file_hash_pairs() -> None:
     assert "{" not in next(row for row in text.splitlines() if row.startswith("| `countingSources`"))
 
 
-# Scenario [EV-04] (docs/test-scenarios.md)
+# Scenario [EV-04] (docs/testing.md)
 def test_sealed_scenes_are_summed_apart_from_tuning_and_held_out_scenes() -> None:
     text = render(results())
     header = next(row for row in text.splitlines() if row.startswith("| Setting | Tuning"))

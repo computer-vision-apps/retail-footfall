@@ -25,7 +25,7 @@ def test_a_still_frame_index_is_bounded(api: Api, index: str) -> None:
     assert api.http.get("/api/v1/catalog/walk/frame.jpg", params={"index": index}).status_code in {404, 422}
 
 
-# Scenario [CAL-01] (docs/test-scenarios.md)
+# Scenario [CAL-01] (docs/testing.md)
 def test_a_source_is_created_with_an_etag_and_location(api: Api) -> None:
     response = api.http.post(
         "/api/v1/sources",
@@ -61,7 +61,7 @@ def json_keys(document: object) -> set[str]:
         {"config": {"line": {"ax": 0.2, "ay": 0.5, "bx": 0.9, "by": 0.5, "entrySide": "up"}}},
     ],
 )
-# Scenario [CAL-03] (docs/test-scenarios.md)
+# Scenario [CAL-03] (docs/testing.md)
 def test_invalid_sources_are_rejected(api: Api, overrides: dict[str, object]) -> None:
     line = {"ax": 0.6, "ay": 0.42, "bx": 0.4, "by": 0.98, "entrySide": "left"}
     body = {"name": "Door", "sampleId": "walk", "timezone": "America/Chicago", "config": {"line": line}, **overrides}
@@ -81,7 +81,7 @@ def test_the_page_size_is_bounded(api: Api) -> None:
     assert api.http.get("/api/v1/sources", params={"limit": 100000}).status_code == 422
 
 
-# Scenario [CAL-04][CAL-05] (docs/test-scenarios.md)
+# Scenario [CAL-04][CAL-05] (docs/testing.md)
 def test_the_line_is_changed_with_if_match_and_the_version_moves(api: Api) -> None:
     source = api.make_source()
     line = {"ax": 0.55, "ay": 0.4, "bx": 0.45, "by": 0.95, "entrySide": "right"}
@@ -95,7 +95,7 @@ def test_the_line_is_changed_with_if_match_and_the_version_moves(api: Api) -> No
     assert changed.json()["newSessionRequired"] is True
 
 
-# Scenario [CAL-03] (docs/test-scenarios.md)
+# Scenario [CAL-03] (docs/testing.md)
 def test_a_bad_line_is_rejected_and_leaves_the_version_alone(api: Api) -> None:
     source = api.make_source()
     bad = {"ax": 0.5, "ay": 0.5, "bx": 0.5, "by": 0.5, "entrySide": "left"}
@@ -112,7 +112,7 @@ def test_an_unknown_source_is_a_404(api: Api) -> None:
     assert api.http.patch("/api/v1/sources/nope/line", json=line, headers={"If-Match": '"1"'}).status_code == 404
 
 
-# Scenario [CAL-07] (docs/test-scenarios.md)
+# Scenario [CAL-07] (docs/testing.md)
 def test_deleting_a_source_removes_it_and_its_sessions(api: Api) -> None:
     source = api.make_source()
     session = api.make_session(source["sourceId"])
@@ -121,7 +121,7 @@ def test_deleting_a_source_removes_it_and_its_sessions(api: Api) -> None:
     assert api.http.get(f"/api/v1/sessions/{session['sessionId']}").status_code == 404
 
 
-# Scenario [CAL-07] (docs/test-scenarios.md)
+# Scenario [CAL-07] (docs/testing.md)
 def test_a_source_with_a_running_session_cannot_be_deleted(api: Api) -> None:
     source = api.make_source()
     session = api.make_session(source["sourceId"], speed=1)

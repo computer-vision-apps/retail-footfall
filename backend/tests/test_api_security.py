@@ -13,7 +13,7 @@ def test_liveness_and_readiness(api: Api) -> None:
     assert ready["checks"]["samples"] == "ok"
 
 
-# Scenario [SEC-06] (docs/test-scenarios.md)
+# Scenario [SEC-06] (docs/testing.md)
 def test_responses_carry_security_headers_and_are_not_cached(api: Api) -> None:
     response = api.http.get("/api/v1/catalog")
     assert response.headers["x-content-type-options"] == "nosniff"
@@ -39,21 +39,21 @@ def test_an_unsafe_correlation_id_is_replaced(api: Api) -> None:
     assert len(value) == 32
 
 
-# Scenario [SEC-02] (docs/test-scenarios.md)
+# Scenario [SEC-02] (docs/testing.md)
 def test_a_foreign_host_header_is_refused(api: Api) -> None:
     response = api.http.get("/health/live", headers={"Host": "evil.example"})
     assert response.status_code == 403
     assert response.json()["error"]["code"] == "host_not_allowed"
 
 
-# Scenario [SEC-01] (docs/test-scenarios.md)
+# Scenario [SEC-01] (docs/testing.md)
 def test_a_cross_origin_write_is_refused(api: Api) -> None:
     response = api.http.post("/api/v1/sources", json={}, headers={"Origin": "http://evil.example"})
     assert response.status_code == 403
     assert response.json()["error"]["code"] == "origin_not_allowed"
 
 
-# Scenario [SEC-01] (docs/test-scenarios.md)
+# Scenario [SEC-01] (docs/testing.md)
 def test_a_cross_site_write_without_an_origin_is_refused_by_fetch_metadata(api: Api) -> None:
     response = api.http.post("/api/v1/sources", json={}, headers={"Sec-Fetch-Site": "cross-site"})
     assert response.status_code == 403
@@ -70,7 +70,7 @@ def test_a_cross_site_read_of_sensitive_data_is_refused(api: Api) -> None:
     assert response.json()["error"]["code"] == "cross_site_blocked"
 
 
-# Scenario [SEC-03] (docs/test-scenarios.md)
+# Scenario [SEC-03] (docs/testing.md)
 def test_writes_must_be_json(api: Api) -> None:
     response = api.http.post(
         "/api/v1/sources", content="name=x", headers={"Content-Type": "application/x-www-form-urlencoded"}
@@ -78,7 +78,7 @@ def test_writes_must_be_json(api: Api) -> None:
     assert response.status_code == 415
 
 
-# Scenario [SEC-03] (docs/test-scenarios.md)
+# Scenario [SEC-03] (docs/testing.md)
 def test_an_oversized_body_is_refused_before_parsing(api: Api) -> None:
     response = api.http.post(
         "/api/v1/sources", content=b"{" + b" " * 70_000 + b"}", headers={"Content-Type": "application/json"}
@@ -87,7 +87,7 @@ def test_an_oversized_body_is_refused_before_parsing(api: Api) -> None:
     assert response.json()["error"]["code"] == "payload_too_large"
 
 
-# Scenario [SEC-06] (docs/test-scenarios.md)
+# Scenario [SEC-06] (docs/testing.md)
 def test_unknown_routes_return_the_standard_error_shape(api: Api) -> None:
     response = api.http.get("/api/v1/nothing-here")
     assert response.status_code == 404
@@ -96,7 +96,7 @@ def test_unknown_routes_return_the_standard_error_shape(api: Api) -> None:
     assert error["correlationId"] == response.headers["x-correlation-id"]
 
 
-# Scenario [SEC-06] (docs/test-scenarios.md)
+# Scenario [SEC-06] (docs/testing.md)
 def test_validation_errors_do_not_echo_the_submitted_value(api: Api) -> None:
     submitted = "UNIQUE-SUBMITTED-INPUT"
     response = api.http.post("/api/v1/sources", json={"name": 5, "sampleId": submitted})

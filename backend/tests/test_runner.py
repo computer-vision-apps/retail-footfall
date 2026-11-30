@@ -38,7 +38,7 @@ def test_a_finished_run_keeps_its_last_annotated_preview(stack: Stack) -> None:
     assert jpeg[:2] == b"\xff\xd8"
 
 
-# Scenario [RUN-06] (docs/test-scenarios.md)
+# Scenario [RUN-06] (docs/testing.md)
 def test_pacing_makes_a_run_take_about_media_time_over_speed(stack: Stack) -> None:
     session_id = stack.session(stack.source(), speed=40.0)
     started = time.monotonic()
@@ -48,7 +48,7 @@ def test_pacing_makes_a_run_take_about_media_time_over_speed(stack: Stack) -> No
     assert 0.3 <= elapsed < 15  # 17.9 s of video at 40x is ~0.45 s; decode and startup dominate the upper end
 
 
-# Scenario [RUN-03] (docs/test-scenarios.md)
+# Scenario [RUN-03] (docs/testing.md)
 def test_stop_ends_a_paced_run_and_is_idempotent(stack: Stack) -> None:
     session_id = stack.session(stack.source(), speed=2.0)
     stack.manager.start(session_id)
@@ -73,7 +73,7 @@ def test_a_stopped_session_cannot_be_started_again(stack: Stack) -> None:
         stack.manager.start(session_id)
 
 
-# Scenario [REL-02] (docs/test-scenarios.md)
+# Scenario [REL-02] (docs/testing.md)
 def test_shutdown_then_resume_gives_exactly_the_uninterrupted_result(stack: Stack) -> None:
     reference = stack.session(stack.source())
     stack.manager.start(reference)
@@ -101,7 +101,7 @@ def test_shutdown_then_resume_gives_exactly_the_uninterrupted_result(stack: Stac
     assert stack.repo.counts(session_id) == stack.repo.counts(reference)
 
 
-# Scenario [REL-01] (docs/test-scenarios.md)
+# Scenario [REL-01] (docs/testing.md)
 def test_a_session_left_running_by_a_crash_is_marked_interrupted_at_startup(stack: Stack) -> None:
     session_id = stack.session(stack.source())
     stack.repo.mark_running(session_id, frames_total=215, fps=12.0, speed=0.0)
@@ -109,7 +109,7 @@ def test_a_session_left_running_by_a_crash_is_marked_interrupted_at_startup(stac
     assert stack.repo.get_session(session_id).status == "INTERRUPTED"
 
 
-# Scenario [RUN-07] (docs/test-scenarios.md)
+# Scenario [RUN-07] (docs/testing.md)
 def test_a_missing_clip_fails_loudly_and_health_is_failed_not_zero(stack: Stack, clips_dir: Path) -> None:
     source_id = stack.source()
     session_id = stack.session(source_id)
@@ -125,7 +125,7 @@ def test_a_missing_clip_fails_loudly_and_health_is_failed_not_zero(stack: Stack,
     assert (health.status, health.last_error_code) == ("FAILED", "source_unavailable")
 
 
-# Scenario [RUN-07][SEC-07] (docs/test-scenarios.md)
+# Scenario [RUN-07][SEC-07] (docs/testing.md)
 def test_a_clip_that_no_longer_matches_its_hash_is_refused(stack: Stack, tmp_path: Path, clips_dir: Path) -> None:
     copy = tmp_path / "tampered"
     shutil.copytree(clips_dir, copy)
@@ -140,7 +140,7 @@ def test_a_clip_that_no_longer_matches_its_hash_is_refused(stack: Stack, tmp_pat
         other.manager.shutdown()
 
 
-# Scenario [RUN-05] (docs/test-scenarios.md)
+# Scenario [RUN-05] (docs/testing.md)
 def test_an_unavailable_model_stops_the_run_without_inventing_counts(stack: Stack) -> None:
     session_id = stack.session(stack.source(), detector="yolox")
     stack.manager.start(session_id)
@@ -160,7 +160,7 @@ def test_an_obstructed_camera_is_reported_as_degraded(stack: Stack) -> None:
     assert stats["unusableFrames"] > 0
 
 
-# Scenario [RUN-04] (docs/test-scenarios.md)
+# Scenario [RUN-04] (docs/testing.md)
 def test_only_the_configured_number_of_sessions_run_at_once(tmp_path: Path, clips_dir: Path) -> None:
     limited = build_stack(tmp_path, clips_dir, max_concurrent_sessions=1)
     try:

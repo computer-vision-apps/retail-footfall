@@ -15,7 +15,7 @@ def finished_session(api: Api, **session_overrides: object) -> tuple[str, str]:
     return source["sourceId"], session["sessionId"]
 
 
-# Scenario [RUN-01] (docs/test-scenarios.md)
+# Scenario [RUN-01] (docs/testing.md)
 def test_starting_a_session_returns_202_and_it_runs_to_completion(api: Api) -> None:
     source = api.make_source()
     body = {"sourceId": source["sourceId"], "initialOccupancy": 3, "detector": "motion"}
@@ -92,7 +92,7 @@ def test_a_run_without_crossings_has_no_last_crossing_time(api: Api) -> None:
     api.wait(session["sessionId"], "STOPPED")
 
 
-# Scenario [OV-03] (docs/test-scenarios.md)
+# Scenario [OV-03] (docs/testing.md)
 def test_a_session_that_has_not_produced_data_is_unknown_not_zero(api: Api) -> None:
     source = api.make_source()
     session = api.make_session(source["sourceId"], speed=0.5)
@@ -102,7 +102,7 @@ def test_a_session_that_has_not_produced_data_is_unknown_not_zero(api: Api) -> N
     api.wait(session["sessionId"], "STOPPED")
 
 
-# Scenario [OV-05] (docs/test-scenarios.md)
+# Scenario [OV-05] (docs/testing.md)
 def test_an_obstructed_camera_is_flagged_degraded_in_the_summary(api: Api) -> None:
     source = api.make_source(sampleId="blocked")  # the camera is covered for 7.5 seconds of this clip
     session = api.make_session(source["sourceId"])
@@ -111,7 +111,7 @@ def test_an_obstructed_camera_is_flagged_degraded_in_the_summary(api: Api) -> No
     assert summary["unusableFrames"] > 0
 
 
-# Scenario [RUN-02] (docs/test-scenarios.md)
+# Scenario [RUN-02] (docs/testing.md)
 def test_unknown_detector_stride_and_speed_values_are_rejected(api: Api) -> None:
     source = api.make_source()
     for bad in (
@@ -132,7 +132,7 @@ def test_an_unknown_source_cannot_start_a_session(api: Api) -> None:
     assert api.http.post("/api/v1/sessions", json={"sourceId": "nope", "initialOccupancy": 0}).status_code == 404
 
 
-# Scenario [SEC-05] (docs/test-scenarios.md)
+# Scenario [SEC-05] (docs/testing.md)
 def test_events_are_paginated_and_never_expose_track_ids(api: Api) -> None:
     _, session_id = finished_session(api)
     first = api.http.get(f"/api/v1/sessions/{session_id}/events", params={"limit": 1}).json()
@@ -158,7 +158,7 @@ def test_the_timeline_buckets_add_up_to_the_totals(api: Api) -> None:
     assert len(timeline["buckets"]) <= 500
 
 
-# Scenario [HI-06] (docs/test-scenarios.md)
+# Scenario [HI-06] (docs/testing.md)
 def test_the_timeline_bucket_size_is_bounded(api: Api) -> None:
     _, session_id = finished_session(api)
     assert api.http.get(f"/api/v1/sessions/{session_id}/timeline", params={"bucketSeconds": 0}).status_code == 422
@@ -186,7 +186,7 @@ def test_a_stream_sends_summaries_until_the_session_ends(api: Api) -> None:
     assert (seen[-1]["entered"], seen[-1]["exited"]) == (1, 1)
 
 
-# Scenario [HI-02][SEC-08] (docs/test-scenarios.md)
+# Scenario [HI-02][SEC-08] (docs/testing.md)
 def test_the_export_is_aggregated_redacted_and_formula_safe(api: Api) -> None:
     source = api.make_source(name='=HYPERLINK("http://evil")')
     session = api.make_session(source["sourceId"])
@@ -202,7 +202,7 @@ def test_the_export_is_aggregated_redacted_and_formula_safe(api: Api) -> None:
     assert "track" not in response.text.lower()
 
 
-# Scenario [OV-04][HI-04] (docs/test-scenarios.md)
+# Scenario [OV-04][HI-04] (docs/testing.md)
 def test_a_manual_correction_needs_a_reason_and_can_make_the_estimate_inconsistent(api: Api) -> None:
     _, session_id = finished_session(api)
     url = f"/api/v1/sessions/{session_id}/adjustments"
@@ -218,7 +218,7 @@ def test_a_manual_correction_needs_a_reason_and_can_make_the_estimate_inconsiste
     assert len(api.http.get(url).json()["items"]) == 1
 
 
-# Scenario [RUN-03] (docs/test-scenarios.md)
+# Scenario [RUN-03] (docs/testing.md)
 def test_stop_is_idempotent_and_resume_is_only_for_interrupted_sessions(api: Api) -> None:
     source = api.make_source()
     session = api.make_session(source["sourceId"], speed=1)
@@ -230,7 +230,7 @@ def test_stop_is_idempotent_and_resume_is_only_for_interrupted_sessions(api: Api
     assert api.http.post("/api/v1/sessions/nope/stop").status_code == 404
 
 
-# Scenario [RUN-04] (docs/test-scenarios.md)
+# Scenario [RUN-04] (docs/testing.md)
 def test_the_number_of_running_sessions_is_capped_with_a_429(api: Api) -> None:
     source = api.make_source()
     ids = [api.make_session(source["sourceId"], speed=1)["sessionId"] for _ in range(2)]
@@ -242,7 +242,7 @@ def test_the_number_of_running_sessions_is_capped_with_a_429(api: Api) -> None:
         api.wait(session_id, "STOPPED")
 
 
-# Scenario [EV-01] (docs/test-scenarios.md)
+# Scenario [EV-01] (docs/testing.md)
 def test_the_evaluation_compares_events_with_the_clip_truth(api: Api) -> None:
     _, session_id = finished_session(api)
     evaluation = api.http.get(f"/api/v1/sessions/{session_id}/evaluation").json()
@@ -254,7 +254,7 @@ def test_the_evaluation_compares_events_with_the_clip_truth(api: Api) -> None:
     assert evaluation["annotation"] == "generated-from-script"
 
 
-# Scenario [EV-02] (docs/test-scenarios.md)
+# Scenario [EV-02] (docs/testing.md)
 def test_the_evaluation_waits_for_the_session_to_finish(api: Api) -> None:
     source = api.make_source()
     session = api.make_session(source["sourceId"], speed=1)
@@ -263,7 +263,7 @@ def test_the_evaluation_waits_for_the_session_to_finish(api: Api) -> None:
     api.wait(session["sessionId"], "STOPPED")
 
 
-# Scenario [EV-02] (docs/test-scenarios.md)
+# Scenario [EV-02] (docs/testing.md)
 def test_measured_results_are_served_only_when_the_file_exists(api: Api) -> None:
     missing = api.http.get("/api/v1/evaluation/results")
     assert missing.status_code == 404
@@ -272,13 +272,13 @@ def test_measured_results_are_served_only_when_the_file_exists(api: Api) -> None
     assert api.http.get("/api/v1/evaluation/results").json() == {"schemaVersion": 1, "clips": []}
 
 
-# Scenario [EV-05] (docs/test-scenarios.md)
+# Scenario [EV-05] (docs/testing.md)
 def test_a_corrupt_results_file_is_reported_not_served(api: Api) -> None:
     api.results.write_text("{broken")
     assert api.http.get("/api/v1/evaluation/results").status_code == 500
 
 
-# Scenario [DEL-01][DEL-02] (docs/test-scenarios.md)
+# Scenario [DEL-01][DEL-02] (docs/testing.md)
 def test_a_finished_session_can_be_deleted_but_a_running_one_cannot(api: Api) -> None:
     source = api.make_source()
     running = api.make_session(source["sourceId"], speed=1)

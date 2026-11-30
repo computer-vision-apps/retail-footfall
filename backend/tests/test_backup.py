@@ -56,7 +56,7 @@ def test_a_backup_is_one_verified_file_with_the_same_contents(
     assert repo.counts(session_id) == (4, 2)
 
 
-# Scenario [DEL-04] (docs/test-scenarios.md)
+# Scenario [DEL-04] (docs/testing.md)
 def test_restoring_into_an_empty_place_reproduces_the_counts(
     live: tuple[Path, Repository, str], tmp_path: Path
 ) -> None:
@@ -75,7 +75,7 @@ def test_restoring_into_an_empty_place_reproduces_the_counts(
     assert restored.get_session(session_id).initial_occupancy == 2
 
 
-# Scenario [REL-03][DEL-04] (docs/test-scenarios.md)
+# Scenario [REL-03][DEL-04] (docs/testing.md)
 def test_replaying_an_event_after_a_restore_still_adds_nothing(
     live: tuple[Path, Repository, str], tmp_path: Path
 ) -> None:
@@ -155,7 +155,7 @@ def test_an_index_that_disagrees_with_its_table_fails_the_integrity_check(
 
 
 @pytest.mark.parametrize("how", ["garbage", "truncated", "flipped", "index"])
-# Scenario [DEL-05] (docs/test-scenarios.md)
+# Scenario [DEL-05] (docs/testing.md)
 def test_a_damaged_file_is_refused_as_a_backup_and_as_a_restore_source(
     live: tuple[Path, Repository, str], tmp_path: Path, how: str
 ) -> None:
@@ -171,7 +171,7 @@ def test_a_damaged_file_is_refused_as_a_backup_and_as_a_restore_source(
     assert [p.name for p in tmp_path.iterdir() if p.name.endswith(".tmp")] == []
 
 
-# Scenario [DEL-05] (docs/test-scenarios.md)
+# Scenario [DEL-05] (docs/testing.md)
 def test_a_backup_from_a_newer_schema_is_refused_not_downgraded(
     live: tuple[Path, Repository, str], tmp_path: Path
 ) -> None:
@@ -221,7 +221,7 @@ def test_restore_never_touches_the_backup_and_keeps_what_it_replaces(
     assert verify(tmp_path / "newer.db").rows["crossing_events"] == 6
 
 
-# Scenario [DEL-05] (docs/test-scenarios.md)
+# Scenario [DEL-05] (docs/testing.md)
 def test_a_target_with_unmerged_log_data_is_refused_even_when_replacing_is_asked_for(
     live: tuple[Path, Repository, str], tmp_path: Path
 ) -> None:
@@ -235,7 +235,7 @@ def test_a_target_with_unmerged_log_data_is_refused_even_when_replacing_is_asked
     assert not (tmp_path / "target.db.previous").exists()
 
 
-# Scenario [DEL-04] (docs/test-scenarios.md)
+# Scenario [DEL-04] (docs/testing.md)
 def test_a_backup_taken_while_the_app_is_writing_is_consistent(
     live: tuple[Path, Repository, str], tmp_path: Path
 ) -> None:
@@ -264,7 +264,7 @@ def test_a_backup_taken_while_the_app_is_writing_is_consistent(
     assert [r.rows["crossing_events"] for r in reports] == sorted(r.rows["crossing_events"] for r in reports)
 
 
-# Scenario [DEL-04] (docs/test-scenarios.md)
+# Scenario [DEL-04] (docs/testing.md)
 def test_the_command_line_backs_up_verifies_and_restores(live: tuple[Path, Repository, str], tmp_path: Path,
                                                          capsys: pytest.CaptureFixture[str]) -> None:  # fmt: skip
     path, _, _ = live

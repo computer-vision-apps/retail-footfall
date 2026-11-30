@@ -60,14 +60,17 @@ test('[RUN-01] counts a clip and shows the result as an estimate, finished, with
   const browser = watchBrowser(page);
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 2, name: 'Start counting' })).toBeVisible();
+  // The sample clips are drawn figures: the person detector is trained on real people, so use the classical one.
+  await page.getByLabel('Detector').selectOption({ label: 'Classical baseline (background subtraction)' });
   await page.getByLabel('Playback speed').selectOption({ label: 'As fast as possible' });
   await page.getByRole('button', { name: 'Start counting' }).click();
   await expect(page.getByText('Finished', { exact: true }).first()).toBeVisible({ timeout: 90_000 });
   await expect(page.getByText('Entered', { exact: true }).locator('xpath=following-sibling::dd[1]')).toHaveText('5');
   await expect(page.getByText('Exited', { exact: true }).first().locator('xpath=following-sibling::dd[1]')).toHaveText('4');
   await expect(page.getByText(/Every figure here is an estimate/)).toBeVisible();
-  await expect(page.getByRole('img', { name: /latest video frame/ })).toBeVisible();
-  await expect(page.getByRole('table').first().getByRole('row')).toHaveCount(9); // header + the latest eight
+  await expect(page.getByLabel(/The clip, with each tracked person/)).toBeVisible();
+  await expect(page.getByRole('table', { name: /9 counted crossings/ }).getByRole('row')).toHaveCount(10);
+  await expect(page.getByRole('table', { name: /Latest 8 crossings/ }).getByRole('row')).toHaveCount(9);
   await page.screenshot({ path: 'docs/screenshots/overview-finished.png', fullPage: true });
   expect(browser.problems).toEqual([]);
 });
@@ -106,7 +109,8 @@ test('[EV-01] compares the run with the scripted truth and shows the measured ex
   await expect(page.getByText(/Ground truth is generated-from-script/)).toBeVisible();
   await expect(page.getByText('Matches a true crossing').first()).toBeVisible();
   await expect(page.getByRole('heading', { name: 'The baseline on every scene' })).toBeVisible();
-  await expect(page.getByText(/visible while the detector was being built/)).toBeVisible();
+  await expect(page.getByText(/seen while it was built/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Accuracy on real footage/ })).toBeVisible();
   await page.screenshot({ path: 'docs/screenshots/evaluation.png', fullPage: true });
   expect(browser.problems).toEqual([]);
 });
@@ -115,7 +119,7 @@ test('[SEC-05] states what is stored and what is not', async ({ page }) => {
   await page.goto('/');
   await openSection(page, 'Privacy and limits');
   await expect(page.getByText(/No faces are used/)).toBeVisible();
-  await expect(page.getByText(/Nothing leaves this computer/)).toBeVisible();
+  await expect(page.getByText(/The app sends nothing over the network/)).toBeVisible();
 });
 
 for (const size of [
@@ -200,4 +204,36 @@ test('[SEC-01] the API refuses a request from another origin and a foreign Host 
   expect(body.error.code).toBe('origin_not_allowed');
   const security = await request.get('/api/v1/catalog');
   expect(security.headers()['content-security-policy']).toContain("frame-ancestors 'none'");
+});
+
+test('[UP-01] uploads your own video, counts it and plays it back with the overlay', async ({ page }) => {
+  const browser = watchBrowser(page);
+  await page.goto('/');
+  await openSection(page, 'Calibration');
+  await page.getByLabel('Video file').setInputFiles('samples/clear_single.mp4');
+  await expect(page.getByLabel('Name shown in the clip list')).toHaveValue('clear_single');
+  await page.getByLabel('Name shown in the clip list').fill('My own door');
+  await page.getByRole('button', { name: 'Upload video' }).click();
+  await expect(page.getByLabel('Clip', { exact: true })).toHaveValue(/^upload_/, { timeout: 30_000 });
+  await setLine(page, DOOR);
+  await page.getByLabel('Which side is inside the store').selectOption('left');
+  await page.getByLabel('Name for this source').fill('Uploaded door');
+  await page.getByRole('button', { name: 'Save as a new source' }).click();
+  await expect(page.getByText(/Saved as line version 1/)).toBeVisible();
+  await openSection(page, 'Overview');
+  await page.getByLabel('Detector').selectOption({ label: 'Classical baseline (background subtraction)' });
+  await page.getByLabel('Playback speed').selectOption({ label: 'As fast as possible' });
+  await page.getByRole('button', { name: 'Start counting' }).click();
+  await expect(page.getByText('Finished', { exact: true }).first()).toBeVisible({ timeout: 90_000 });
+  const video = page.getByLabel(/The clip, with each tracked person/);
+  await expect(video).toBeVisible();
+  // The browser really decodes it (the sample is re-encoded to WebM for browsers if needed).
+  await expect.poll(() => video.evaluate((v) => (v as HTMLVideoElement).duration), { timeout: 30_000 }).toBeGreaterThan(40);
+  const counted = page.getByRole('table', { name: /counted crossing/ });
+  await counted.getByRole('button', { name: 'Go to' }).first().click();
+  await expect.poll(() => video.evaluate((v) => (v as HTMLVideoElement).currentTime)).toBeGreaterThan(0);
+  await page.getByRole('button', { name: 'Forward one frame' }).click();
+  await expectNoAxeViolations(page);
+  await page.screenshot({ path: 'docs/screenshots/overlay-playback.png', fullPage: true });
+  expect(browser.problems).toEqual([]);
 });

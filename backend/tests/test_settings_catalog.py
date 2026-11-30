@@ -14,7 +14,7 @@ from footfall.synthetic.generate import generate_all
 from footfall.synthetic.scenes import Actor, SceneSpec, Waypoint
 
 
-# Scenario [SEC-04] (docs/test-scenarios.md)
+# Scenario [SEC-04] (docs/testing.md)
 def test_defaults_bind_to_loopback_only(tmp_path: Path) -> None:
     settings = Settings.from_env({}, root=tmp_path)
     assert settings.host == "127.0.0.1"
@@ -52,7 +52,7 @@ def test_invalid_settings_stop_startup(tmp_path: Path, env: dict[str, str]) -> N
         Settings.from_env(env, root=tmp_path)
 
 
-# Scenario [SEC-04] (docs/test-scenarios.md)
+# Scenario [SEC-04] (docs/testing.md)
 def test_the_app_refuses_a_public_bind_because_it_has_no_login(tmp_path: Path) -> None:
     with pytest.raises(SettingsError, match="loopback"):
         Settings.from_env({"FOOTFALL_HOST": "192.168.1.5"}, root=tmp_path)
@@ -72,7 +72,7 @@ def test_the_catalog_lists_manifest_clips(tmp_path: Path) -> None:
     assert catalog.get("tiny") is clip
 
 
-# Scenario [CAL-08] (docs/test-scenarios.md)
+# Scenario [CAL-08] (docs/testing.md)
 def test_a_missing_manifest_gives_an_empty_catalog_with_a_reason(tmp_path: Path) -> None:
     catalog = Catalog.load(tmp_path)
     assert catalog.clips == []
@@ -84,7 +84,7 @@ def test_an_unknown_sample_is_rejected(tmp_path: Path) -> None:
         Catalog.load(tiny_clip_dir(tmp_path)).get("nope")
 
 
-# Scenario [SEC-07] (docs/test-scenarios.md)
+# Scenario [SEC-07] (docs/testing.md)
 def test_a_clip_whose_bytes_changed_fails_verification(tmp_path: Path) -> None:
     directory = tiny_clip_dir(tmp_path)
     catalog = Catalog.load(directory)
@@ -93,7 +93,7 @@ def test_a_clip_whose_bytes_changed_fails_verification(tmp_path: Path) -> None:
         catalog.verify(catalog.get("tiny"))
 
 
-# Scenario [SEC-07] (docs/test-scenarios.md)
+# Scenario [SEC-07] (docs/testing.md)
 def test_a_manifest_entry_cannot_point_outside_the_samples_folder(tmp_path: Path) -> None:
     directory = tiny_clip_dir(tmp_path)
     manifest = json.loads((directory / "manifest.json").read_text())

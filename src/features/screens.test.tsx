@@ -327,18 +327,18 @@ describe('Evaluation', () => {
     expect(screen.getByText(/Missed: somebody crossed and was not counted/)).toBeInTheDocument();
   });
 
-  it('[EV-03] shows the measured experiments with their environment and the honest limits', async () => {
+  it('[EV-03] shows the measured experiments with their environment and the limits', async () => {
     renderApp(<Seed><Evaluation /></Seed>, apiFor([
       { match: '/api/v1/sessions/ses-1/evaluation', respond: () => json({ available: false }) },
       { match: '/api/v1/evaluation/results', respond: () => json(results()) },
       ...base,
     ]));
     expect(await screen.findByRole('heading', { name: 'The baseline on every scene' })).toBeInTheDocument();
-    expect(screen.getByText(/visible while the detector was being built/)).toBeInTheDocument();
+    expect(screen.getByText(/seen while it was built/)).toBeInTheDocument();
     const baseline = screen.getByRole('table', { name: /Counts, errors and timings/ });
     expect(within(baseline).getByRole('rowheader', { name: 'clear_single' })).toBeInTheDocument();
     expect(within(baseline).getByText('tuning')).toBeInTheDocument();
-    expect(within(baseline).getByText('held-out')).toBeInTheDocument();
+    expect(within(baseline).getByText('checked during development')).toBeInTheDocument();
     expect(screen.getByText('none used (CPU only)')).toBeInTheDocument();
     expect(screen.getByRole('table', { name: 'Which point of a person crosses the line' })).toBeInTheDocument();
     expect(screen.getByRole('table', { name: /Motion detector against the pretrained detector/ })).toBeInTheDocument();
@@ -369,8 +369,8 @@ describe('Help and shell', () => {
     renderApp(<HelpView />, apiFor([]));
     expect(screen.getByRole('heading', { name: 'What it does not do' })).toBeInTheDocument();
     expect(screen.getByText(/No faces are used/)).toBeInTheDocument();
-    expect(screen.getByText(/Nothing leaves this computer/)).toBeInTheDocument();
-    expect(screen.getByText(/say nothing certain about a real store/)).toBeInTheDocument();
+    expect(screen.getByText(/The app sends nothing over the network/)).toBeInTheDocument();
+    expect(screen.getByText(/how far off the counter was on real footage/)).toBeInTheDocument();
   });
 
   it('[A11Y-04] moves focus to the new section heading when the section changes', async () => {

@@ -153,7 +153,7 @@ def test_a_finished_session_cannot_go_back_to_running(repo: Repository) -> None:
         repo.mark_running(session_id, frames_total=1, fps=1.0, speed=0)
 
 
-# Scenario [REL-03] (docs/test-scenarios.md)
+# Scenario [REL-03] (docs/testing.md)
 def test_inserting_the_same_event_twice_stores_one_row(repo: Repository) -> None:
     session_id = new_session(repo)
     assert repo.insert_event(session_id, frame_index=40, track_id=3, direction="IN", confidence=0.8, media_seconds=3.3)
@@ -224,7 +224,7 @@ def test_health_for_a_source_that_never_ran_is_unknown(repo: Repository) -> None
     assert repo.get_health(make_source(repo)).status == "UNKNOWN"
 
 
-# Scenario [DEL-03] (docs/test-scenarios.md)
+# Scenario [DEL-03] (docs/testing.md)
 def test_purge_forgets_track_ids_and_deletes_expired_sessions(repo: Repository, clock: Clock) -> None:
     session_id = new_session(repo)
     repo.insert_event(session_id, frame_index=1, track_id=7, direction="IN", confidence=0.9, media_seconds=0.1)

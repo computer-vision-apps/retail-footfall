@@ -1,137 +1,137 @@
 # Retail Footfall
 
-Counts people entering and leaving a doorway in video, and says how wrong it is.
+[![CI](https://github.com/computer-vision-apps/retail-footfall/actions/workflows/ci.yml/badge.svg)](https://github.com/computer-vision-apps/retail-footfall/actions/workflows/ci.yml)
 
-An analyst places a line across a doorway on a sample clip, starts a run, and watches entries, exits and an **estimated** occupancy
-build up, with the freshness of the data and the uncertainty always on screen. Every claim about accuracy comes from comparing the
-counter with ground truth that is scripted into synthetic clips, so the true answer is known exactly.
+Counts people walking in and out of a shop door from a fixed camera, keeps a running occupancy estimate, and tells
+you how wrong it is. For store managers who want footfall numbers, and for anyone learning how detection, tracking
+and counting fit together.
 
-![The overview after a finished run](docs/screenshots/overview-finished.png)
+![The counter at work on a real shop door: a box and track number on each shopper, their recent path, and the counting line flashing on each entry](docs/images/overlay-demo.gif)
 
-*A real screenshot from Microsoft Edge against the running app (captured by `tests/e2e/workflow.spec.ts`).*
+*A real Pexels clip (Casey Whalen) counted by this app, heads pixelated. The line flashes green on each entry.*
 
-| | |
-| --- | --- |
-| **Status** | Built and verified locally on synthetic clips (see [Status and limits](#status-and-limits)). |
-| **Version** | 0.1.0 (`backend/src/footfall/version.py` is the single source). |
-| **CI** | [![CI](https://github.com/computer-vision-apps/retail-footfall/actions/workflows/ci.yml/badge.svg)](https://github.com/computer-vision-apps/retail-footfall/actions/workflows/ci.yml) GitHub Actions on every push to `main` and pull request. |
-| **Platforms** | Windows 11 verified. Linux/macOS untested. Python 3.13, Node 22, a modern browser. CPU only, no GPU. |
-| **Download** | Not applicable: a local web app run from source, not an installable package. No release has been published. |
+## What you can do
 
-Planned work is described in the [next engineering milestone](docs/architecture.md#next-engineering-milestone).
+- **Upload your own video** (MP4 or WebM), or use a sample clip or a camera on your computer.
+- **Draw the doorway line** on a still frame by dragging, with the arrow keys, or by typing positions.
+- **Count entries, exits and occupancy** with a pretrained person detector and a choice of three trackers.
+- **Watch the result**: the clip plays back with every box, track number, path and count drawn on it.
+- **Correct the occupancy** with a reason, see counts per minute, and export them as CSV.
+- **Measure accuracy** against hand-marked crossings, and mark your own on the Mark crossings page.
 
-## What it does
+## Try it
 
-* **Calibrate** the doorway line on a still frame by dragging, with the keyboard, or by typing exact positions. The line is saved as a
-  versioned source configuration (ETag / `If-Match`), and a changed line only affects new runs.
-* **Count** a licensed or synthetic clip with a classical motion detector (or an optional pretrained YOLOX person detector), a short-lived
-  IoU tracker and a crossing engine with hysteresis. Counts are stored as events with stable IDs.
-* **Show** entries, exits and occupancy as estimates, with the time of the last frame and of the last crossing shown separately. A stopped
-  or failed source is *stale* or *unknown*, never zero traffic. Frames that cannot be judged (camera covered, lighting jump) are reported.
-* **Correct** the occupancy estimate with a reason, kept as an auditable record. A negative estimate is shown as an alert, not clamped.
-* **Evaluate** against scripted ground truth: missed, false and wrong-direction counts, occupancy drift, detector precision and recall, ID
-  switches, latency and the effect of each setting, with the environment recorded.
-* **Resume** an interrupted run exactly once by replaying the clip from the start (measured, not assumed).
-* **Export** counts per minute only: no frames, no track IDs. **Delete** a finished run (Overview page) or a source with its runs (Calibration page),
-  each after a confirmation.
-* **Back up and restore** the database with a verified copy: `python -m footfall.store.backup backup --db data/footfall.db --to backups/footfall.db`
-  (safe while the app runs), then `verify <file>` and, with the app stopped, `restore --from <file> --db data/footfall.db`.
-  A copy is accepted only after an integrity check; see [docs/architecture.md](docs/architecture.md) section 8.
+Public demo: *not deployed yet* (see [docs/deploy.md](docs/deploy.md)).
 
-## Quick start
+On your own computer with Docker:
 
-Requirements: Python 3.13, Node 22 (22.12 or newer) and, for the browser tests, Microsoft Edge.
-
-```powershell
-npm ci
-python -m venv .venv
-.venv\Scripts\python -m pip install --no-deps -r backend/requirements.lock.txt
-.venv\Scripts\python -m pip install --no-deps -e backend
-npm run samples        # generates the 15 synthetic clips; the .mp4 files are not committed
-npm run build
-$env:FOOTFALL_STATIC_DIR = "dist"; npm run serve    # then open http://127.0.0.1:8010
+```bash
+git clone https://github.com/computer-vision-apps/retail-footfall.git && cd retail-footfall
+docker build -t retail-footfall .
+docker run --rm -p 127.0.0.1:8010:8010 -e FOOTFALL_PUBLIC_ORIGIN=http://localhost:8010 retail-footfall
 ```
 
-For development run `npm run api` (API on 127.0.0.1:8010) and `npm run dev` (web app on 127.0.0.1:5175) in two terminals.
-
-Optional pretrained detector (35.9 MB, Apache-2.0, hash-verified, the only network access the project performs and only when you run it):
+Then open <http://localhost:8010>. The image runs the public-demo settings, so cameras are off. For the full app
+from source (Windows, Python 3.13 and Node 22):
 
 ```powershell
-.venv\Scripts\python tools/fetch_model.py
+npm ci; python -m venv .venv
+.venv\Scripts\python -m pip install --no-deps -r backend/requirements.lock.txt; .venv\Scripts\python -m pip install --no-deps -e backend
+.venv\Scripts\python tools/fetch_model.py; npm run samples; npm run build
+$env:FOOTFALL_STATIC_DIR = "dist"; npm run serve      # then open http://127.0.0.1:8010
 ```
 
-The app reads real environment variables only, never a `.env` file. See [.env.example](.env.example) for every setting. It refuses to
-start on an invalid value, and **refuses any non-loopback host because it has no login**.
+On Linux or macOS use `.venv/bin/python` and `export FOOTFALL_STATIC_DIR=dist`.
 
-## Checks
+## How it works
 
-| Command | What it runs |
-| --- | --- |
-| `npm run check` | Every gate below in order, with a PASS/FAIL table. |
-| `npm run lint` / `npm run typecheck` | ESLint (size, complexity and accessibility rules) / TypeScript strict. |
-| `npm run test:coverage` | Frontend unit and component tests with a 90% coverage gate. |
-| `npm run lint:backend` / `npm run types:backend` | Ruff / mypy strict. |
-| `npm run test:backend` | Backend tests with branch coverage (gate 90%). |
-| `npm run test:e2e` | Browser tests in Edge: a real workflow, 4 viewport sizes, dark mode, 200% text, axe scans, confirmed deletion. Needs `npm run build` and `npm run samples` first. |
-| `npm.cmd run evaluate -- --clips .tmp/dev-clips --out .tmp/dev-results.json` | Generates the two development fixtures and compares the original and revised motion detectors. Choose a new output path for each run. |
+```mermaid
+flowchart LR
+  V[Video file or camera] --> D[Detect people<br/>YOLOX-s, onnxruntime]
+  D --> T[Track<br/>Kalman filter + ByteTrack]
+  T --> C[Crossing engine<br/>signed side + hysteresis]
+  C --> E[(Events<br/>SQLite)]
+  E --> S[Counts, occupancy,<br/>per-minute CSV]
+  T -. boxes, in memory only .-> P[Overlay playback]
+```
 
-Testing starts from user scenarios, not coverage: [docs/test-scenarios.md](docs/test-scenarios.md) lists 82 of them
-(given / when / then) and every test that proves one carries its ID, for example `npx vitest run -t "OV-10"`. A check
-fails if a scenario has no test. Dated results and the evidence for each requirement are in
-[docs/architecture.md](docs/architecture.md) sections 15 and 16 and are not repeated here.
+Each frame is letterboxed to 640 × 640 and passed to YOLOX-s, which returns a box and a score for every person.
+ByteTrack links boxes into tracks: a Kalman filter predicts where each person moves, and optimal assignment matches
+predictions to new boxes, with a second pass for unsure boxes so half-hidden people keep their track. A person is
+counted when the bottom of their box moves from one side of your line to the other, past a small band that stops
+jitter on the line from counting. Each count is stored once with a stable ID; occupancy is entries minus exits plus
+your starting value and corrections. The [learning pages](docs/learning.md) explain each step with worked numbers.
 
-## Releases and CI
+## Results
 
-| Event | What happens |
-| --- | --- |
-| Pull request or push to `main` | `.github/workflows/ci.yml`: frozen installs, lint, types, tests with coverage, build, sample generation, production dependency audit. Actions are pinned to commit SHAs. Current result: the CI badge above. |
-| Release / deploy | None. No release is published, deployed or signed. |
-| End-to-end browser tests | Run locally only (they need Edge). |
+Measured on 2026-11-30 on an AMD Ryzen 7 7840HS (CPU only), on held-out real clips: two MOT17 street sequences
+(crossings from human-drawn tracks) and three Pexels door clips (crossings marked by the AI coding assistant, not yet
+checked by a person). 26 true entries and 6 true exits; settings were chosen on a separate clip first.
 
-## Layout
+| Detector + tracker | Count error (in / out) | Missed / false | MOTA | IDF1 | Detector time per 720p frame |
+| --- | --- | --- | --- | --- | --- |
+| Background subtraction + greedy (classical baseline) | 13 / 15 | 21 / 27 | −0.13 | 0.09 | 19 ms |
+| YOLOX-s + ByteTrack (default) | 6 / 3 | 8 / 3 | 0.50 | 0.52 | 112 ms (4 threads) |
+
+On the street clips the default matched 21 of 23 crossings. On the door clips it matched 3 of 9 because the line
+was drawn on the door threshold, where people vanish into the doorway. With the line one step outside, it matched
+all 6 crossings on the two store clips. Method, all trackers, timing and failure pictures:
+[docs/evaluation.md](docs/evaluation.md).
+
+## Limitations
+
+- **Line placement matters most.** Draw the line where people are visible on both sides, not on the threshold.
+- **Small or distant people are missed.** Recall fell to 37% for people under 100 pixels tall.
+- **Speed.** About 9 frames per second with 4 threads on a laptop CPU, so a 30 fps clip counts at a third of
+  real time unless you analyse fewer frames, which costs accuracy.
+- **No identities.** A person who enters twice is counted twice. There is no face recognition or re-identification.
+- **The evaluation set is small** (32 crossings), daylight only, and its door-clip marks are not yet checked by a
+  person.
+- **No login.** Run it on your own computer, or as the locked-down public demo in [docs/deploy.md](docs/deploy.md).
+
+## Project layout
 
 ```text
-backend/src/footfall/
-  domain/       geometry, crossing engine, occupancy: pure, no OpenCV/HTTP/DB
-  vision/       decode (bounded), detectors (motion, YOLOX), IoU tracker
-  synthetic/    scripted scenes, renderer, exact ground truth, sample generator
-  service/      pipeline, runner thread, session manager, session use-cases
-  store/        SQLite + migrations + repository (all SQL lives here)
-  api/          FastAPI app, request guard, schemas, routes, error mapping
-  evaluation/   metrics, runner, experiments, restart study, markdown report
-src/            React + TypeScript: api client (zod-validated), screens, content adapter
-public/retail-footfall.model.json   all authored UI text
-samples/        manifest.json + ground-truth JSON (the .mp4 files are generated)
-evaluation/results/                 measured results (JSON + generated markdown)
-tests/e2e/, backend/tests/, src/**/*.test.*
-docs/           guide.md, test-scenarios.md, architecture.md, learning.md, screenshots/
+backend/src/footfall/   Python service
+  vision/               decoding, YOLOX and background-subtraction detectors, Kalman/SORT/ByteTrack trackers
+  domain/               line geometry, crossing engine, occupancy (pure Python)
+  service/              runs, uploads, cameras, overlay timelines, demo limits
+  store/                SQLite schema, migrations, queries, backup
+  api/                  FastAPI routes and the request guard
+  evaluation/           real-footage evaluation, metrics, pictures, timing
+src/                    React + TypeScript web app; all text in public/retail-footfall.model.json
+evaluation/real/        clip manifest (SHA-256 pinned), marks, frozen split, results
+exercises/              functions to write yourself, with tests
+tests/e2e/              browser tests (Playwright)
 ```
+
+## Development and tests
+
+`npm run check` runs every gate: ESLint, TypeScript, frontend tests with a 90% coverage gate, the production build,
+Ruff, mypy, and the backend tests with a 90% branch-coverage gate. `npm run test:e2e` runs the browser tests (Edge
+locally, Chromium in CI). How the tests are organised: [docs/testing.md](docs/testing.md).
+
+There are no releases or installers. CI runs on every push to `main` and every pull request.
 
 ## Documentation
 
-* [docs/guide.md](docs/guide.md): **start here.** What the app does, the ideas behind it, how to run it locally, a guided tour of every feature, and how to test it.
-* [docs/test-scenarios.md](docs/test-scenarios.md): every user scenario with its tests, and the findings of the 2026-11-17 QA pass.
-* [docs/architecture.md](docs/architecture.md): scope, decisions (ADRs), contracts, privacy and egress, evaluation, limits, dated evidence.
-* [docs/learning.md](docs/learning.md): concepts, failures studied and self-check questions.
-* [November 27 detector results](docs/architecture.md#november-27-detector-revision) and [November 18 archived results](evaluation/results/results.md).
-* [Narrated walkthrough script](docs/learning.md#narrated-walkthrough) for the local demo.
+- [User guide](docs/user-guide.md): every feature, step by step.
+- [Evaluation](docs/evaluation.md): how accurate it is, and where it fails.
+- [Architecture](docs/architecture.md): components, API, data model, decisions, security.
+- [Learning](docs/learning.md): the computer vision behind it, with worked numbers, and [exercises](exercises/).
+- [Deploy the public demo](docs/deploy.md), [record your own test clips](docs/recording-protocol.md),
+  [dataset register](docs/dataset-register.md), [testing](docs/testing.md), [history](docs/history.md).
 
-## Status and limits
+## Licence and credits
 
-* **Every clip is synthetic** (drawn figures, no real people). The numbers describe this method on these scenes. They say nothing certain about a real doorway, a real camera or a real crowd.
-* The November 18 study recorded **30 net count errors across 57 true crossings** on its six sealed scenes. The Evaluation page displays that archived study.
-* On six fresh sealed scenes, the new motion detector lowered false crossings from **41 to 0** and misses from **5 to 2** against the original detector.
-  The remaining misses came from almost complete overlap and a covered camera. Both studies used scripted truth from the same synthetic renderer.
-* Lighthouse lab numbers exist for the initial page only (performance 100, accessibility 100, best practices 96); field Web Vitals were not measured.
-* The pretrained detector **missed most of the drawn figures**; the motion detector is the working baseline. See the architecture document for the measured recall.
-* A **local single-user tool**: no login, no roles, no multi-user data, no live camera or RTSP source, no Kafka (the optional milestone), no PostgreSQL.
-* No claim of production readiness, security certification or WCAG conformance. A clean automated scan is evidence, not proof.
-* The self-check questions in [docs/learning.md](docs/learning.md) are still open.
-* The source is on GitHub; no release is published and nothing is deployed.
+MIT, see [LICENSE](LICENSE). Third-party data and models are not part of the licence and are not stored here:
 
-## Third-party components and licences
-
-* Runtime: FastAPI, Starlette, uvicorn, pydantic, NumPy, OpenCV (headless), psutil, tzdata (Python); React, zod, intl-messageformat (JavaScript). Exact versions are pinned in `backend/requirements.lock.txt` and `package-lock.json`.
-* Optional model: YOLOX-s `object_detection_yolox_2022nov.onnx` from the [OpenCV Zoo](https://huggingface.co/opencv/object_detection_yolox), Apache-2.0, SHA-256 `c5c2d13e59ae883e6af3b45daea64af4833a4951c92d116ec270d9ddbe998063`. Not stored in Git.
-* The sample clips are generated by this repository and contain only drawn figures.
-* **This project has no licence file yet.** Until one is added, nobody else has permission to reuse it.
+- **YOLOX-s** weights from the [OpenCV Zoo](https://huggingface.co/opencv/object_detection_yolox), Apache-2.0
+  (YOLOX by Megvii).
+- **MOT17** ([MOTChallenge](https://motchallenge.net/data/MOT17/)), CC BY-NC-SA 3.0, for evaluation only. Milan et
+  al., "MOT16: A Benchmark for Multi-Object Tracking", arXiv:1603.00831.
+- **Pexels videos** by Casey Whalen, Travel Oyo, Altaf Shah, Davron Usmonov and George Morina, under the
+  [Pexels License](https://www.pexels.com/license/).
+- **ByteTrack** (Zhang et al., ECCV 2022, MIT) and **SORT** (Bewley et al., 2016) are reimplemented, not copied.
+- Libraries: FastAPI, NumPy, OpenCV, onnxruntime, SciPy, py-motmetrics, React, zod and others, pinned in
+  `backend/requirements.lock.txt` and `package-lock.json`. Full register: [docs/dataset-register.md](docs/dataset-register.md).
