@@ -8,9 +8,9 @@
       "service/config.py": "cb618fe91102dcccd3a6da0c0e5c24b703a9c35915f445416652cf08b07282f9",
       "service/pipeline.py": "670dbd8de1fbd22ee937d7e6407f5b0ff1aaf145d3eee354d8e040692205f7dd"
     },
-    "date": "2026-11-30T06:16:01+00:00",
-    "command": "python -m footfall.evaluation.realeval --split dev --out evaluation/real/results/dev-stride1.json",
-    "revision": "c71752c+uncommitted",
+    "date": "2026-11-30T06:40:05+00:00",
+    "command": "python -m footfall.evaluation.realeval --split dev --stride 1 --out .tmp/eval/v0.2-dev-stride1.json",
+    "revision": "2f9e9ce",
     "os": "Windows-11-10.0.26300-SP0",
     "cpu": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
     "logicalCores": 16,
@@ -79,8 +79,8 @@
           "latency": {
             "detectP50": 11.145,
             "detectP95": 14.875,
-            "trackCountP50": 0.13920000128564425,
-            "trackCountP95": 0.32160000409930944
+            "trackCountP50": 0.15874999735387973,
+            "trackCountP95": 0.34789999335771427
           },
           "counting": {
             "entry_truth": 11,
@@ -167,8 +167,8 @@
           "latency": {
             "detectP50": 88.537,
             "detectP95": 124.299,
-            "trackCountP50": 0.9073500004888047,
-            "trackCountP95": 1.5710000006947666
+            "trackCountP50": 0.9867000044323504,
+            "trackCountP95": 1.6869999963091686
           },
           "counting": {
             "entry_truth": 11,
@@ -255,8 +255,8 @@
           "latency": {
             "detectP50": 88.537,
             "detectP95": 124.299,
-            "trackCountP50": 0.9473999998590443,
-            "trackCountP95": 1.5590000039082952
+            "trackCountP50": 1.197850000608014,
+            "trackCountP95": 3.4622000021045096
           },
           "counting": {
             "entry_truth": 11,
@@ -343,8 +343,8 @@
           "latency": {
             "detectP50": 88.537,
             "detectP95": 124.299,
-            "trackCountP50": 1.144699999713339,
-            "trackCountP95": 1.8013000008068047
+            "trackCountP50": 1.1025500025425572,
+            "trackCountP95": 1.4704999994137324
           },
           "counting": {
             "entry_truth": 11,

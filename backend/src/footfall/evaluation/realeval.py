@@ -92,7 +92,7 @@ def _detect(spec: ClipSpec, options: LoadOptions) -> dict[str, ClipDetections]:
         label, build = builders[name]
         cache = options.data / "detections" / f"{spec.id}-{label}-w{MAX_DETECT_WIDTH}.json"
         video = options.data / spec.download.file
-        found[name] = load_or_detect(cache, video, build(), label, max_width=MAX_DETECT_WIDTH)
+        found[name] = load_or_detect(cache, video, build, label, max_width=MAX_DETECT_WIDTH)
     return found
 
 

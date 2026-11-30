@@ -4,6 +4,7 @@ exactly the same detections. Each frame keeps its measured detection time, so re
 
 import json
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -72,11 +73,12 @@ def detect_clip(video: Path, detector: Detector, label: str, *, max_width: int |
 
 
 def load_or_detect(
-    cache: Path, video: Path, detector: Detector, label: str, *, max_width: int | None
+    cache: Path, video: Path, build: Callable[[], Detector], label: str, *, max_width: int | None
 ) -> ClipDetections:
+    """Cached detections if present; otherwise build the detector (only then is a model needed) and run it."""
     if cache.is_file():
         return ClipDetections.from_json(json.loads(cache.read_text(encoding="utf-8")))
-    result = detect_clip(video, detector, label, max_width=max_width)
+    result = detect_clip(video, build(), label, max_width=max_width)
     cache.parent.mkdir(parents=True, exist_ok=True)
     cache.write_text(json.dumps(result.to_json(), separators=(",", ":")), encoding="utf-8")
     return result

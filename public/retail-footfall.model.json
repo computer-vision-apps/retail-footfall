@@ -133,7 +133,7 @@
         "events.out": "Exited",
         "events.frame": "Frame",
         "calibration.heading": "Calibration",
-        "calibration.intro": "Choose a clip, or upload your own video, and place the doorway line across the entrance. A person counts when they move from one side of the line to the other. Drag the two end points, use the arrow keys on a focused end point, or type exact positions.",
+        "calibration.intro": "Choose a clip, or upload your own video, and place the doorway line across the entrance. A person counts when they move from one side of the line to the other. Draw the line about one step in front of the door, where people can be seen on both sides of it: a line on the threshold itself misses people who disappear into the doorway. Drag the two end points, use the arrow keys on a focused end point, or type exact positions.",
         "calibration.noClips": "No sample clips are available. Run npm run samples to generate them.",
         "calibration.sample": "Video to calibrate",
         "calibration.chooseSample": "Clip",

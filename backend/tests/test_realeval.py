@@ -125,8 +125,8 @@ def test_detections_round_trip_through_the_cache(evalset: Path, tmp_path: Path) 
     fresh = detect_clip(video, MotionDetector(MotionConfig()), "motion", max_width=None)
     assert len(fresh.frames) == len(fresh.latency_ms) == 215
     cache = tmp_path / "c.json"
-    first = load_or_detect(cache, video, MotionDetector(MotionConfig()), "motion", max_width=None)
-    again = load_or_detect(cache, video, MotionDetector(MotionConfig()), "motion", max_width=None)
+    first = load_or_detect(cache, video, lambda: MotionDetector(MotionConfig()), "motion", max_width=None)
+    again = load_or_detect(cache, video, lambda: MotionDetector(MotionConfig()), "motion", max_width=None)
     assert again.frames == first.frames
     with pytest.raises(ValueError, match="schema"):
         ClipDetections.from_json({"schema": 99})

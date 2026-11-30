@@ -8,9 +8,9 @@
       "service/config.py": "cb618fe91102dcccd3a6da0c0e5c24b703a9c35915f445416652cf08b07282f9",
       "service/pipeline.py": "670dbd8de1fbd22ee937d7e6407f5b0ff1aaf145d3eee354d8e040692205f7dd"
     },
-    "date": "2026-11-30T06:15:54+00:00",
-    "command": "python -m footfall.evaluation.realeval --split test --stride 3 --out evaluation/real/results/test-stride3.json",
-    "revision": "c71752c+uncommitted",
+    "date": "2026-11-30T06:39:57+00:00",
+    "command": "python -m footfall.evaluation.realeval --split test --stride 3 --out .tmp/eval/v0.2-test-stride3.json",
+    "revision": "2f9e9ce",
     "os": "Windows-11-10.0.26300-SP0",
     "cpu": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
     "logicalCores": 16,
@@ -79,8 +79,8 @@
           "latency": {
             "detectP50": 22.262,
             "detectP95": 57.238,
-            "trackCountP50": 0.35030000435654074,
-            "trackCountP95": 0.911999995878432
+            "trackCountP50": 0.24934999964898452,
+            "trackCountP95": 0.7352999964496121
           },
           "counting": {
             "entry_truth": 8,
@@ -123,8 +123,8 @@
           "latency": {
             "detectP50": 12.228,
             "detectP95": 14.877,
-            "trackCountP50": 0.15669999993406236,
-            "trackCountP95": 0.29510000604204834
+            "trackCountP50": 0.13160000526113436,
+            "trackCountP95": 0.2246999938506633
           },
           "counting": {
             "entry_truth": 10,
@@ -167,8 +167,8 @@
           "latency": {
             "detectP50": 23.117,
             "detectP95": 30.943,
-            "trackCountP50": 0.06659999780822545,
-            "trackCountP95": 0.20319999748608097
+            "trackCountP50": 0.05239999882178381,
+            "trackCountP95": 0.10230000043520704
           },
           "counting": {
             "entry_truth": 4,
@@ -198,8 +198,8 @@
           "latency": {
             "detectP50": 23.845,
             "detectP95": 62.151,
-            "trackCountP50": 0.03534999996190891,
-            "trackCountP95": 0.10320000001229346
+            "trackCountP50": 0.02890000178012997,
+            "trackCountP95": 0.07660000119358301
           },
           "counting": {
             "entry_truth": 1,
@@ -229,8 +229,8 @@
           "latency": {
             "detectP50": 24.841,
             "detectP95": 34.391,
-            "trackCountP50": 0.07695000022067688,
-            "trackCountP95": 0.3052000029128976
+            "trackCountP50": 0.06769999890821055,
+            "trackCountP95": 0.24109999503707513
           },
           "counting": {
             "entry_truth": 3,
@@ -260,8 +260,8 @@
           "latency": {
             "detectP50": 22.263,
             "detectP95": 30.124,
-            "trackCountP50": 0.25085000015678816,
-            "trackCountP95": 0.6264000039664097
+            "trackCountP50": 0.27305000185151584,
+            "trackCountP95": 0.6250000005820766
           }
         },
         {
@@ -275,8 +275,8 @@
           "latency": {
             "detectP50": 22.833,
             "detectP95": 33.8,
-            "trackCountP50": 0.04410000110510737,
-            "trackCountP95": 0.13380000018514693
+            "trackCountP50": 0.05529999907594174,
+            "trackCountP95": 0.18880000425269827
           }
         },
         {
@@ -290,8 +290,8 @@
           "latency": {
             "detectP50": 30.908,
             "detectP95": 180.107,
-            "trackCountP50": 0.14600000213249587,
-            "trackCountP95": 0.2700000040931627
+            "trackCountP50": 0.1639500005694572,
+            "trackCountP95": 0.28169999859528616
           }
         }
       ]
@@ -349,8 +349,8 @@
           "latency": {
             "detectP50": 313.886,
             "detectP95": 778.918,
-            "trackCountP50": 2.3602500004926696,
-            "trackCountP95": 3.4395999973639846
+            "trackCountP50": 2.1171000007598195,
+            "trackCountP95": 2.919600003224332
           },
           "counting": {
             "entry_truth": 8,
@@ -393,8 +393,8 @@
           "latency": {
             "detectP50": 154.098,
             "detectP95": 493.513,
-            "trackCountP50": 0.5918000024394132,
-            "trackCountP95": 1.0397000005468726
+            "trackCountP50": 0.5139999993843958,
+            "trackCountP95": 0.8969000045908615
           },
           "counting": {
             "entry_truth": 10,
@@ -437,8 +437,8 @@
           "latency": {
             "detectP50": 139.471,
             "detectP95": 401.01,
-            "trackCountP50": 0.022000000171829015,
-            "trackCountP95": 0.13349999790079892
+            "trackCountP50": 0.016599999071331695,
+            "trackCountP95": 0.06939999730093405
           },
           "counting": {
             "entry_truth": 4,
@@ -468,8 +468,8 @@
           "latency": {
             "detectP50": 116.458,
             "detectP95": 291.158,
-            "trackCountP50": 0.012099997547920793,
-            "trackCountP95": 0.044699998397845775
+            "trackCountP50": 0.014149998605716974,
+            "trackCountP95": 0.03999999898951501
           },
           "counting": {
             "entry_truth": 1,
@@ -499,8 +499,8 @@
           "latency": {
             "detectP50": 119.33,
             "detectP95": 196.305,
-            "trackCountP50": 0.047850004193605855,
-            "trackCountP95": 0.21009999909438193
+            "trackCountP50": 0.04834999708691612,
+            "trackCountP95": 0.1956999985850416
           },
           "counting": {
             "entry_truth": 3,
@@ -530,8 +530,8 @@
           "latency": {
             "detectP50": 118.741,
             "detectP95": 305.682,
-            "trackCountP50": 0.016199999663513154,
-            "trackCountP95": 0.10299999848939478
+            "trackCountP50": 0.01790000533219427,
+            "trackCountP95": 0.1066999975591898
           }
         },
         {
@@ -545,8 +545,8 @@
           "latency": {
             "detectP50": 118.879,
             "detectP95": 538.621,
-            "trackCountP50": 0.08099999831756577,
-            "trackCountP95": 0.1784999985829927
+            "trackCountP50": 0.05129999772179872,
+            "trackCountP95": 0.11660000018309802
           }
         },
         {
@@ -560,8 +560,8 @@
           "latency": {
             "detectP50": 350.236,
             "detectP95": 788.723,
-            "trackCountP50": 0.5300999982864596,
-            "trackCountP95": 1.0192999980063178
+            "trackCountP50": 0.4089499998372048,
+            "trackCountP95": 0.6735999995726161
           }
         }
       ]
@@ -619,8 +619,8 @@
           "latency": {
             "detectP50": 313.886,
             "detectP95": 778.918,
-            "trackCountP50": 1.7024000044330023,
-            "trackCountP95": 3.1047000011312775
+            "trackCountP50": 1.2042000016663224,
+            "trackCountP95": 1.6670999975758605
           },
           "counting": {
             "entry_truth": 8,
@@ -663,8 +663,8 @@
           "latency": {
             "detectP50": 154.098,
             "detectP95": 493.513,
-            "trackCountP50": 0.9543000051053241,
-            "trackCountP95": 1.6018999958760105
+            "trackCountP50": 0.6699000005028211,
+            "trackCountP95": 1.0776000053738244
           },
           "counting": {
             "entry_truth": 10,
@@ -707,8 +707,8 @@
           "latency": {
             "detectP50": 139.471,
             "detectP95": 401.01,
-            "trackCountP50": 0.17345000014756806,
-            "trackCountP95": 0.48329999845009297
+            "trackCountP50": 0.1340000017080456,
+            "trackCountP95": 0.2454999994370155
           },
           "counting": {
             "entry_truth": 4,
@@ -738,8 +738,8 @@
           "latency": {
             "detectP50": 116.458,
             "detectP95": 291.158,
-            "trackCountP50": 0.12690000221482478,
-            "trackCountP95": 0.3412999940337613
+            "trackCountP50": 0.1255999959539622,
+            "trackCountP95": 0.2418000003672205
           },
           "counting": {
             "entry_truth": 1,
@@ -769,8 +769,8 @@
           "latency": {
             "detectP50": 119.33,
             "detectP95": 196.305,
-            "trackCountP50": 0.32899999860092066,
-            "trackCountP95": 0.7078999988152646
+            "trackCountP50": 0.20494999989750795,
+            "trackCountP95": 0.4371999966679141
           },
           "counting": {
             "entry_truth": 3,
@@ -800,8 +800,8 @@
           "latency": {
             "detectP50": 118.741,
             "detectP95": 305.682,
-            "trackCountP50": 0.17984999794862233,
-            "trackCountP95": 0.6045999980415218
+            "trackCountP50": 0.11420000373618677,
+            "trackCountP95": 0.33030000486178324
           }
         },
         {
@@ -815,8 +815,8 @@
           "latency": {
             "detectP50": 118.879,
             "detectP95": 538.621,
-            "trackCountP50": 0.33519999851705506,
-            "trackCountP95": 0.5470999967656098
+            "trackCountP50": 0.2590000003692694,
+            "trackCountP95": 0.33830000029411167
           }
         },
         {
@@ -830,8 +830,8 @@
           "latency": {
             "detectP50": 350.236,
             "detectP95": 788.723,
-            "trackCountP50": 0.9771999975782819,
-            "trackCountP95": 2.281499997479841
+            "trackCountP50": 0.6780000003345776,
+            "trackCountP95": 1.0814999986905605
           }
         }
       ]
@@ -889,8 +889,8 @@
           "latency": {
             "detectP50": 313.886,
             "detectP95": 778.918,
-            "trackCountP50": 2.1728000028815586,
-            "trackCountP95": 3.77920000028098
+            "trackCountP50": 1.542049998533912,
+            "trackCountP95": 2.0589999985531904
           },
           "counting": {
             "entry_truth": 8,
@@ -933,8 +933,8 @@
           "latency": {
             "detectP50": 154.098,
             "detectP95": 493.513,
-            "trackCountP50": 1.339000002190005,
-            "trackCountP95": 2.6294999988749623
+            "trackCountP50": 0.8182999954442494,
+            "trackCountP95": 1.1665999991237186
           },
           "counting": {
             "entry_truth": 10,
@@ -977,8 +977,8 @@
           "latency": {
             "detectP50": 139.471,
             "detectP95": 401.01,
-            "trackCountP50": 0.1965000010386575,
-            "trackCountP95": 0.41000000055646524
+            "trackCountP50": 0.13654999929713085,
+            "trackCountP95": 0.2927999958046712
           },
           "counting": {
             "entry_truth": 4,
@@ -1008,8 +1008,8 @@
           "latency": {
             "detectP50": 116.458,
             "detectP95": 291.158,
-            "trackCountP50": 0.1299499999731779,
-            "trackCountP95": 0.4448000036063604
+            "trackCountP50": 0.13559999933931977,
+            "trackCountP95": 0.25720000121509656
           },
           "counting": {
             "entry_truth": 1,
@@ -1039,8 +1039,8 @@
           "latency": {
             "detectP50": 119.33,
             "detectP95": 196.305,
-            "trackCountP50": 0.2867500006686896,
-            "trackCountP95": 0.7333000030484982
+            "trackCountP50": 0.18529999942984432,
+            "trackCountP95": 0.5477000013343059
           },
           "counting": {
             "entry_truth": 3,
@@ -1070,8 +1070,8 @@
           "latency": {
             "detectP50": 118.741,
             "detectP95": 305.682,
-            "trackCountP50": 0.152749998960644,
-            "trackCountP95": 0.6100000027799979
+            "trackCountP50": 0.13645000217366032,
+            "trackCountP95": 0.3836999967461452
           }
         },
         {
@@ -1085,8 +1085,8 @@
           "latency": {
             "detectP50": 118.879,
             "detectP95": 538.621,
-            "trackCountP50": 0.42209999810438603,
-            "trackCountP95": 0.7506000038119964
+            "trackCountP50": 0.2581999942776747,
+            "trackCountP95": 0.47899999481160194
           }
         },
         {
@@ -1100,8 +1100,8 @@
           "latency": {
             "detectP50": 350.236,
             "detectP95": 788.723,
-            "trackCountP50": 0.9672999985923525,
-            "trackCountP95": 1.4752999995835125
+            "trackCountP50": 0.651149995974265,
+            "trackCountP95": 0.8688000016263686
           }
         }
       ]
