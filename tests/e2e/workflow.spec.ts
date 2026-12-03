@@ -252,14 +252,17 @@ for (const size of [
     await page.getByRole('button', { name: 'Start counting' }).click();
     await expect(page.getByRole('button', { name: 'Stop this run' })).toBeVisible({ timeout: 30_000 });
     await page.getByRole('button', { name: 'Stop this run' }).click();
-    await expect(page.getByText('Stopped', { exact: true }).first()).toBeVisible({ timeout: 30_000 });
+    // The Run list names the status; the badge of a stopped run says "Finished" because its counts are final.
+    const runs = page.getByLabel('Run', { exact: true });
+    await expect(runs.locator('option:checked')).toContainText('Stopped', { timeout: 30_000 });
     await expect(page.getByText('Entered', { exact: true }).first()).toBeVisible(); // what was counted so far is kept
     await expectNoHorizontalScroll(page);
     await expectNoAxeViolations(page);
     // Recovery: start again from the same source and let it finish.
     await page.getByLabel('Playback speed').selectOption({ label: 'As fast as possible' });
     await page.getByRole('button', { name: 'Start counting' }).click();
-    await expect(page.getByText('Finished', { exact: true }).first()).toBeVisible({ timeout: 90_000 });
+    await expect(runs.locator('option:checked')).toContainText('Finished', { timeout: 90_000 });
+    await expect(runs.locator('option', { hasText: 'Stopped' }).first()).toBeAttached(); // the stopped run stays listed
     await expect(page.getByText(/Time per frame/)).toBeVisible();
     await expectNoHorizontalScroll(page);
     await expectNoAxeViolations(page);

@@ -65,27 +65,39 @@ def _new_visitor(app: FastAPI) -> TestClient:
     return TestClient(app, base_url=ORIGIN, headers={"Origin": ORIGIN})
 
 
+def _story(alice: TestClient, video: bytes) -> tuple[str, str, str]:
+    """An upload, a source on it, and a finished run with a correction: someone's things. Returns their ids."""
+    sent = alice.post("/api/v1/uploads", params={"name": "Alice's door"}, content=video, headers=MP4)
+    assert sent.status_code == 201, sent.text
+    upload_id = str(sent.json()["sampleId"])
+    body = {"name": "Door", "sampleId": upload_id, "timezone": "UTC", "config": {"line": LINE}}
+    source = alice.post("/api/v1/sources", json=body)
+    assert source.status_code == 201, source.text
+    source_id = str(source.json()["sourceId"])
+    run = alice.post("/api/v1/sessions", json={"sourceId": source_id, "detector": "motion", "speed": 0})
+    assert run.status_code == 202, run.text
+    session_id = str(run.json()["sessionId"])
+    _wait_until_finished(alice, session_id)
+    alice.post(f"/api/v1/sessions/{session_id}/adjustments", json={"amount": 2, "reason": "staff"})
+    return upload_id, source_id, session_id
+
+
 @pytest.fixture(scope="module")
 def world(tmp_path_factory: pytest.TempPathFactory, clips_dir: Path) -> Iterator[World]:
     root = tmp_path_factory.mktemp("visitors")
     env = demo_env(root, clips_dir, FOOTFALL_RATE_LIMIT="1000", FOOTFALL_DEMO_UPLOADS="1")
     app = create_app(Settings.from_env(env, root=root))
-    with _new_visitor(app) as alice:  # entering the first client starts the app; the second shares it
-        bob = _new_visitor(app)
-        video = (clips_dir / "walk.mp4").read_bytes()
-        sent = alice.post("/api/v1/uploads", params={"name": "Alice's door"}, content=video, headers=MP4)
-        assert sent.status_code == 201, sent.text
-        upload_id = str(sent.json()["sampleId"])
-        body = {"name": "Door", "sampleId": upload_id, "timezone": "UTC", "config": {"line": LINE}}
-        source = alice.post("/api/v1/sources", json=body)
-        assert source.status_code == 201, source.text
-        source_id = str(source.json()["sourceId"])
-        run = alice.post("/api/v1/sessions", json={"sourceId": source_id, "detector": "motion", "speed": 0})
-        assert run.status_code == 202, run.text
-        session_id = str(run.json()["sessionId"])
-        _wait_until_finished(alice, session_id)
-        alice.post(f"/api/v1/sessions/{session_id}/adjustments", json={"amount": 2, "reason": "staff"})
-        yield World(app, alice, bob, upload_id, source_id, session_id, root / "data")
+    with _new_visitor(app) as alice:  # entering the first client starts the app; the others share it
+        ids = _story(alice, (clips_dir / "walk.mp4").read_bytes())
+        yield World(app, alice, _new_visitor(app), *ids, root / "data")
+
+
+@pytest.fixture
+def lone_world(world: World, clips_dir: Path) -> World:
+    """Another visitor's things, made fresh for one test, so a refusal that failed cannot hide behind an earlier one."""
+    alice = _new_visitor(world.app)
+    ids = _story(alice, (clips_dir / "walk.mp4").read_bytes())
+    return World(world.app, alice, world.bob, *ids, world.data)
 
 
 def _wait_until_finished(client: TestClient, session_id: str) -> None:
@@ -113,8 +125,11 @@ def test_a_visitor_lists_only_what_they_made(world: World) -> None:
     assert "walk" in bobs_catalog  # the built-in samples are the same for everyone
 
 
-@pytest.mark.parametrize(("method", "template"), sorted(NAMED_RESOURCE_ROUTES))
-def test_another_visitor_is_told_a_resource_does_not_exist(world: World, method: str, template: str) -> None:
+READS = sorted(route for route in NAMED_RESOURCE_ROUTES if route[0] == "GET")
+WRITES = sorted(route for route in NAMED_RESOURCE_ROUTES if route[0] != "GET")
+
+
+def _assert_refused_like_an_unknown_id(world: World, method: str, template: str) -> None:
     options = NAMED_RESOURCE_ROUTES[method, template]
     refused = _call(world.bob, method, world.path(template), options)
     clip_route = "{upload_id}" in template
@@ -127,6 +142,26 @@ def test_another_visitor_is_told_a_resource_does_not_exist(world: World, method:
         assert (unknown.status_code, unknown.json()["error"]["code"]) == expected
     for private in (world.session_id, world.source_id, world.upload_id, "Alice"):
         assert private not in json.dumps(refused.json())
+
+
+def _intact(world: World, template: str) -> bool:
+    """Whether what the route names is still there for its owner."""
+    path = {"sessions": "/api/v1/sessions/{session_id}", "sources": BY_SOURCE, "uploads": f"{CLIP}/frame.jpg"}
+    kind = "sessions" if "/sessions/" in template else "sources" if "/sources/" in template else "uploads"
+    return bool(world.alice.get(world.path(path[kind])).status_code == 200)
+
+
+@pytest.mark.parametrize(("method", "template"), READS)
+def test_another_visitor_cannot_read_what_they_did_not_make(world: World, method: str, template: str) -> None:
+    _assert_refused_like_an_unknown_id(world, method, template)
+
+
+@pytest.mark.parametrize(("method", "template"), WRITES)
+def test_another_visitor_cannot_change_or_delete_what_they_did_not_make(
+    lone_world: World, method: str, template: str
+) -> None:
+    _assert_refused_like_an_unknown_id(lone_world, method, template)
+    assert _intact(lone_world, template), f"{method} {template} changed or removed the owner's thing"
 
 
 def test_every_route_that_names_a_resource_is_in_the_table_above(world: World) -> None:
