@@ -61,12 +61,12 @@ class Calibration:
             "splitFileSha256": self.file.splitFileSha256, "basis": self.file.basis,
         }  # fmt: skip
 
-    def apply(self, specs: list[ClipSpec], truth_dir: Path) -> list[ClipSpec]:
+    def apply(self, specs: list[ClipSpec], truth_dir: Path, *, known: set[str]) -> list[ClipSpec]:
         """The clips with their calibrated lines. A settled calibration may not move a line away from the marks
         that were made against it; an exploratory one may, and the marks' timing then only roughly applies."""
-        unknown = sorted(set(self.file.lines) - {spec.id for spec in specs})
+        unknown = sorted(set(self.file.lines) - known)
         if unknown:
-            raise CalibrationError(f"calibration names clips that are not in this split: {', '.join(unknown)}")
+            raise CalibrationError(f"calibration names clips that are not in the manifest: {', '.join(unknown)}")
         calibrated: list[ClipSpec] = []
         for spec in specs:
             line = self.file.lines.get(spec.id)

@@ -134,3 +134,41 @@ def test_a_door_clip_with_independent_labels_is_scored_once_and_never_again(eval
     with pytest.raises(SystemExit):
         realeval.main(_holdout_args(evalset, tmp_path, "h2.json", "--adjudicated", str(folder)))
     assert not (tmp_path / "h2.json").exists()
+
+
+def test_a_calibration_may_cover_every_clip_but_may_not_name_one_that_does_not_exist(
+    evalset: Path, tmp_path: Path
+) -> None:
+    everything = tmp_path / "all.json"
+    _save(
+        evalset, everything, name="all", lines={"stock-walk": LineSpec(**EVAL_LINE), "mot-walk": LineSpec(**EVAL_LINE)}
+    )
+    only_stock = _args(evalset, tmp_path / "a.json", "--set", "detector=motion", "--calibration", str(everything))
+    assert realeval.main(only_stock) == 0  # both clips are in the dev split here
+    typo = tmp_path / "typo.json"
+    _save(evalset, typo, name="typo", lines={"stock-wlak": LineSpec(**EVAL_LINE)})
+    with pytest.raises(SystemExit):
+        realeval.main(_args(evalset, tmp_path / "b.json", "--set", "detector=motion", "--calibration", str(typo)))
+
+
+def test_lines_for_clips_in_the_other_split_are_left_alone(evalset: Path, tmp_path: Path) -> None:
+    manifest = json.loads(evalset.read_text(encoding="utf-8"))
+    manifest["clips"][1] = {**manifest["clips"][1], "split": "test", "location": "elsewhere"}
+    other = tmp_path / "manifest" / "manifest.json"
+    (other.parent / "truth").mkdir(parents=True)
+    (other.parent / "split.json").write_text("{}", encoding="utf-8")
+    (other.parent / "truth" / "stock-walk.truth.json").write_text(
+        (evalset.parent / "truth" / "stock-walk.truth.json").read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    other.write_text(json.dumps(manifest), encoding="utf-8")
+    saved = tmp_path / "both.json"
+    calibration.save(
+        saved, name="both", lines={"stock-walk": LineSpec(**EVAL_LINE), "mot-walk": LineSpec(**EVAL_LINE)},
+        basis="x", exploratory=False, informed_by=[], split_path=other.parent / "split.json", revision="abc1234",
+    )  # fmt: skip
+    data = str(evalset.parents[1] / "data")
+    args = ["--split", "dev", "--out", str(tmp_path / "r.json"), "--manifest", str(other), "--data", data,
+            "--set", "detector=motion", "--calibration", str(saved)]  # fmt: skip
+    assert realeval.main(args) == 0
+    rows = json.loads((tmp_path / "r.json").read_text(encoding="utf-8"))["results"]["motion+greedy"]["clips"]
+    assert [r["clip"] for r in rows] == ["mot-walk", "stock-unmarked"]  # stock-walk is in the test split

@@ -278,7 +278,7 @@ def evaluate_split(
     truth_dir = args.manifest.parent / "truth"
     specs = [c for c in manifest.clips if c.split == args.split and (not args.holdout or c.id in args.holdout)]
     if calibration is not None:
-        specs = calibration.apply(specs, truth_dir)
+        specs = calibration.apply(specs, truth_dir, known={c.id for c in manifest.clips})
     detectors = frozenset(d for d, _ in variants)
     options = LoadOptions(args.data, args.model, args.threads, detectors, truth_dir, args.adjudicated)
     clips = [load_clip(spec, options) for spec in specs]
