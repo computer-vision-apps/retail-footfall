@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "name": "threshold",
+  "revision": "09ab5d39d933c4b34720cda0f49acf2038bc309a",
+  "dirty": false,
+  "splitFileSha256": "afad193f0d3fc0e792c07af47ea3bdeaa2537fc6071e4bd1a87d5215c1f4e1f9",
+  "exploratory": false,
+  "basis": "The counting lines exactly as committed in manifest.json when the split was frozen on 2026-11-29. Settled, not exploratory.",
+  "informedBy": [],
+  "lines": {
+    "mot17-02": {
+      "ax": 0.5,
+      "ay": 0.55,
+      "bx": 0.5,
+      "by": 0.98,
+      "entrySide": "left"
+    },
+    "mot17-04": {
+      "ax": 0.08,
+      "ay": 0.6,
+      "bx": 0.62,
+      "by": 0.6,
+      "entrySide": "right"
+    },
+    "mot17-09": {
+      "ax": 0.5,
+      "ay": 0.6,
+      "bx": 0.5,
+      "by": 0.98,
+      "entrySide": "left"
+    },
+    "pexels-6641527": {
+      "ax": 0.29,
+      "ay": 0.73,
+      "bx": 0.46,
+      "by": 0.86,
+      "entrySide": "left"
+    },
+    "pexels-6641343": {
+      "ax": 0.2,
+      "ay": 0.86,
+      "bx": 0.85,
+      "by": 0.86,
+      "entrySide": "left"
+    },
+    "pexels-37563067": {
+      "ax": 0.1,
+      "ay": 0.84,
+      "bx": 0.75,
+      "by": 0.84,
+      "entrySide": "left"
+    },
+    "pexels-39905194": {
+      "ax": 0.2,
+      "ay": 0.93,
+      "bx": 0.86,
+      "by": 0.93,
+      "entrySide": "left"
+    },
+    "pexels-4352807": {
+      "ax": 0.45,
+      "ay": 0.76,
+      "bx": 0.6,
+      "by": 0.76,
+      "entrySide": "left"
+    },
+    "pexels-3647789": {
+      "ax": 0.5,
+      "ay": 0.7,
+      "bx": 0.5,
+      "by": 1.0,
+      "entrySide": "left"
+    }
+  }
+}

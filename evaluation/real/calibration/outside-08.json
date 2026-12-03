@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "name": "outside-08",
+  "revision": "09ab5d39d933c4b34720cda0f49acf2038bc309a",
+  "dirty": false,
+  "splitFileSha256": "afad193f0d3fc0e792c07af47ea3bdeaa2537fc6071e4bd1a87d5215c1f4e1f9",
+  "exploratory": true,
+  "basis": "Both store-door lines moved 0.08 of the frame height towards the camera (down the picture) after their failures on the threshold line had been seen. Exploratory: chosen with knowledge of the result.",
+  "informedBy": [
+    "pexels-6641527",
+    "pexels-6641343"
+  ],
+  "lines": {
+    "pexels-6641527": {
+      "ax": 0.29,
+      "ay": 0.81,
+      "bx": 0.46,
+      "by": 0.94,
+      "entrySide": "left"
+    },
+    "pexels-6641343": {
+      "ax": 0.2,
+      "ay": 0.94,
+      "bx": 0.85,
+      "by": 0.94,
+      "entrySide": "left"
+    }
+  }
+}
