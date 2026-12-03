@@ -67,7 +67,7 @@ export function LineEditor({ clip, imageUrl, line, onChange }: Props): ReactNode
     <div className="editor">
       <img src={imageUrl} alt={t('calibration.frameAlt', { title: clip.title })} width={w} height={h} />
       <svg ref={svg} viewBox={`0 0 ${w} ${h}`} onPointerMove={drag} onPointerLeave={() => setDragging(null)}
-        role="group" aria-label={t('calibration.overlay')}>
+        role="group" aria-label={t('calibration.overlay')} aria-describedby="placement-cue">
         <defs>
           <marker id="arrow-head" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
             <path d="M0 0 8 4 0 8Z" className="arrow-fill" />
@@ -79,6 +79,7 @@ export function LineEditor({ clip, imageUrl, line, onChange }: Props): ReactNode
         {handle('a', line.ax, line.ay)}
         {handle('b', line.bx, line.by)}
       </svg>
+      <p id="placement-cue" className="hint">{t('calibration.placementCue')}</p>
       <p id="line-keys-help" className="visually-hidden">{t('calibration.keysHelp')}</p>
     </div>
   );

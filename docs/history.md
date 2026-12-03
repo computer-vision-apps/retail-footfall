@@ -28,7 +28,7 @@ overlay playback and a public demo mode. The drawn clips remain as regression fi
 
 ### QA pass of 2026-11-17: what was tested and what was found
 
-**Method.** The built app was started on a spare loopback port with an empty data folder and tested from the outside,
+**Method.** The built app was started on a spare port that only your own computer can reach with an empty data folder and tested from the outside,
 as a user and as a hostile caller would: 49 API checks (validation, versioning, limits, guards, export, deletion,
 corrections), and browser journeys in Edge driven by a script, including killing the server process while a page
 was open and while a run was going, restarting it, and resuming from the page. Then every defect got a scenario test

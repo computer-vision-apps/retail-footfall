@@ -30,6 +30,10 @@ pixelated.
 | `pexels-37563067` | As above, marked as low confidence (glass doors hide people) | The AI coding assistant | **No** |
 | `pexels-39905194`, `pexels-4352807`, `pexels-3647789` | None yet | None | Not applicable |
 
+A second person's blind labels would go in `evaluation/real/labels/` (see
+[recording-protocol.md](recording-protocol.md#5-have-a-second-person-label-the-clips-blind)). **There are none yet**, and a
+test fails if a label appears there without its independent file and adjudication record.
+
 The dev/test split is frozen in [evaluation/real/split.json](../evaluation/real/split.json): clips from one location
 are always in the same split, and the truth files are hashed so a later edit is detected by the tests.
 

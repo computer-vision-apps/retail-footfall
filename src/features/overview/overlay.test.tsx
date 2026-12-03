@@ -65,3 +65,28 @@ describe('Overlay playback', () => {
     expect(await screen.findByText('No crossings were counted in this run.')).toBeInTheDocument();
   });
 });
+
+describe('Overlay playback timing', () => {
+  beforeEach(() => {
+    HTMLMediaElement.prototype.pause = vi.fn();
+  });
+  const timing = {
+    unit: 'milliseconds per analysed frame', covers: 'detection, tracking and counting', p50: 112, p95: 133,
+    frameSize: { width: 1280, height: 720 }, detectorInput: { width: 640, height: 640 }, threads: 4,
+  };
+
+  it('[OV-17] says playback replays stored boxes, so its smoothness is not the detection speed', async () => {
+    renderApp(<OverlayPlayback api={apiFor([{ match: '/api/v1/sessions/s1/tracks', respond: () => json(timeline) }])}
+      sessionId="s1" sampleId="walk" line={line} timing={timing} />, apiFor([]));
+    expect(await screen.findByText(/replays the boxes stored by the run and runs no detector/)).toBeInTheDocument();
+    expect(screen.getByText(/112 ms per analysed frame/)).toBeInTheDocument();
+    expect(screen.getByText(/1,?280 × 720 frames/)).toBeInTheDocument();
+  });
+
+  it('says nothing about timing when the run has none', async () => {
+    renderApp(<OverlayPlayback api={apiFor([{ match: '/api/v1/sessions/s1/tracks', respond: () => json(timeline) }])}
+      sessionId="s1" sampleId="walk" line={line} timing={null} />, apiFor([]));
+    await screen.findByLabelText(/The clip, with each tracked person/);
+    expect(screen.queryByText(/runs no detector/)).not.toBeInTheDocument();
+  });
+});

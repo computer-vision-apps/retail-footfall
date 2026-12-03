@@ -102,6 +102,7 @@ def _call(client: TestClient, method: str, path: str, options: dict[str, Any]) -
 
 
 def test_a_visitor_lists_only_what_they_made(world: World) -> None:
+    """[DEMO-03]"""
     assert [s["sessionId"] for s in world.alice.get("/api/v1/sessions").json()["items"]] == [world.session_id]
     assert [s["sourceId"] for s in world.alice.get("/api/v1/sources").json()["items"]] == [world.source_id]
     assert world.upload_id in {c["sampleId"] for c in world.alice.get("/api/v1/catalog").json()["items"]}
