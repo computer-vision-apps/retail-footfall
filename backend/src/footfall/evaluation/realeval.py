@@ -51,6 +51,7 @@ class Clip:
     detections: dict[str, ClipDetections]
     truth: list[EventRecord]
     boxes: list[GtBox] | None  # MOT17 human boxes in detection-frame pixels, else None
+    annotated: bool  # True when someone marked this clip, even if they marked no crossings at all
 
     @property
     def frame_count(self) -> int:
@@ -110,10 +111,10 @@ def load_clip(spec: ClipSpec, options: LoadOptions) -> Clip:
             Point(line.ax, line.ay), Point(line.bx, line.by), EntrySide(line.entrySide), (first.width, first.height)
         )
         truth = derive_crossings(boxes, oriented, band=TRUTH_BAND_FRACTION * first.height, span_margin=0.1)
-        return Clip(spec, found, truth, boxes)
+        return Clip(spec, found, truth, boxes, annotated=True)
     if spec.truth is None:
-        return Clip(spec, found, [], None)
-    return Clip(spec, found, load_truth(options.truth_dir / spec.truth).records(first.fps), None)
+        return Clip(spec, found, [], None, annotated=False)
+    return Clip(spec, found, load_truth(options.truth_dir / spec.truth).records(first.fps), None, annotated=True)
 
 
 def _percentile(values: list[float], fraction: float) -> float:
@@ -180,13 +181,13 @@ def score(clip: Clip, config: CountingConfig) -> dict[str, Any]:
     detect_ms = [detections.latency_ms[i] for i in run.frames]
     document: dict[str, Any] = {
         "clip": clip.spec.id,
-        "annotated": bool(clip.truth) or clip.boxes is not None,
+        "annotated": clip.annotated,
         "frames": len(run.frames),
         "predicted": {"in": run.pipeline.entered, "out": run.pipeline.exited},
         "latency": {"detectP50": _percentile(detect_ms, 0.5), "detectP95": _percentile(detect_ms, 0.95),
                     "trackCountP50": stats.latency_p50_ms, "trackCountP95": stats.latency_p95_ms},
     }  # fmt: skip
-    if clip.truth or clip.boxes is not None:
+    if clip.annotated:
         document["counting"] = _counting(clip, run, detections.fps)
     if clip.boxes is not None:
         document |= _tracking(clip.boxes, run, detections, config.track_score)

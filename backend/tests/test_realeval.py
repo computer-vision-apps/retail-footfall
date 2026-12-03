@@ -157,3 +157,41 @@ def test_mot_crossing_truth_is_dated_in_frames(evalset: Path) -> None:
     clip = realeval.load_clip(realeval.load_manifest(evalset).clip("mot-walk"), options)
     assert [e.direction for e in clip.truth] == [Direction.IN, Direction.OUT]
     assert clip.frame_count == 215
+
+
+def _score_with_truth_marks(evalset: Path, tmp_path: Path, marks: list[dict[str, Any]] | None) -> dict[str, Any]:
+    """Score the stock clip against a truth file with ``marks`` (None = no truth file at all)."""
+    manifest = realeval.load_manifest(evalset)
+    spec = manifest.clip("stock-walk")
+    truth_dir = tmp_path / "truth"
+    truth_dir.mkdir()
+    if marks is None:
+        spec = spec.model_copy(update={"truth": None})
+    else:
+        original = json.loads((evalset.parent / "truth" / "stock-walk.truth.json").read_text(encoding="utf-8"))
+        (truth_dir / "stock-walk.truth.json").write_text(json.dumps({**original, "events": marks}), encoding="utf-8")
+    options = realeval.LoadOptions(
+        evalset.parents[1] / "data", Path("unused.onnx"), 1, frozenset({"motion"}), truth_dir
+    )
+    clip = realeval.load_clip(spec, options)
+    config = realeval.app_config(spec, detector="motion", tracker="greedy", stride=1, overrides={})
+    return realeval.score(clip, config)
+
+
+def test_a_fully_marked_clip_with_no_crossings_counts_every_crossing_the_app_makes_as_false(
+    evalset: Path, tmp_path: Path
+) -> None:
+    row = _score_with_truth_marks(evalset, tmp_path, marks=[])
+    spurious = row["predicted"]["in"] + row["predicted"]["out"]
+    assert spurious >= 1  # the synthetic walkers do cross the line, and the truth says nobody did
+    assert row["annotated"] is True
+    assert row["counting"]["falseCounts"] == spurious
+    assert row["counting"]["entry_truth"] == row["counting"]["exit_truth"] == 0
+    assert realeval.totals([row])["falseCounts"] == spurious
+
+
+def test_a_clip_without_marks_stays_unscored(evalset: Path, tmp_path: Path) -> None:
+    row = _score_with_truth_marks(evalset, tmp_path, marks=None)
+    assert row["annotated"] is False
+    assert "counting" not in row
+    assert realeval.totals([row])["clips"] == 0
