@@ -25,6 +25,9 @@
     "fetch:eval": "node tools/run-python.mjs -m footfall.evaluation.fetch",
     "check": "node tools/check.mjs"
   },
+  "overrides": {
+    "cross-spawn": "7.1.0"
+  },
   "dependencies": {
     "@formatjs/icu-messageformat-parser": "3.5.23",
     "intl-messageformat": "12.1.5",
