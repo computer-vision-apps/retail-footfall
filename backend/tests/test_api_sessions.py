@@ -297,3 +297,29 @@ def test_sessions_are_listed_newest_first(api: Api) -> None:
     api.wait(second)
     listed = api.http.get("/api/v1/sessions").json()["items"]
     assert {s["sessionId"] for s in listed} == {first, second}
+
+
+def test_the_summary_labels_its_timings_with_units_scope_and_input_size(api: Api) -> None:
+    _, session_id = finished_session(api)
+    timing = api.http.get(f"/api/v1/sessions/{session_id}/summary").json()["timing"]
+    clip = next(c for c in api.http.get("/api/v1/catalog").json()["items"] if c["sampleId"] == "walk")
+    assert timing["unit"] == "milliseconds per analysed frame"
+    assert timing["covers"] == "detection, tracking and counting"
+    assert 0 < timing["p50"] <= timing["p95"]
+    assert timing["frameSize"] == {"width": clip["width"], "height": clip["height"]}
+    assert timing["detectorInput"] is None  # background subtraction works on the frame as it is
+    assert timing["threads"] is None
+
+
+def test_the_person_detector_says_how_big_the_picture_it_looks_at_is() -> None:
+    from footfall.service.timing import describe_timing
+    from footfall.vision.yolox import MODEL_VERSION
+
+    stats = {"framesProcessed": 10, "latencyP50Ms": 112.0, "latencyP95Ms": 133.0}
+    timing = describe_timing(stats, MODEL_VERSION, (1280, 720), threads=4)
+    assert timing is not None
+    assert timing["detectorInput"] == {"width": 640, "height": 640}
+    assert timing["frameSize"] == {"width": 1280, "height": 720}
+    assert timing["threads"] == 4
+    assert describe_timing({"framesProcessed": 0}, MODEL_VERSION, (1280, 720), threads=4) is None
+    assert describe_timing({}, MODEL_VERSION, None, threads=4) is None

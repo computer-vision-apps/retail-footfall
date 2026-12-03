@@ -8,7 +8,7 @@ from collections.abc import Callable
 from dataclasses import replace
 from typing import Any
 
-from footfall.catalog import ClipLibrary
+from footfall.catalog import CatalogError, ClipLibrary
 from footfall.domain.crossing import Direction
 from footfall.domain.occupancy import estimate_occupancy
 from footfall.evaluation.events import EventRecord
@@ -18,9 +18,10 @@ from footfall.evaluation.truthfile import TruthError, load_truth
 from footfall.service.detectors import model_version
 from footfall.service.manager import SessionManager
 from footfall.service.source_config import DEFAULT_TRACKER, SourceConfig
+from footfall.service.timing import describe_timing
 from footfall.settings import Settings
 from footfall.store.records import SessionRow
-from footfall.store.repo import ConflictError, LimitError, Repository, iso, utcnow
+from footfall.store.repo import ConflictError, LimitError, NotFoundError, Repository, iso, utcnow
 
 MAX_BUCKETS = 500
 _FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
@@ -110,11 +111,20 @@ class SessionService:
             "currentlyUnusable": health.status == "DEGRADED",
             "unusableFrames": int(stats.get("unusableFrames", 0)),
             "lastUnusableReason": stats.get("lastUnusableReason"),
+            "timing": self._timing(session, stats),
             "modelVersion": session.model_version,
             "configVersion": session.config_version,
             "errorCode": session.error_code,
             "generatedAt": iso(now),
         }
+
+    def _timing(self, session: SessionRow, stats: dict[str, Any]) -> dict[str, Any] | None:
+        try:
+            clip = self._catalog.get(self._repo.get_source(session.source_id).sample_id)
+        except (CatalogError, NotFoundError):
+            return None  # the clip is gone; the figures stay in the run's record but cannot be described
+        threads = self._settings.detector.threads
+        return describe_timing(stats, session.model_version, (clip.width, clip.height), threads=threads)
 
     def _freshness(self, session: SessionRow, last_frame_at: str | None, now: datetime.datetime) -> str:
         if session.status in _ENDED_FOR_EVALUATION:
