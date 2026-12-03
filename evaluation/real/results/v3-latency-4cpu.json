@@ -1,0 +1,85 @@
+{
+  "units": "milliseconds per frame",
+  "clip": "pexels-6641527",
+  "frameSize": [
+    1280,
+    720
+  ],
+  "framesTimed": 150,
+  "cpuBudget": {
+    "logicalCoresOnMachine": 16,
+    "logicalCoresUsed": 4,
+    "limited": true
+  },
+  "freshInference": {
+    "what": "the detector run on pixels: decode is not included, every frame is detected from scratch",
+    "detectorInput": [
+      640,
+      640
+    ],
+    "milliseconds": {
+      "yolox threads=1": {
+        "p50": 312.7,
+        "p95": 370.3,
+        "mean": 316.06
+      },
+      "yolox threads=2": {
+        "p50": 199.41,
+        "p95": 278.42,
+        "mean": 209.87
+      },
+      "yolox threads=4": {
+        "p50": 162.38,
+        "p95": 211.71,
+        "mean": 168.51
+      },
+      "motion (classical baseline)": {
+        "p50": 25.89,
+        "p95": 33.2,
+        "mean": 26.28
+      }
+    }
+  },
+  "cachedTracking": {
+    "what": "tracker and crossing engine on stored detections; no detector runs",
+    "milliseconds": {
+      "track + count (bytetrack)": {
+        "p50": 0.205,
+        "p95": 0.884
+      },
+      "track + count (sort)": {
+        "p50": 0.174,
+        "p95": 0.463
+      },
+      "track + count (greedy)": {
+        "p50": 0.015,
+        "p95": 0.076
+      }
+    }
+  },
+  "backgroundCpuPercent": {
+    "before": 56.9,
+    "after": 52.7
+  },
+  "environment": {
+    "countingSources": {
+      "domain/geometry.py": "e543495dd414e864595b016203f46b753a14990b935bda1af6aef3c6a5579624",
+      "domain/crossing.py": "8d9d15b26a93237dbf0453c8f7ae63cc9d739679b52a83d18e9e93acad9e358c",
+      "vision/motion.py": "d0af929610fc94a271bdee3699b13b2c72aa05fa12f6c969a6abb978345be496",
+      "vision/tracker.py": "0e5176a60d27c08191cc19939b439d8339dde5c6b4c5b5a8970e18fd20acf9d6",
+      "service/config.py": "cb618fe91102dcccd3a6da0c0e5c24b703a9c35915f445416652cf08b07282f9",
+      "service/pipeline.py": "670dbd8de1fbd22ee937d7e6407f5b0ff1aaf145d3eee354d8e040692205f7dd"
+    },
+    "date": "2026-12-03T05:41:51+00:00",
+    "command": "python -m footfall.evaluation.latency --cpus 4 --threads 1,2,4 --model ../../models/object_detection_yolox_2022nov.onnx --out ../v3/latency-4cpu.json",
+    "revision": "aa543c3",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+    "logicalCores": 16,
+    "ramGb": 33.5,
+    "gpu": "none used (CPU only)",
+    "python": "3.13.15",
+    "opencv": "4.14.0",
+    "numpy": "2.5.4"
+  }
+}

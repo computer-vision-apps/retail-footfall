@@ -23,9 +23,11 @@ There is no login, so do not put anything private behind it.
 
 ## What it needs
 
-Measured on an AMD Ryzen 7 7840HS ([docs/evaluation.md](evaluation.md#speed)): the person detector takes about
-112 ms per 720p frame with 4 threads and 155 ms with 2. The image limits it to 2 threads per run, and allows
-2 runs at once.
+Measured on an AMD Ryzen 7 7840HS limited to 4 of its 16 cores, with other programs using 53–57% of the CPU
+([docs/evaluation.md](evaluation.md#speed)): the person detector took a median 162 ms per 720p frame with 4 threads.
+The image limits it to 2 threads per run and allows 2 runs at once. The same detector limited to 2 cores took 319 ms
+on a machine that was 61–70% busy, which is a contended figure, not what a dedicated 2-CPU server would do; that
+was not measured.
 
 | | Minimum | Comfortable |
 | --- | --- | --- |

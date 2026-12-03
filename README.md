@@ -23,7 +23,7 @@ and counting fit together.
 
 Public demo: *not deployed yet* (see [docs/deploy.md](docs/deploy.md)).
 
-On your own computer with Docker:
+On your own computer with Docker (not re-run since 2026-11-30):
 
 ```bash
 git clone https://github.com/computer-vision-apps/retail-footfall.git && cd retail-footfall
@@ -31,8 +31,9 @@ docker build -t retail-footfall .
 docker run --rm -p 127.0.0.1:8010:8010 -e FOOTFALL_PUBLIC_ORIGIN=http://localhost:8010 retail-footfall
 ```
 
-Then open <http://localhost:8010>. The image runs the public-demo settings, so cameras are off. For the full app
-from source (Windows, Python 3.13 and Node 22):
+Then open <http://localhost:8010>. The image runs the public-demo settings: cameras are off, and uploads are off
+unless you add `-e FOOTFALL_DEMO_UPLOADS=1` (each browser then sees only its own). For the full app from source
+(Windows, Python 3.13 and Node 22):
 
 ```powershell
 npm ci; python -m venv .venv
@@ -64,30 +65,50 @@ your starting value and corrections. The [learning pages](docs/learning.md) expl
 
 ## Results
 
-Measured on 2026-11-30 on an AMD Ryzen 7 7840HS (CPU only), on held-out real clips: two MOT17 street sequences
-(crossings from human-drawn tracks) and three Pexels door clips (crossings marked by the AI coding assistant, not yet
-checked by a person). 26 true entries and 6 true exits; settings were chosen on a separate clip first.
+Measured on 2026-12-03 at revision `70e86c9` on an AMD Ryzen 7 7840HS (CPU only, every frame analysed), on held-out
+real clips: two MOT17 street sequences and three Pexels doorway clips. Street answer keys are computed from
+human-drawn boxes. Doorway answer keys are drafts made by the project's AI assistant that no person has checked, so
+those rows are provisional. The two kinds of footage are never pooled.
 
-| Detector + tracker | Count error (in / out) | Missed / false | MOTA | IDF1 | Detector time per 720p frame |
+| Footage | Detector + tracker | True in / out | Counted in / out | Matched | Missed / false |
 | --- | --- | --- | --- | --- | --- |
-| Background subtraction + greedy (classical baseline) | 13 / 15 | 21 / 27 | −0.13 | 0.09 | 19 ms |
-| YOLOX-s + ByteTrack (default) | 6 / 3 | 8 / 3 | 0.50 | 0.52 | 112 ms (4 threads) |
+| Street | Background subtraction + greedy (classical baseline) | 18 / 5 | 15 / 13 | 9 of 23 | 14 / 19 |
+| Street | YOLOX-s + ByteTrack (default) | 18 / 5 | 17 / 7 | 21 of 23 | 2 / 3 |
+| Doorway | Background subtraction + greedy (classical baseline) | 8 / 1 | 2 / 8 | 2 of 9 | 7 / 8 |
+| Doorway | YOLOX-s + ByteTrack (default) | 8 / 1 | 3 / 0 | 3 of 9 | 6 / 0 |
 
-On the street clips the default matched 21 of 23 crossings. On the door clips it matched 3 of 9 because the line
-was drawn on the door threshold, where people vanish into the doorway. With the line one step outside, it matched
-all 6 crossings on the two store clips. Method, all trackers, timing and failure pictures:
+The doorway misses come from the line sitting on the door threshold, where people vanish into the doorway. Lines moved
+towards the camera matched 2, 5 and 2 of the 6 store-door crossings (1 of 6 on the threshold). They were tried after
+the failures were seen, so they are exploratory: the line matters, but where to put it is not shown. Three more doorway
+clips were counted but have no answer key.
+
+Speed is a different workload, so it is a separate table: 150 frames of a 1280×720 clip, on 4 (or 2) of the 16
+logical cores. Other programs kept the machine 53–70% busy, so a quiet one is faster, and the 2-core row is not a sizing
+figure.
+
+| Workload | Median ms per frame | Slowest 1 in 20 (ms) |
+| --- | --- | --- |
+| Person detector on fresh pixels, 4 cores, 4 threads | 162 | 212 |
+| Person detector on fresh pixels, 2 cores, 2 threads | 319 | 577 |
+| Tracking and counting on stored detections (no detector) | 0.2 | 0.9 |
+
+Method, all trackers, who made each answer key, line placements, failure pictures and what was looked at:
 [docs/evaluation.md](docs/evaluation.md).
 
 ## Limitations
 
-- **Line placement matters most.** Draw the line where people are visible on both sides, not on the threshold.
+- **Line placement matters most.** Draw the line where people are visible on both sides, not on the threshold. How far
+  to move it is not known: the one test of that was exploratory.
+- **The doorway numbers are provisional.** Their answer keys are an unchecked draft, and nobody independent has labelled
+  a doorway clip. A [blind labelling workflow](docs/recording-protocol.md#5-have-a-second-person-label-the-clips-blind)
+  is ready for someone to use.
 - **Small or distant people are missed.** Recall fell to 37% for people under 100 pixels tall.
-- **Speed.** About 9 frames per second with 4 threads on a laptop CPU, so a 30 fps clip counts at a third of
-  real time unless you analyse fewer frames, which costs accuracy.
+- **Speed.** About 6 frames per second on 4 busy cores, so a 30 fps clip counts slower than real time unless you
+  analyse fewer frames, which costs accuracy.
 - **No identities.** A person who enters twice is counted twice. There is no face recognition or re-identification.
-- **The evaluation set is small** (32 crossings), daylight only, and its door-clip marks are not yet checked by a
-  person.
-- **No login.** Run it on your own computer, or as the locked-down public demo in [docs/deploy.md](docs/deploy.md).
+- **The evaluation set is small** (32 crossings: 23 street, 9 doorway) and daylight only.
+- **No login.** Run it on your own computer, or as the locked-down public demo in [docs/deploy.md](docs/deploy.md)
+  (not deployed yet; uploads are off there unless the operator turns them on).
 
 ## Project layout
 
@@ -98,9 +119,9 @@ backend/src/footfall/   Python service
   service/              runs, uploads, cameras, overlay timelines, demo limits
   store/                SQLite schema, migrations, queries, backup
   api/                  FastAPI routes and the request guard
-  evaluation/           real-footage evaluation, metrics, pictures, timing
+  evaluation/           real-footage evaluation, saved counting lines, blind labelling, metrics, timing
 src/                    React + TypeScript web app; all text in public/retail-footfall.model.json
-evaluation/real/        clip manifest (SHA-256 pinned), marks, frozen split, results
+evaluation/real/        clip manifest (SHA-256 pinned), marks, frozen split, saved lines, results
 exercises/              functions to write yourself, with tests
 tests/e2e/              browser tests (Playwright)
 ```

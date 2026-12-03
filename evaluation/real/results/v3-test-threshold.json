@@ -1,0 +1,2192 @@
+{
+  "environment": {
+    "countingSources": {
+      "domain/geometry.py": "e543495dd414e864595b016203f46b753a14990b935bda1af6aef3c6a5579624",
+      "domain/crossing.py": "8d9d15b26a93237dbf0453c8f7ae63cc9d739679b52a83d18e9e93acad9e358c",
+      "vision/motion.py": "d0af929610fc94a271bdee3699b13b2c72aa05fa12f6c969a6abb978345be496",
+      "vision/tracker.py": "0e5176a60d27c08191cc19939b439d8339dde5c6b4c5b5a8970e18fd20acf9d6",
+      "service/config.py": "cb618fe91102dcccd3a6da0c0e5c24b703a9c35915f445416652cf08b07282f9",
+      "service/pipeline.py": "670dbd8de1fbd22ee937d7e6407f5b0ff1aaf145d3eee354d8e040692205f7dd"
+    },
+    "date": "2026-12-03T05:23:29+00:00",
+    "command": "python -m footfall.evaluation.realeval --split test --calibration evaluation/real/calibration/threshold.json --data ../../.cache/eval --model ../../models/object_detection_yolox_2022nov.onnx --out ../v3/test-threshold.json",
+    "revision": "70e86c9",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+    "logicalCores": 16,
+    "ramGb": 33.5,
+    "gpu": "none used (CPU only)",
+    "python": "3.13.15",
+    "opencv": "4.14.0",
+    "numpy": "2.5.4"
+  },
+  "split": "test",
+  "splitFileSha256": "afad193f0d3fc0e792c07af47ea3bdeaa2537fc6071e4bd1a87d5215c1f4e1f9",
+  "stride": 1,
+  "detectorFloor": 0.1,
+  "overrides": {},
+  "calibration": {
+    "name": "threshold",
+    "sha256": "25765b1ec219da8aef2594b5a1073e446b1e5e91a2901f8e3e5c46b962249113",
+    "revision": "09ab5d39d933c4b34720cda0f49acf2038bc309a",
+    "exploratory": false,
+    "informedBy": [],
+    "splitFileSha256": "afad193f0d3fc0e792c07af47ea3bdeaa2537fc6071e4bd1a87d5215c1f4e1f9",
+    "basis": "The counting lines exactly as committed in manifest.json when the split was frozen on 2026-11-29. Settled, not exploratory."
+  },
+  "holdout": null,
+  "results": {
+    "motion+greedy": {
+      "settings": {
+        "detector": "motion",
+        "tracker": "greedy",
+        "anchor": "foot",
+        "stride": 1,
+        "max_width": null,
+        "band_fraction": 0.04,
+        "min_track_frames": 4,
+        "track_ttl_seconds": 1.5,
+        "min_confidence": 0.3,
+        "iou_threshold": 0.15,
+        "tracker_max_age_seconds": 1.0,
+        "tracker_min_hits": 2,
+        "distance_gate": 1.5,
+        "duplicate_radius_fraction": 0.0,
+        "duplicate_window_seconds": 0.5,
+        "track_score": 0.3,
+        "low_score": 0.1,
+        "second_iou": 0.5,
+        "birth_margin": 0.0
+      },
+      "totals": {
+        "clips": 5,
+        "truth": {
+          "in": 26,
+          "out": 6
+        },
+        "predicted": {
+          "in": 17,
+          "out": 21
+        },
+        "matched": 11,
+        "labelStates": [
+          "author-draft",
+          "program-derived"
+        ],
+        "unscored": [
+          "pexels-39905194",
+          "pexels-4352807",
+          "pexels-3647789"
+        ],
+        "entryAbsError": 13,
+        "exitAbsError": 15,
+        "entryRelError": 0.5,
+        "exitRelError": 2.5,
+        "missed": 21,
+        "falseCounts": 27,
+        "occupancyDriftMax": 9,
+        "meanMota": -0.13167995588392523,
+        "meanIdf1": 0.08840772869055209,
+        "idSwitches": 50,
+        "detectP50": 23.215,
+        "detectP95": 158.087
+      },
+      "groups": {
+        "doorway": {
+          "clips": 3,
+          "truth": {
+            "in": 8,
+            "out": 1
+          },
+          "predicted": {
+            "in": 2,
+            "out": 8
+          },
+          "matched": 2,
+          "labelStates": [
+            "author-draft"
+          ],
+          "unscored": [
+            "pexels-39905194",
+            "pexels-4352807",
+            "pexels-3647789"
+          ],
+          "entryAbsError": 6,
+          "exitAbsError": 7,
+          "entryRelError": 0.75,
+          "exitRelError": 7.0,
+          "missed": 7,
+          "falseCounts": 8,
+          "occupancyDriftMax": 7,
+          "meanMota": null,
+          "meanIdf1": null,
+          "idSwitches": 0,
+          "detectP50": 23.7345,
+          "detectP95": 158.087
+        },
+        "street": {
+          "clips": 2,
+          "truth": {
+            "in": 18,
+            "out": 5
+          },
+          "predicted": {
+            "in": 15,
+            "out": 13
+          },
+          "matched": 9,
+          "labelStates": [
+            "program-derived"
+          ],
+          "unscored": [],
+          "entryAbsError": 7,
+          "exitAbsError": 8,
+          "entryRelError": 0.3888888888888889,
+          "exitRelError": 1.6,
+          "missed": 14,
+          "falseCounts": 19,
+          "occupancyDriftMax": 9,
+          "meanMota": -0.13167995588392523,
+          "meanIdf1": 0.08840772869055209,
+          "idSwitches": 50,
+          "detectP50": 17.144,
+          "detectP95": 58.005
+        }
+      },
+      "clips": [
+        {
+          "clip": "mot17-04",
+          "group": "street",
+          "line": {
+            "ax": 0.08,
+            "ay": 0.6,
+            "bx": 0.62,
+            "by": 0.6,
+            "entrySide": "right"
+          },
+          "provenance": {
+            "source": {
+              "title": "Pedestrian street at night, elevated viewpoint",
+              "author": "MOTChallenge (Milan, Leal-Taixe, Reid, Roth, Schindler, 2016)",
+              "license": "CC BY-NC-SA 3.0",
+              "pageUrl": "https://motchallenge.net/data/MOT17/",
+              "sha256": "ab0d2fc03bce5e112abe9a173de7a2d70b39875c0af3eca49d6160c6e317e495",
+              "location": "MOT17-04 pedestrian street at night",
+              "split": "test"
+            },
+            "labels": {
+              "state": "program-derived",
+              "annotator": null,
+              "marks": 12
+            }
+          },
+          "annotated": true,
+          "frames": 1050,
+          "predicted": {
+            "in": 10,
+            "out": 10
+          },
+          "latency": {
+            "detectP50": 21.992,
+            "detectP95": 58.005,
+            "trackCountP50": 0.5062499985797331,
+            "trackCountP95": 2.4788000009721145
+          },
+          "counting": {
+            "entry_truth": 8,
+            "entry_predicted": 10,
+            "exit_truth": 4,
+            "exit_predicted": 10,
+            "entry_absolute_error": 2,
+            "exit_absolute_error": 6,
+            "entry_percent_error": 25.0,
+            "exit_percent_error": 150.0,
+            "matched": 5,
+            "falseCounts": 15,
+            "missed": 7,
+            "directionSwaps": 1,
+            "occupancyDriftMax": 6,
+            "occupancyDriftFinal": -4
+          },
+          "detector": {
+            "precision": 0.31304935767410413,
+            "recall": 0.07999308914996545,
+            "sampledFrames": 210
+          },
+          "tracking": {
+            "mota": -0.0639232920495405,
+            "idf1": 0.06841220794709167,
+            "id_switches": 34,
+            "false_positives": 5395,
+            "misses": 45168,
+            "truth_boxes": 47557
+          }
+        },
+        {
+          "clip": "mot17-09",
+          "group": "street",
+          "line": {
+            "ax": 0.5,
+            "ay": 0.6,
+            "bx": 0.5,
+            "by": 0.98,
+            "entrySide": "left"
+          },
+          "provenance": {
+            "source": {
+              "title": "Pedestrian street in front of shop entrances, low angle",
+              "author": "MOTChallenge (Milan, Leal-Taixe, Reid, Roth, Schindler, 2016)",
+              "license": "CC BY-NC-SA 3.0",
+              "pageUrl": "https://motchallenge.net/data/MOT17/",
+              "sha256": "44472faa5643b173fa9b0d4837d3018cd1f5c4a3f13ab4bc9f865cf552022f9d",
+              "location": "MOT17-09 shopping street",
+              "split": "test"
+            },
+            "labels": {
+              "state": "program-derived",
+              "annotator": null,
+              "marks": 11
+            }
+          },
+          "annotated": true,
+          "frames": 525,
+          "predicted": {
+            "in": 5,
+            "out": 3
+          },
+          "latency": {
+            "detectP50": 12.296,
+            "detectP95": 14.877,
+            "trackCountP50": 0.1998000079765916,
+            "trackCountP95": 0.890600000275299
+          },
+          "counting": {
+            "entry_truth": 10,
+            "entry_predicted": 5,
+            "exit_truth": 1,
+            "exit_predicted": 3,
+            "entry_absolute_error": 5,
+            "exit_absolute_error": 2,
+            "entry_percent_error": 50.0,
+            "exit_percent_error": 200.0,
+            "matched": 4,
+            "falseCounts": 4,
+            "missed": 7,
+            "directionSwaps": 2,
+            "occupancyDriftMax": 9,
+            "occupancyDriftFinal": -7
+          },
+          "detector": {
+            "precision": 0.2505592841163311,
+            "recall": 0.1774960380348653,
+            "sampledFrames": 105
+          },
+          "tracking": {
+            "mota": -0.19943661971830995,
+            "idf1": 0.10840324943401251,
+            "id_switches": 16,
+            "false_positives": 1615,
+            "misses": 4756,
+            "truth_boxes": 5325
+          }
+        },
+        {
+          "clip": "pexels-6641527",
+          "group": "doorway",
+          "line": {
+            "ax": 0.29,
+            "ay": 0.73,
+            "bx": 0.46,
+            "by": 0.86,
+            "entrySide": "left"
+          },
+          "provenance": {
+            "source": {
+              "title": "People going inside a store with automatic sliding doors",
+              "author": "Casey Whalen",
+              "license": "Pexels License (free to use, attribution not required, no redistribution on stock platforms)",
+              "pageUrl": "https://www.pexels.com/video/people-going-inside-a-store-with-automatic-sliding-doors-6641527/",
+              "sha256": "b138e803567fa1252a9b5d150709d7ac2ba188bcca7340da8dd79b5db98b0cf9",
+              "location": "Grocery store with a mural (Pexels, Casey Whalen)",
+              "split": "test"
+            },
+            "labels": {
+              "state": "author-draft",
+              "annotator": "AI coding assistant (Claude), not yet checked by a person",
+              "marks": 5
+            }
+          },
+          "annotated": true,
+          "frames": 592,
+          "predicted": {
+            "in": 0,
+            "out": 1
+          },
+          "latency": {
+            "detectP50": 23.379,
+            "detectP95": 31.178,
+            "trackCountP50": 0.07414999708998948,
+            "trackCountP95": 0.40080001053866
+          },
+          "counting": {
+            "entry_truth": 4,
+            "entry_predicted": 0,
+            "exit_truth": 1,
+            "exit_predicted": 1,
+            "entry_absolute_error": 4,
+            "exit_absolute_error": 0,
+            "entry_percent_error": 100.0,
+            "exit_percent_error": 0.0,
+            "matched": 1,
+            "falseCounts": 0,
+            "missed": 4,
+            "directionSwaps": 0,
+            "occupancyDriftMax": 4,
+            "occupancyDriftFinal": -4
+          }
+        },
+        {
+          "clip": "pexels-6641343",
+          "group": "doorway",
+          "line": {
+            "ax": 0.2,
+            "ay": 0.86,
+            "bx": 0.85,
+            "by": 0.86,
+            "entrySide": "left"
+          },
+          "provenance": {
+            "source": {
+              "title": "A person entering a commercial establishment",
+              "author": "Casey Whalen",
+              "license": "Pexels License (free to use, attribution not required, no redistribution on stock platforms)",
+              "pageUrl": "https://www.pexels.com/video/a-person-entering-a-commercial-establishment-6641343/",
+              "sha256": "519fee3c87866643705f6b793a02f4e3cb144ed5a99a818f5ce9dcfd9d973cbe",
+              "location": "Grocery store with a mural (Pexels, Casey Whalen)",
+              "split": "test"
+            },
+            "labels": {
+              "state": "author-draft",
+              "annotator": "AI coding assistant (Claude), not yet checked by a person",
+              "marks": 1
+            }
+          },
+          "annotated": true,
+          "frames": 551,
+          "predicted": {
+            "in": 0,
+            "out": 1
+          },
+          "latency": {
+            "detectP50": 24.09,
+            "detectP95": 76.074,
+            "trackCountP50": 0.05490001058205962,
+            "trackCountP95": 0.21980000019539148
+          },
+          "counting": {
+            "entry_truth": 1,
+            "entry_predicted": 0,
+            "exit_truth": 0,
+            "exit_predicted": 1,
+            "entry_absolute_error": 1,
+            "exit_absolute_error": 1,
+            "entry_percent_error": 100.0,
+            "exit_percent_error": null,
+            "matched": 0,
+            "falseCounts": 1,
+            "missed": 1,
+            "directionSwaps": 1,
+            "occupancyDriftMax": 2,
+            "occupancyDriftFinal": -2
+          }
+        },
+        {
+          "clip": "pexels-37563067",
+          "group": "doorway",
+          "line": {
+            "ax": 0.1,
+            "ay": 0.84,
+            "bx": 0.75,
+            "by": 0.84,
+            "entrySide": "left"
+          },
+          "provenance": {
+            "source": {
+              "title": "Commuters at a metro entrance with glass doors",
+              "author": "Travel Oyo",
+              "license": "Pexels License (free to use, attribution not required, no redistribution on stock platforms)",
+              "pageUrl": "https://www.pexels.com/video/commuters-at-dubai-internet-city-metro-entrance-37563067/",
+              "sha256": "a06c5c434d21345354ce6f64be5239468c277f798983cfc3ec3941ea24816775",
+              "location": "Metro station entrance (Pexels, Travel Oyo)",
+              "split": "test"
+            },
+            "labels": {
+              "state": "author-draft",
+              "annotator": "AI coding assistant (Claude), not yet checked by a person",
+              "marks": 3
+            }
+          },
+          "annotated": true,
+          "frames": 383,
+          "predicted": {
+            "in": 2,
+            "out": 6
+          },
+          "latency": {
+            "detectP50": 24.731,
+            "detectP95": 34.042,
+            "trackCountP50": 0.115999995614402,
+            "trackCountP95": 0.642999992123805
+          },
+          "counting": {
+            "entry_truth": 3,
+            "entry_predicted": 2,
+            "exit_truth": 0,
+            "exit_predicted": 6,
+            "entry_absolute_error": 1,
+            "exit_absolute_error": 6,
+            "entry_percent_error": 33.333333333333336,
+            "exit_percent_error": null,
+            "matched": 1,
+            "falseCounts": 7,
+            "missed": 2,
+            "directionSwaps": 0,
+            "occupancyDriftMax": 7,
+            "occupancyDriftFinal": -7
+          }
+        },
+        {
+          "clip": "pexels-39905194",
+          "group": "doorway",
+          "line": {
+            "ax": 0.2,
+            "ay": 0.93,
+            "bx": 0.86,
+            "by": 0.93,
+            "entrySide": "left"
+          },
+          "provenance": {
+            "source": {
+              "title": "Shoppers entering and leaving a grocery store, black and white",
+              "author": "Altaf Shah",
+              "license": "Pexels License (free to use, attribution not required, no redistribution on stock platforms)",
+              "pageUrl": "https://www.pexels.com/video/entrance-at-farmfoods-grocery-store-39905194/",
+              "sha256": "6ec97c560c17ff379e9100e39634cfcfaece20f88e3bd81a82027e5aeeeeb7a9",
+              "location": "Discount grocery store entrance (Pexels, Altaf Shah)",
+              "split": "test"
+            },
+            "labels": {
+              "state": "absent",
+              "annotator": null,
+              "marks": 0
+            }
+          },
+          "annotated": false,
+          "frames": 1920,
+          "predicted": {
+            "in": 15,
+            "out": 12
+          },
+          "latency": {
+            "detectP50": 22.264,
+            "detectP95": 30.744,
+            "trackCountP50": 0.360550002369564,
+            "trackCountP95": 1.5691999869886786
+          }
+        },
+        {
+          "clip": "pexels-4352807",
+          "group": "doorway",
+          "line": {
+            "ax": 0.45,
+            "ay": 0.76,
+            "bx": 0.6,
+            "by": 0.76,
+            "entrySide": "left"
+          },
+          "provenance": {
+            "source": {
+              "title": "People waiting at a shop front while it rains",
+              "author": "Davron Usmonov",
+              "license": "Pexels License (free to use, attribution not required, no redistribution on stock platforms)",
+              "pageUrl": "https://www.pexels.com/video/people-waiting-at-the-shop-front-while-raining-4352807/",
+              "sha256": "428941dfa83aca3a755dfcf8da13115ff703816dc6d9b1685c887c1300163d2f",
+              "location": "Small shop front in the rain (Pexels, Davron Usmonov)",
+              "split": "test"
+            },
+            "labels": {
+              "state": "absent",
+              "annotator": null,
+              "marks": 0
+            }
+          },
+          "annotated": false,
+          "frames": 422,
+          "predicted": {
+            "in": 0,
+            "out": 0
+          },
+          "latency": {
+            "detectP50": 23.051,
+            "detectP95": 31.795,
+            "trackCountP50": 0.06230000144569203,
+            "trackCountP95": 0.453799992101267
+          }
+        },
+        {
+          "clip": "pexels-3647789",
+          "group": "doorway",
+          "line": {
+            "ax": 0.5,
+            "ay": 0.7,
+            "bx": 0.5,
+            "by": 1.0,
+            "entrySide": "left"
+          },
+          "provenance": {
+            "source": {
+              "title": "Pedestrians passing by a storefront",
+              "author": "George Morina",
+              "license": "Pexels License (free to use, attribution not required, no redistribution on stock platforms)",
+              "pageUrl": "https://www.pexels.com/video/pedestrians-passing-by-a-storefront-3647789/",
+              "sha256": "c4357bb80c9ba10b46371decef1d36957fb7dc796386fe05703f612dc498cc36",
+              "location": "City storefront and sidewalk (Pexels, George Morina)",
+              "split": "test"
+            },
+            "labels": {
+              "state": "absent",
+              "annotator": null,
+              "marks": 0
+            }
+          },
+          "annotated": false,
+          "frames": 622,
+          "predicted": {
+            "in": 5,
+            "out": 4
+          },
+          "latency": {
+            "detectP50": 32.142,
+            "detectP95": 158.087,
+            "trackCountP50": 0.19460000476101413,
+            "trackCountP95": 0.9564000065438449
+          }
+        }
+      ]
+    },
+    "yolox+greedy": {
+      "settings": {
+        "detector": "yolox",
+        "tracker": "greedy",
+        "anchor": "foot",
+        "stride": 1,
+        "max_width": null,
+        "band_fraction": 0.04,
+        "min_track_frames": 4,
+        "track_ttl_seconds": 1.5,
+        "min_confidence": 0.3,
+        "iou_threshold": 0.15,
+        "tracker_max_age_seconds": 1.0,
+        "tracker_min_hits": 2,
+        "distance_gate": 1.5,
+        "duplicate_radius_fraction": 0.0,
+        "duplicate_window_seconds": 0.5,
+        "track_score": 0.3,
+        "low_score": 0.1,
+        "second_iou": 0.5,
+        "birth_margin": 0.0
+      },
+      "totals": {
+        "clips": 5,
+        "truth": {
+          "in": 26,
+          "out": 6
+        },
+        "predicted": {
+          "in": 19,
+          "out": 7
+        },
+        "matched": 23,
+        "labelStates": [
+          "author-draft",
+          "program-derived"
+        ],
+        "unscored": [
+          "pexels-39905194",
+          "pexels-4352807",
+          "pexels-3647789"
+        ],
+        "entryAbsError": 7,
+        "exitAbsError": 3,
+        "entryRelError": 0.2692307692307692,
+        "exitRelError": 0.5,
+        "missed": 9,
+        "falseCounts": 3,
+        "occupancyDriftMax": 4,
+        "meanMota": 0.49410336457136045,
+        "meanIdf1": 0.4974502380195192,
+        "idSwitches": 166,
+        "detectP50": 130.562,
+        "detectP95": 816.302
+      },
+      "groups": {
+        "doorway": {
+          "clips": 3,
+          "truth": {
+            "in": 8,
+            "out": 1
+          },
+          "predicted": {
+            "in": 3,
+            "out": 0
+          },
+          "matched": 3,
+          "labelStates": [
+            "author-draft"
+          ],
+          "unscored": [
+            "pexels-39905194",
+            "pexels-4352807",
+            "pexels-3647789"
+          ],
+          "entryAbsError": 5,
+          "exitAbsError": 1,
+          "entryRelError": 0.625,
+          "exitRelError": 1.0,
+          "missed": 6,
+          "falseCounts": 0,
+          "occupancyDriftMax": 3,
+          "meanMota": null,
+          "meanIdf1": null,
+          "idSwitches": 0,
+          "detectP50": 121.28550000000001,
+          "detectP95": 816.302
+        },
+        "street": {
+          "clips": 2,
+          "truth": {
+            "in": 18,
+            "out": 5
+          },
+          "predicted": {
+            "in": 16,
+            "out": 7
+          },
+          "matched": 20,
+          "labelStates": [
+            "program-derived"
+          ],
+          "unscored": [],
+          "entryAbsError": 2,
+          "exitAbsError": 2,
+          "entryRelError": 0.1111111111111111,
+          "exitRelError": 0.4,
+          "missed": 3,
+          "falseCounts": 3,
+          "occupancyDriftMax": 4,
+          "meanMota": 0.49410336457136045,
+          "meanIdf1": 0.4974502380195192,
+          "idSwitches": 166,
+          "detectP50": 234.6395,
+          "detectP95": 774.107
+        }
+      },
+      "clips": [
+        {
+          "clip": "mot17-04",
+          "group": "street",
+          "line": {
+            "ax": 0.08,
+            "ay": 0.6,
+            "bx": 0.62,
+            "by": 0.6,
+            "entrySide": "right"
+          },
+          "provenance": {
+            "source": {
+              "title": "Pedestrian street at night, elevated viewpoint",
+              "author": "MOTChallenge (Milan, Leal-Taixe, Reid, Roth, Schindler, 2016)",
+              "license": "CC BY-NC-SA 3.0",
+              "pageUrl": "https://motchallenge.net/data/MOT17/",
+              "sha256": "ab0d2fc03bce5e112abe9a173de7a2d70b39875c0af3eca49d6160c6e317e495",
+              "location": "MOT17-04 pedestrian street at night",
+              "split": "test"
+            },
+            "labels": {
+              "state": "program-derived",
+              "annotator": null,
+              "marks": 12
+            }
+          },
+          "annotated": true,
+          "frames": 1050,
+          "predicted": {
+            "in": 8,
+            "out": 4
+          },
+          "latency": {
+            "detectP50": 315.181,
+            "detectP95": 774.107,
+            "trackCountP50": 3.478899998299312,
+            "trackCountP95": 8.756700000958517
+          },
+          "counting": {
+            "entry_truth": 8,
+            "entry_predicted": 8,
+            "exit_truth": 4,
+            "exit_predicted": 4,
+            "entry_absolute_error": 0,
+            "exit_absolute_error": 0,
+            "entry_percent_error": 0.0,
+            "exit_percent_error": 0.0,
+            "matched": 11,
+            "falseCounts": 1,
+            "missed": 1,
+            "directionSwaps": 0,
+            "occupancyDriftMax": 1,
+            "occupancyDriftFinal": 0
+          },
+          "detector": {
+            "precision": 0.9435722411831626,
+            "recall": 0.7164823773324119,
+            "sampledFrames": 210
+          },
+          "tracking": {
+            "mota": 0.40980297327417625,
+            "idf1": 0.5048973681969168,
+            "id_switches": 106,
+            "false_positives": 1647,
+            "misses": 26315,
+            "truth_boxes": 47557
+          }
+        },
+        {
+          "clip": "mot17-09",
+          "group": "street",
+          "line": {
+            "ax": 0.5,
+            "ay": 0.6,
+            "bx": 0.5,
+            "by": 0.98,
+            "entrySide": "left"
+          },
+          "provenance": {
+            "source": {
+              "title": "Pedestrian street in front of shop entrances, low angle",
+              "author": "MOTChallenge (Milan, Leal-Taixe, Reid, Roth, Schindler, 2016)",
+              "license": "CC BY-NC-SA 3.0",
+              "pageUrl": "https://motchallenge.net/data/MOT17/",
+              "sha256": "44472faa5643b173fa9b0d4837d3018cd1f5c4a3f13ab4bc9f865cf552022f9d",
+              "location": "MOT17-09 shopping street",
+              "split": "test"
+            },
+            "labels": {
+              "state": "program-derived",
+              "annotator": null,
+              "marks": 11
+            }
+          },
+          "annotated": true,
+          "frames": 525,
+          "predicted": {
+            "in": 8,
+            "out": 3
+          },
+          "latency": {
+            "detectP50": 154.098,
+            "detectP95": 500.216,
+            "trackCountP50": 0.8751999994274229,
+            "trackCountP95": 2.7511000080266967
+          },
+          "counting": {
+            "entry_truth": 10,
+            "entry_predicted": 8,
+            "exit_truth": 1,
+            "exit_predicted": 3,
+            "entry_absolute_error": 2,
+            "exit_absolute_error": 2,
+            "entry_percent_error": 20.0,
+            "exit_percent_error": 200.0,
+            "matched": 9,
+            "falseCounts": 2,
+            "missed": 2,
+            "directionSwaps": 1,
+            "occupancyDriftMax": 4,
+            "occupancyDriftFinal": -4
+          },
+          "detector": {
+            "precision": 0.7,
+            "recall": 0.96513470681458,
+            "sampledFrames": 105
+          },
+          "tracking": {
+            "mota": 0.5784037558685446,
+            "idf1": 0.49000310784212164,
+            "id_switches": 60,
+            "false_positives": 594,
+            "misses": 1591,
+            "truth_boxes": 5325
+          }
+        },
+        {
+          "clip": "pexels-6641527",
+          "group": "doorway",
+          "line": {
+            "ax": 0.29,
+            "ay": 0.73,
+            "bx": 0.46,
+            "by": 0.86,
+            "entrySide": "left"
+          },
+          "provenance": {
+            "source": {
+              "title": "People going inside a store with automatic sliding doors",
+              "author": "Casey Whalen",
+              "license": "Pexels License (free to use, attribution not required, no redistribution on stock platforms)",
+              "pageUrl": "https://www.pexels.com/video/people-going-inside-a-store-with-automatic-sliding-doors-6641527/",
+              "sha256": "b138e803567fa1252a9b5d150709d7ac2ba188bcca7340da8dd79b5db98b0cf9",
+              "location": "Grocery store with a mural (Pexels, Casey Whalen)",
+              "split": "test"
+            },
+            "labels": {
+              "state": "author-draft",
+              "annotator": "AI coding assistant (Claude), not yet checked by a person",
+              "marks": 5
+            }
+          },
+          "annotated": true,
+          "frames": 592,
+          "predicted": {
+            "in": 1,
+            "out": 0
+          },
+          "latency": {
+            "detectP50": 139.48,
+            "detectP95": 438.29,
+            "trackCountP50": 0.034699995012488216,
+            "trackCountP95": 0.19239999528508633
+          },
+          "counting": {
+            "entry_truth": 4,
+            "entry_predicted": 1,
+            "exit_truth": 1,
+            "exit_predicted": 0,
+            "entry_absolute_error": 3,
+            "exit_absolute_error": 1,
+            "entry_percent_error": 75.0,
+            "exit_percent_error": 100.0,
+            "matched": 1,
+            "falseCounts": 0,
+            "missed": 4,
+            "directionSwaps": 0,
+            "occupancyDriftMax": 3,
+            "occupancyDriftFinal": -2
+          }
+        },
+        {
+          "clip": "pexels-6641343",
+          "group": "doorway",
+          "line": {
+            "ax": 0.2,
+            "ay": 0.86,
+            "bx": 0.85,
+            "by": 0.86,
+            "entrySide": "left"
+          },
+          "provenance": {
+            "source": {
+              "title": "A person entering a commercial establishment",
+              "author": "Casey Whalen",
+              "license": "Pexels License (free to use, attribution not required, no redistribution on stock platforms)",
+              "pageUrl": "https://www.pexels.com/video/a-person-entering-a-commercial-establishment-6641343/",
+              "sha256": "519fee3c87866643705f6b793a02f4e3cb144ed5a99a818f5ce9dcfd9d973cbe",
+              "location": "Grocery store with a mural (Pexels, Casey Whalen)",
+              "split": "test"
+            },
+            "labels": {
+              "state": "author-draft",
+              "annotator": "AI coding assistant (Claude), not yet checked by a person",
+              "marks": 1
+            }
+          },
+          "annotated": true,
+          "frames": 551,
+          "predicted": {
+            "in": 0,
+            "out": 0
+          },
+          "latency": {
+            "detectP50": 117.44,
+            "detectP95": 317.453,
+            "trackCountP50": 0.01829999382607639,
+            "trackCountP95": 0.14540000120177865
+          },
+          "counting": {
+            "entry_truth": 1,
+            "entry_predicted": 0,
+            "exit_truth": 0,
+            "exit_predicted": 0,
+            "entry_absolute_error": 1,
+            "exit_absolute_error": 0,
+            "entry_percent_error": 100.0,
+            "exit_percent_error": null,
+            "matched": 0,
+            "falseCounts": 0,
+            "missed": 1,
+            "directionSwaps": 0,
+            "occupancyDriftMax": 1,
+            "occupancyDriftFinal": -1
+          }
+        },
+        {
+          "clip": "pexels-37563067",
+          "group": "doorway",
+          "line": {
+            "ax": 0.1,
+            "ay": 0.84,
+            "bx": 0.75,
+            "by": 0.84,
+            "entrySide": "left"
+          },
+          "provenance": {
+            "source": {
+              "title": "Commuters at a metro entrance with glass doors",
+              "author": "Travel Oyo",
+              "license": "Pexels License (free to use, attribution not required, no redistribution on stock platforms)",
+              "pageUrl": "https://www.pexels.com/video/commuters-at-dubai-internet-city-metro-entrance-37563067/",
+              "sha256": "a06c5c434d21345354ce6f64be5239468c277f798983cfc3ec3941ea24816775",
+              "location": "Metro station entrance (Pexels, Travel Oyo)",
+              "split": "test"
+            },
+            "labels": {
+              "state": "author-draft",
+              "annotator": "AI coding assistant (Claude), not yet checked by a person",
+              "marks": 3
+            }
+          },
+          "annotated": true,
+          "frames": 383,
+          "predicted": {
+            "in": 2,
+            "out": 0
+          },
+          "latency": {
+            "detectP50": 117.976,
+            "detectP95": 192.695,
+            "trackCountP50": 0.08839998918119818,
+            "trackCountP95": 0.3744999994523823
+          },
+          "counting": {
+            "entry_truth": 3,
+            "entry_predicted": 2,
+            "exit_truth": 0,
+            "exit_predicted": 0,
+            "entry_absolute_error": 1,
+            "exit_absolute_error": 0,
+            "entry_percent_error": 33.333333333333336,
+            "exit_percent_error": null,
+            "matched": 2,
+            "falseCounts": 0,
+            "missed": 1,
+            "directionSwaps": 0,
+            "occupancyDriftMax": 1,
+            "occupancyDriftFinal": -1
+          }
+        },
+        {
+          "clip": "pexels-39905194",
+          "group": "doorway",
+          "line": {
+            "ax": 0.2,
+            "ay": 0.93,
+            "bx": 0.86,
+            "by": 0.93,
+            "entrySide": "left"
+          },
+          "provenance": {
+            "source": {
+              "title": "Shoppers entering and leaving a grocery store, black and white",
+              "author": "Altaf Shah",
+              "license": "Pexels License (free to use, attribution not required, no redistribution on stock platforms)",
+              "pageUrl": "https://www.pexels.com/video/entrance-at-farmfoods-grocery-store-39905194/",
+              "sha256": "6ec97c560c17ff379e9100e39634cfcfaece20f88e3bd81a82027e5aeeeeb7a9",
+              "location": "Discount grocery store entrance (Pexels, Altaf Shah)",
+              "split": "test"
+            },
+            "labels": {
+              "state": "absent",
+              "annotator": null,
+              "marks": 0
+            }
+          },
+          "annotated": false,
+          "frames": 1920,
+          "predicted": {
+            "in": 3,
+            "out": 0
+          },
+          "latency": {
+            "detectP50": 120.927,
+            "detectP95": 306.85,
+            "trackCountP50": 0.02144999598385766,
+            "trackCountP95": 0.18790000467561185
+          }
+        },
+        {
+          "clip": "pexels-4352807",
+          "group": "doorway",
+          "line": {
+            "ax": 0.45,
+            "ay": 0.76,
+            "bx": 0.6,
+            "by": 0.76,
+            "entrySide": "left"
+          },
+          "provenance": {
+            "source": {
+              "title": "People waiting at a shop front while it rains",
+              "author": "Davron Usmonov",
+              "license": "Pexels License (free to use, attribution not required, no redistribution on stock platforms)",
+              "pageUrl": "https://www.pexels.com/video/people-waiting-at-the-shop-front-while-raining-4352807/",
+              "sha256": "428941dfa83aca3a755dfcf8da13115ff703816dc6d9b1685c887c1300163d2f",
+              "location": "Small shop front in the rain (Pexels, Davron Usmonov)",
+              "split": "test"
+            },
+            "labels": {
+              "state": "absent",
+              "annotator": null,
+              "marks": 0
+            }
+          },
+          "annotated": false,
+          "frames": 422,
+          "predicted": {
+            "in": 0,
+            "out": 0
+          },
+          "latency": {
+            "detectP50": 121.644,
+            "detectP95": 505.768,
+            "trackCountP50": 0.10734999523265287,
+            "trackCountP95": 0.33689998963382095
+          }
+        },
+        {
+          "clip": "pexels-3647789",
+          "group": "doorway",
+          "line": {
+            "ax": 0.5,
+            "ay": 0.7,
+            "bx": 0.5,
+            "by": 1.0,
+            "entrySide": "left"
+          },
+          "provenance": {
+            "source": {
+              "title": "Pedestrians passing by a storefront",
+              "author": "George Morina",
+              "license": "Pexels License (free to use, attribution not required, no redistribution on stock platforms)",
+              "pageUrl": "https://www.pexels.com/video/pedestrians-passing-by-a-storefront-3647789/",
+              "sha256": "c4357bb80c9ba10b46371decef1d36957fb7dc796386fe05703f612dc498cc36",
+              "location": "City storefront and sidewalk (Pexels, George Morina)",
+              "split": "test"
+            },
+            "labels": {
+              "state": "absent",
+              "annotator": null,
+              "marks": 0
+            }
+          },
+          "annotated": false,
+          "frames": 622,
+          "predicted": {
+            "in": 18,
+            "out": 8
+          },
+          "latency": {
+            "detectP50": 353.063,
+            "detectP95": 816.302,
+            "trackCountP50": 0.7324000034714118,
+            "trackCountP95": 2.1778999944217503
+          }
+        }
+      ]
+    },
+    "yolox+sort": {
+      "settings": {
+        "detector": "yolox",
+        "tracker": "sort",
+        "anchor": "foot",
+        "stride": 1,
+        "max_width": null,
+        "band_fraction": 0.04,
+        "min_track_frames": 4,
+        "track_ttl_seconds": 1.5,
+        "min_confidence": 0.3,
+        "iou_threshold": 0.1,
+        "tracker_max_age_seconds": 2.0,
+        "tracker_min_hits": 2,
+        "distance_gate": 1.5,
+        "duplicate_radius_fraction": 0.0,
+        "duplicate_window_seconds": 0.5,
+        "track_score": 0.5,
+        "low_score": 0.1,
+        "second_iou": 0.5,
+        "birth_margin": 0.0
+      },
+      "totals": {
+        "clips": 5,
+        "truth": {
+          "in": 26,
+          "out": 6
+        },
+        "predicted": {
+          "in": 17,
+          "out": 7
+        },
+        "matched": 21,
+        "labelStates": [
+          "author-draft",
+          "program-derived"
+        ],
+        "unscored": [
+          "pexels-39905194",
+          "pexels-4352807",
+          "pexels-3647789"
+        ],
+        "entryAbsError": 9,
+        "exitAbsError": 3,
+        "entryRelError": 0.34615384615384615,
+        "exitRelError": 0.5,
+        "missed": 11,
+        "falseCounts": 3,
+        "occupancyDriftMax": 4,
+        "meanMota": 0.46376368520858735,
+        "meanIdf1": 0.5398196418790653,
+        "idSwitches": 68,
+        "detectP50": 130.562,
+        "detectP95": 816.302
+      },
+      "groups": {
+        "doorway": {
+          "clips": 3,
+          "truth": {
+            "in": 8,
+            "out": 1
+          },
+          "predicted": {
+            "in": 1,
+            "out": 0
+          },
+          "matched": 1,
+          "labelStates": [
+            "author-draft"
+          ],
+          "unscored": [
+            "pexels-39905194",
+            "pexels-4352807",
+            "pexels-3647789"
+          ],
+          "entryAbsError": 7,
+          "exitAbsError": 1,
+          "entryRelError": 0.875,
+          "exitRelError": 1.0,
+          "missed": 8,
+          "falseCounts": 0,
+          "occupancyDriftMax": 4,
+          "meanMota": null,
+          "meanIdf1": null,
+          "idSwitches": 0,
+          "detectP50": 121.28550000000001,
+          "detectP95": 816.302
+        },
+        "street": {
+          "clips": 2,
+          "truth": {
+            "in": 18,
+            "out": 5
+          },
+          "predicted": {
+            "in": 16,
+            "out": 7
+          },
+          "matched": 20,
+          "labelStates": [
+            "program-derived"
+          ],
+          "unscored": [],
+          "entryAbsError": 2,
+          "exitAbsError": 2,
+          "entryRelError": 0.1111111111111111,
+          "exitRelError": 0.4,
+          "missed": 3,
+          "falseCounts": 3,
+          "occupancyDriftMax": 4,
+          "meanMota": 0.46376368520858735,
+          "meanIdf1": 0.5398196418790653,
+          "idSwitches": 68,
+          "detectP50": 234.6395,
+          "detectP95": 774.107
+        }
+      },
+      "clips": [
+        {
+          "clip": "mot17-04",
+          "group": "street",
+          "line": {
+            "ax": 0.08,
+            "ay": 0.6,
+            "bx": 0.62,
+            "by": 0.6,
+            "entrySide": "right"
+          },
+          "provenance": {
+            "source": {
+              "title": "Pedestrian street at night, elevated viewpoint",
+              "author": "MOTChallenge (Milan, Leal-Taixe, Reid, Roth, Schindler, 2016)",
+              "license": "CC BY-NC-SA 3.0",
+              "pageUrl": "https://motchallenge.net/data/MOT17/",
+              "sha256": "ab0d2fc03bce5e112abe9a173de7a2d70b39875c0af3eca49d6160c6e317e495",
+              "location": "MOT17-04 pedestrian street at night",
+              "split": "test"
+            },
+            "labels": {
+              "state": "program-derived",
+              "annotator": null,
+              "marks": 12
+            }
+          },
+          "annotated": true,
+          "frames": 1050,
+          "predicted": {
+            "in": 8,
+            "out": 4
+          },
+          "latency": {
+            "detectP50": 315.181,
+            "detectP95": 774.107,
+            "trackCountP50": 2.3635500110685825,
+            "trackCountP95": 9.110900005907752
+          },
+          "counting": {
+            "entry_truth": 8,
+            "entry_predicted": 8,
+            "exit_truth": 4,
+            "exit_predicted": 4,
+            "entry_absolute_error": 0,
+            "exit_absolute_error": 0,
+            "entry_percent_error": 0.0,
+            "exit_percent_error": 0.0,
+            "matched": 11,
+            "falseCounts": 1,
+            "missed": 1,
+            "directionSwaps": 0,
+            "occupancyDriftMax": 1,
+            "occupancyDriftFinal": 0
+          },
+          "detector": {
+            "precision": 0.9574004975124378,
+            "recall": 0.5319626814098134,
+            "sampledFrames": 210
+          },
+          "tracking": {
+            "mota": 0.29823159576928737,
+            "idf1": 0.4429678848283499,
+            "id_switches": 29,
+            "false_positives": 1172,
+            "misses": 32173,
+            "truth_boxes": 47557
+          }
+        },
+        {
+          "clip": "mot17-09",
+          "group": "street",
+          "line": {
+            "ax": 0.5,
+            "ay": 0.6,
+            "bx": 0.5,
+            "by": 0.98,
+            "entrySide": "left"
+          },
+          "provenance": {
+            "source": {
+              "title": "Pedestrian street in front of shop entrances, low angle",
+              "author": "MOTChallenge (Milan, Leal-Taixe, Reid, Roth, Schindler, 2016)",
+              "license": "CC BY-NC-SA 3.0",
+              "pageUrl": "https://motchallenge.net/data/MOT17/",
+              "sha256": "44472faa5643b173fa9b0d4837d3018cd1f5c4a3f13ab4bc9f865cf552022f9d",
+              "location": "MOT17-09 shopping street",
+              "split": "test"
+            },
+            "labels": {
+              "state": "program-derived",
+              "annotator": null,
+              "marks": 11
+            }
+          },
+          "annotated": true,
+          "frames": 525,
+          "predicted": {
+            "in": 8,
+            "out": 3
+          },
+          "latency": {
+            "detectP50": 154.098,
+            "detectP95": 500.216,
+            "trackCountP50": 1.3430999970296398,
+            "trackCountP95": 5.132799997227266
+          },
+          "counting": {
+            "entry_truth": 10,
+            "entry_predicted": 8,
+            "exit_truth": 1,
+            "exit_predicted": 3,
+            "entry_absolute_error": 2,
+            "exit_absolute_error": 2,
+            "entry_percent_error": 20.0,
+            "exit_percent_error": 200.0,
+            "matched": 9,
+            "falseCounts": 2,
+            "missed": 2,
+            "directionSwaps": 1,
+            "occupancyDriftMax": 4,
+            "occupancyDriftFinal": -4
+          },
+          "detector": {
+            "precision": 0.8169582772543742,
+            "recall": 0.9619651347068146,
+            "sampledFrames": 105
+          },
+          "tracking": {
+            "mota": 0.6292957746478873,
+            "idf1": 0.6366713989297805,
+            "id_switches": 39,
+            "false_positives": 221,
+            "misses": 1714,
+            "truth_boxes": 5325
+          }
+        },
+        {
+          "clip": "pexels-6641527",
+          "group": "doorway",
+          "line": {
+            "ax": 0.29,
+            "ay": 0.73,
+            "bx": 0.46,
+            "by": 0.86,
+            "entrySide": "left"
+          },
+          "provenance": {
+            "source": {
+              "title": "People going inside a store with automatic sliding doors",
+              "author": "Casey Whalen",
+              "license": "Pexels License (free to use, attribution not required, no redistribution on stock platforms)",
+              "pageUrl": "https://www.pexels.com/video/people-going-inside-a-store-with-automatic-sliding-doors-6641527/",
+              "sha256": "b138e803567fa1252a9b5d150709d7ac2ba188bcca7340da8dd79b5db98b0cf9",
+              "location": "Grocery store with a mural (Pexels, Casey Whalen)",
+              "split": "test"
+            },
+            "labels": {
+              "state": "author-draft",
+              "annotator": "AI coding assistant (Claude), not yet checked by a person",
+              "marks": 5
+            }
+          },
+          "annotated": true,
+          "frames": 592,
+          "predicted": {
+            "in": 0,
+            "out": 0
+          },
+          "latency": {
+            "detectP50": 139.48,
+            "detectP95": 438.29,
+            "trackCountP50": 0.22130000434117392,
+            "trackCountP95": 1.0230000043520704
+          },
+          "counting": {
+            "entry_truth": 4,
+            "entry_predicted": 0,
+            "exit_truth": 1,
+            "exit_predicted": 0,
+            "entry_absolute_error": 4,
+            "exit_absolute_error": 1,
+            "entry_percent_error": 100.0,
+            "exit_percent_error": 100.0,
+            "matched": 0,
+            "falseCounts": 0,
+            "missed": 5,
+            "directionSwaps": 0,
+            "occupancyDriftMax": 4,
+            "occupancyDriftFinal": -3
+          }
+        },
+        {
+          "clip": "pexels-6641343",
+          "group": "doorway",
+          "line": {
+            "ax": 0.2,
+            "ay": 0.86,
+            "bx": 0.85,
+            "by": 0.86,
+            "entrySide": "left"
+          },
+          "provenance": {
+            "source": {
+              "title": "A person entering a commercial establishment",
+              "author": "Casey Whalen",
+              "license": "Pexels License (free to use, attribution not required, no redistribution on stock platforms)",
+              "pageUrl": "https://www.pexels.com/video/a-person-entering-a-commercial-establishment-6641343/",
+              "sha256": "519fee3c87866643705f6b793a02f4e3cb144ed5a99a818f5ce9dcfd9d973cbe",
+              "location": "Grocery store with a mural (Pexels, Casey Whalen)",
+              "split": "test"
+            },
+            "labels": {
+              "state": "author-draft",
+              "annotator": "AI coding assistant (Claude), not yet checked by a person",
+              "marks": 1
+            }
+          },
+          "annotated": true,
+          "frames": 551,
+          "predicted": {
+            "in": 0,
+            "out": 0
+          },
+          "latency": {
+            "detectP50": 117.44,
+            "detectP95": 317.453,
+            "trackCountP50": 0.1508999994257465,
+            "trackCountP95": 0.34079999022651464
+          },
+          "counting": {
+            "entry_truth": 1,
+            "entry_predicted": 0,
+            "exit_truth": 0,
+            "exit_predicted": 0,
+            "entry_absolute_error": 1,
+            "exit_absolute_error": 0,
+            "entry_percent_error": 100.0,
+            "exit_percent_error": null,
+            "matched": 0,
+            "falseCounts": 0,
+            "missed": 1,
+            "directionSwaps": 0,
+            "occupancyDriftMax": 1,
+            "occupancyDriftFinal": -1
+          }
+        },
+        {
+          "clip": "pexels-37563067",
+          "group": "doorway",
+          "line": {
+            "ax": 0.1,
+            "ay": 0.84,
+            "bx": 0.75,
+            "by": 0.84,
+            "entrySide": "left"
+          },
+          "provenance": {
+            "source": {
+              "title": "Commuters at a metro entrance with glass doors",
+              "author": "Travel Oyo",
+              "license": "Pexels License (free to use, attribution not required, no redistribution on stock platforms)",
+              "pageUrl": "https://www.pexels.com/video/commuters-at-dubai-internet-city-metro-entrance-37563067/",
+              "sha256": "a06c5c434d21345354ce6f64be5239468c277f798983cfc3ec3941ea24816775",
+              "location": "Metro station entrance (Pexels, Travel Oyo)",
+              "split": "test"
+            },
+            "labels": {
+              "state": "author-draft",
+              "annotator": "AI coding assistant (Claude), not yet checked by a person",
+              "marks": 3
+            }
+          },
+          "annotated": true,
+          "frames": 383,
+          "predicted": {
+            "in": 1,
+            "out": 0
+          },
+          "latency": {
+            "detectP50": 117.976,
+            "detectP95": 192.695,
+            "trackCountP50": 0.3932999970857054,
+            "trackCountP95": 2.1197000023676082
+          },
+          "counting": {
+            "entry_truth": 3,
+            "entry_predicted": 1,
+            "exit_truth": 0,
+            "exit_predicted": 0,
+            "entry_absolute_error": 2,
+            "exit_absolute_error": 0,
+            "entry_percent_error": 66.66666666666667,
+            "exit_percent_error": null,
+            "matched": 1,
+            "falseCounts": 0,
+            "missed": 2,
+            "directionSwaps": 0,
+            "occupancyDriftMax": 2,
+            "occupancyDriftFinal": -2
+          }
+        },
+        {
+          "clip": "pexels-39905194",
+          "group": "doorway",
+          "line": {
+            "ax": 0.2,
+            "ay": 0.93,
+            "bx": 0.86,
+            "by": 0.93,
+            "entrySide": "left"
+          },
+          "provenance": {
+            "source": {
+              "title": "Shoppers entering and leaving a grocery store, black and white",
+              "author": "Altaf Shah",
+              "license": "Pexels License (free to use, attribution not required, no redistribution on stock platforms)",
+              "pageUrl": "https://www.pexels.com/video/entrance-at-farmfoods-grocery-store-39905194/",
+              "sha256": "6ec97c560c17ff379e9100e39634cfcfaece20f88e3bd81a82027e5aeeeeb7a9",
+              "location": "Discount grocery store entrance (Pexels, Altaf Shah)",
+              "split": "test"
+            },
+            "labels": {
+              "state": "absent",
+              "annotator": null,
+              "marks": 0
+            }
+          },
+          "annotated": false,
+          "frames": 1920,
+          "predicted": {
+            "in": 3,
+            "out": 0
+          },
+          "latency": {
+            "detectP50": 120.927,
+            "detectP95": 306.85,
+            "trackCountP50": 0.24885000311769545,
+            "trackCountP95": 1.4811000000918284
+          }
+        },
+        {
+          "clip": "pexels-4352807",
+          "group": "doorway",
+          "line": {
+            "ax": 0.45,
+            "ay": 0.76,
+            "bx": 0.6,
+            "by": 0.76,
+            "entrySide": "left"
+          },
+          "provenance": {
+            "source": {
+              "title": "People waiting at a shop front while it rains",
+              "author": "Davron Usmonov",
+              "license": "Pexels License (free to use, attribution not required, no redistribution on stock platforms)",
+              "pageUrl": "https://www.pexels.com/video/people-waiting-at-the-shop-front-while-raining-4352807/",
+              "sha256": "428941dfa83aca3a755dfcf8da13115ff703816dc6d9b1685c887c1300163d2f",
+              "location": "Small shop front in the rain (Pexels, Davron Usmonov)",
+              "split": "test"
+            },
+            "labels": {
+              "state": "absent",
+              "annotator": null,
+              "marks": 0
+            }
+          },
+          "annotated": false,
+          "frames": 422,
+          "predicted": {
+            "in": 0,
+            "out": 0
+          },
+          "latency": {
+            "detectP50": 121.644,
+            "detectP95": 505.768,
+            "trackCountP50": 0.40565000381320715,
+            "trackCountP95": 2.052600000752136
+          }
+        },
+        {
+          "clip": "pexels-3647789",
+          "group": "doorway",
+          "line": {
+            "ax": 0.5,
+            "ay": 0.7,
+            "bx": 0.5,
+            "by": 1.0,
+            "entrySide": "left"
+          },
+          "provenance": {
+            "source": {
+              "title": "Pedestrians passing by a storefront",
+              "author": "George Morina",
+              "license": "Pexels License (free to use, attribution not required, no redistribution on stock platforms)",
+              "pageUrl": "https://www.pexels.com/video/pedestrians-passing-by-a-storefront-3647789/",
+              "sha256": "c4357bb80c9ba10b46371decef1d36957fb7dc796386fe05703f612dc498cc36",
+              "location": "City storefront and sidewalk (Pexels, George Morina)",
+              "split": "test"
+            },
+            "labels": {
+              "state": "absent",
+              "annotator": null,
+              "marks": 0
+            }
+          },
+          "annotated": false,
+          "frames": 622,
+          "predicted": {
+            "in": 11,
+            "out": 4
+          },
+          "latency": {
+            "detectP50": 353.063,
+            "detectP95": 816.302,
+            "trackCountP50": 1.1975000088568777,
+            "trackCountP95": 4.070800001500174
+          }
+        }
+      ]
+    },
+    "yolox+bytetrack": {
+      "settings": {
+        "detector": "yolox",
+        "tracker": "bytetrack",
+        "anchor": "foot",
+        "stride": 1,
+        "max_width": null,
+        "band_fraction": 0.04,
+        "min_track_frames": 4,
+        "track_ttl_seconds": 1.5,
+        "min_confidence": 0.3,
+        "iou_threshold": 0.1,
+        "tracker_max_age_seconds": 2.0,
+        "tracker_min_hits": 2,
+        "distance_gate": 1.5,
+        "duplicate_radius_fraction": 0.0,
+        "duplicate_window_seconds": 0.5,
+        "track_score": 0.5,
+        "low_score": 0.1,
+        "second_iou": 0.5,
+        "birth_margin": 0.0
+      },
+      "totals": {
+        "clips": 5,
+        "truth": {
+          "in": 26,
+          "out": 6
+        },
+        "predicted": {
+          "in": 20,
+          "out": 7
+        },
+        "matched": 24,
+        "labelStates": [
+          "author-draft",
+          "program-derived"
+        ],
+        "unscored": [
+          "pexels-39905194",
+          "pexels-4352807",
+          "pexels-3647789"
+        ],
+        "entryAbsError": 6,
+        "exitAbsError": 3,
+        "entryRelError": 0.23076923076923078,
+        "exitRelError": 0.5,
+        "missed": 8,
+        "falseCounts": 3,
+        "occupancyDriftMax": 3,
+        "meanMota": 0.5016341605788399,
+        "meanIdf1": 0.5231732349946713,
+        "idSwitches": 76,
+        "detectP50": 130.562,
+        "detectP95": 816.302
+      },
+      "groups": {
+        "doorway": {
+          "clips": 3,
+          "truth": {
+            "in": 8,
+            "out": 1
+          },
+          "predicted": {
+            "in": 3,
+            "out": 0
+          },
+          "matched": 3,
+          "labelStates": [
+            "author-draft"
+          ],
+          "unscored": [
+            "pexels-39905194",
+            "pexels-4352807",
+            "pexels-3647789"
+          ],
+          "entryAbsError": 5,
+          "exitAbsError": 1,
+          "entryRelError": 0.625,
+          "exitRelError": 1.0,
+          "missed": 6,
+          "falseCounts": 0,
+          "occupancyDriftMax": 3,
+          "meanMota": null,
+          "meanIdf1": null,
+          "idSwitches": 0,
+          "detectP50": 121.28550000000001,
+          "detectP95": 816.302
+        },
+        "street": {
+          "clips": 2,
+          "truth": {
+            "in": 18,
+            "out": 5
+          },
+          "predicted": {
+            "in": 17,
+            "out": 7
+          },
+          "matched": 21,
+          "labelStates": [
+            "program-derived"
+          ],
+          "unscored": [],
+          "entryAbsError": 1,
+          "exitAbsError": 2,
+          "entryRelError": 0.05555555555555555,
+          "exitRelError": 0.4,
+          "missed": 2,
+          "falseCounts": 3,
+          "occupancyDriftMax": 3,
+          "meanMota": 0.5016341605788399,
+          "meanIdf1": 0.5231732349946713,
+          "idSwitches": 76,
+          "detectP50": 234.6395,
+          "detectP95": 774.107
+        }
+      },
+      "clips": [
+        {
+          "clip": "mot17-04",
+          "group": "street",
+          "line": {
+            "ax": 0.08,
+            "ay": 0.6,
+            "bx": 0.62,
+            "by": 0.6,
+            "entrySide": "right"
+          },
+          "provenance": {
+            "source": {
+              "title": "Pedestrian street at night, elevated viewpoint",
+              "author": "MOTChallenge (Milan, Leal-Taixe, Reid, Roth, Schindler, 2016)",
+              "license": "CC BY-NC-SA 3.0",
+              "pageUrl": "https://motchallenge.net/data/MOT17/",
+              "sha256": "ab0d2fc03bce5e112abe9a173de7a2d70b39875c0af3eca49d6160c6e317e495",
+              "location": "MOT17-04 pedestrian street at night",
+              "split": "test"
+            },
+            "labels": {
+              "state": "program-derived",
+              "annotator": null,
+              "marks": 12
+            }
+          },
+          "annotated": true,
+          "frames": 1050,
+          "predicted": {
+            "in": 8,
+            "out": 4
+          },
+          "latency": {
+            "detectP50": 315.181,
+            "detectP95": 774.107,
+            "trackCountP50": 2.906100002292078,
+            "trackCountP95": 10.222600001725368
+          },
+          "counting": {
+            "entry_truth": 8,
+            "entry_predicted": 8,
+            "exit_truth": 4,
+            "exit_predicted": 4,
+            "entry_absolute_error": 0,
+            "exit_absolute_error": 0,
+            "entry_percent_error": 0.0,
+            "exit_percent_error": 0.0,
+            "matched": 11,
+            "falseCounts": 1,
+            "missed": 1,
+            "directionSwaps": 0,
+            "occupancyDriftMax": 1,
+            "occupancyDriftFinal": 0
+          },
+          "detector": {
+            "precision": 0.9574004975124378,
+            "recall": 0.5319626814098134,
+            "sampledFrames": 210
+          },
+          "tracking": {
+            "mota": 0.3903105746788065,
+            "idf1": 0.5100395256916996,
+            "id_switches": 34,
+            "false_positives": 1711,
+            "misses": 27250,
+            "truth_boxes": 47557
+          }
+        },
+        {
+          "clip": "mot17-09",
+          "group": "street",
+          "line": {
+            "ax": 0.5,
+            "ay": 0.6,
+            "bx": 0.5,
+            "by": 0.98,
+            "entrySide": "left"
+          },
+          "provenance": {
+            "source": {
+              "title": "Pedestrian street in front of shop entrances, low angle",
+              "author": "MOTChallenge (Milan, Leal-Taixe, Reid, Roth, Schindler, 2016)",
+              "license": "CC BY-NC-SA 3.0",
+              "pageUrl": "https://motchallenge.net/data/MOT17/",
+              "sha256": "44472faa5643b173fa9b0d4837d3018cd1f5c4a3f13ab4bc9f865cf552022f9d",
+              "location": "MOT17-09 shopping street",
+              "split": "test"
+            },
+            "labels": {
+              "state": "program-derived",
+              "annotator": null,
+              "marks": 11
+            }
+          },
+          "annotated": true,
+          "frames": 525,
+          "predicted": {
+            "in": 9,
+            "out": 3
+          },
+          "latency": {
+            "detectP50": 154.098,
+            "detectP95": 500.216,
+            "trackCountP50": 1.61419999494683,
+            "trackCountP95": 5.3964000107953325
+          },
+          "counting": {
+            "entry_truth": 10,
+            "entry_predicted": 9,
+            "exit_truth": 1,
+            "exit_predicted": 3,
+            "entry_absolute_error": 1,
+            "exit_absolute_error": 2,
+            "entry_percent_error": 10.0,
+            "exit_percent_error": 200.0,
+            "matched": 10,
+            "falseCounts": 2,
+            "missed": 1,
+            "directionSwaps": 1,
+            "occupancyDriftMax": 3,
+            "occupancyDriftFinal": -3
+          },
+          "detector": {
+            "precision": 0.8169582772543742,
+            "recall": 0.9619651347068146,
+            "sampledFrames": 105
+          },
+          "tracking": {
+            "mota": 0.6129577464788732,
+            "idf1": 0.5363069442976429,
+            "id_switches": 42,
+            "false_positives": 415,
+            "misses": 1604,
+            "truth_boxes": 5325
+          }
+        },
+        {
+          "clip": "pexels-6641527",
+          "group": "doorway",
+          "line": {
+            "ax": 0.29,
+            "ay": 0.73,
+            "bx": 0.46,
+            "by": 0.86,
+            "entrySide": "left"
+          },
+          "provenance": {
+            "source": {
+              "title": "People going inside a store with automatic sliding doors",
+              "author": "Casey Whalen",
+              "license": "Pexels License (free to use, attribution not required, no redistribution on stock platforms)",
+              "pageUrl": "https://www.pexels.com/video/people-going-inside-a-store-with-automatic-sliding-doors-6641527/",
+              "sha256": "b138e803567fa1252a9b5d150709d7ac2ba188bcca7340da8dd79b5db98b0cf9",
+              "location": "Grocery store with a mural (Pexels, Casey Whalen)",
+              "split": "test"
+            },
+            "labels": {
+              "state": "author-draft",
+              "annotator": "AI coding assistant (Claude), not yet checked by a person",
+              "marks": 5
+            }
+          },
+          "annotated": true,
+          "frames": 592,
+          "predicted": {
+            "in": 1,
+            "out": 0
+          },
+          "latency": {
+            "detectP50": 139.48,
+            "detectP95": 438.29,
+            "trackCountP50": 0.28390000079525635,
+            "trackCountP95": 1.1393000022508204
+          },
+          "counting": {
+            "entry_truth": 4,
+            "entry_predicted": 1,
+            "exit_truth": 1,
+            "exit_predicted": 0,
+            "entry_absolute_error": 3,
+            "exit_absolute_error": 1,
+            "entry_percent_error": 75.0,
+            "exit_percent_error": 100.0,
+            "matched": 1,
+            "falseCounts": 0,
+            "missed": 4,
+            "directionSwaps": 0,
+            "occupancyDriftMax": 3,
+            "occupancyDriftFinal": -2
+          }
+        },
+        {
+          "clip": "pexels-6641343",
+          "group": "doorway",
+          "line": {
+            "ax": 0.2,
+            "ay": 0.86,
+            "bx": 0.85,
+            "by": 0.86,
+            "entrySide": "left"
+          },
+          "provenance": {
+            "source": {
+              "title": "A person entering a commercial establishment",
+              "author": "Casey Whalen",
+              "license": "Pexels License (free to use, attribution not required, no redistribution on stock platforms)",
+              "pageUrl": "https://www.pexels.com/video/a-person-entering-a-commercial-establishment-6641343/",
+              "sha256": "519fee3c87866643705f6b793a02f4e3cb144ed5a99a818f5ce9dcfd9d973cbe",
+              "location": "Grocery store with a mural (Pexels, Casey Whalen)",
+              "split": "test"
+            },
+            "labels": {
+              "state": "author-draft",
+              "annotator": "AI coding assistant (Claude), not yet checked by a person",
+              "marks": 1
+            }
+          },
+          "annotated": true,
+          "frames": 551,
+          "predicted": {
+            "in": 0,
+            "out": 0
+          },
+          "latency": {
+            "detectP50": 117.44,
+            "detectP95": 317.453,
+            "trackCountP50": 0.15440001152455807,
+            "trackCountP95": 0.8096000092336908
+          },
+          "counting": {
+            "entry_truth": 1,
+            "entry_predicted": 0,
+            "exit_truth": 0,
+            "exit_predicted": 0,
+            "entry_absolute_error": 1,
+            "exit_absolute_error": 0,
+            "entry_percent_error": 100.0,
+            "exit_percent_error": null,
+            "matched": 0,
+            "falseCounts": 0,
+            "missed": 1,
+            "directionSwaps": 0,
+            "occupancyDriftMax": 1,
+            "occupancyDriftFinal": -1
+          }
+        },
+        {
+          "clip": "pexels-37563067",
+          "group": "doorway",
+          "line": {
+            "ax": 0.1,
+            "ay": 0.84,
+            "bx": 0.75,
+            "by": 0.84,
+            "entrySide": "left"
+          },
+          "provenance": {
+            "source": {
+              "title": "Commuters at a metro entrance with glass doors",
+              "author": "Travel Oyo",
+              "license": "Pexels License (free to use, attribution not required, no redistribution on stock platforms)",
+              "pageUrl": "https://www.pexels.com/video/commuters-at-dubai-internet-city-metro-entrance-37563067/",
+              "sha256": "a06c5c434d21345354ce6f64be5239468c277f798983cfc3ec3941ea24816775",
+              "location": "Metro station entrance (Pexels, Travel Oyo)",
+              "split": "test"
+            },
+            "labels": {
+              "state": "author-draft",
+              "annotator": "AI coding assistant (Claude), not yet checked by a person",
+              "marks": 3
+            }
+          },
+          "annotated": true,
+          "frames": 383,
+          "predicted": {
+            "in": 2,
+            "out": 0
+          },
+          "latency": {
+            "detectP50": 117.976,
+            "detectP95": 192.695,
+            "trackCountP50": 0.36210000689607114,
+            "trackCountP95": 1.1736000014934689
+          },
+          "counting": {
+            "entry_truth": 3,
+            "entry_predicted": 2,
+            "exit_truth": 0,
+            "exit_predicted": 0,
+            "entry_absolute_error": 1,
+            "exit_absolute_error": 0,
+            "entry_percent_error": 33.333333333333336,
+            "exit_percent_error": null,
+            "matched": 2,
+            "falseCounts": 0,
+            "missed": 1,
+            "directionSwaps": 0,
+            "occupancyDriftMax": 1,
+            "occupancyDriftFinal": -1
+          }
+        },
+        {
+          "clip": "pexels-39905194",
+          "group": "doorway",
+          "line": {
+            "ax": 0.2,
+            "ay": 0.93,
+            "bx": 0.86,
+            "by": 0.93,
+            "entrySide": "left"
+          },
+          "provenance": {
+            "source": {
+              "title": "Shoppers entering and leaving a grocery store, black and white",
+              "author": "Altaf Shah",
+              "license": "Pexels License (free to use, attribution not required, no redistribution on stock platforms)",
+              "pageUrl": "https://www.pexels.com/video/entrance-at-farmfoods-grocery-store-39905194/",
+              "sha256": "6ec97c560c17ff379e9100e39634cfcfaece20f88e3bd81a82027e5aeeeeb7a9",
+              "location": "Discount grocery store entrance (Pexels, Altaf Shah)",
+              "split": "test"
+            },
+            "labels": {
+              "state": "absent",
+              "annotator": null,
+              "marks": 0
+            }
+          },
+          "annotated": false,
+          "frames": 1920,
+          "predicted": {
+            "in": 3,
+            "out": 0
+          },
+          "latency": {
+            "detectP50": 120.927,
+            "detectP95": 306.85,
+            "trackCountP50": 0.21010000637033954,
+            "trackCountP95": 0.9826999885262921
+          }
+        },
+        {
+          "clip": "pexels-4352807",
+          "group": "doorway",
+          "line": {
+            "ax": 0.45,
+            "ay": 0.76,
+            "bx": 0.6,
+            "by": 0.76,
+            "entrySide": "left"
+          },
+          "provenance": {
+            "source": {
+              "title": "People waiting at a shop front while it rains",
+              "author": "Davron Usmonov",
+              "license": "Pexels License (free to use, attribution not required, no redistribution on stock platforms)",
+              "pageUrl": "https://www.pexels.com/video/people-waiting-at-the-shop-front-while-raining-4352807/",
+              "sha256": "428941dfa83aca3a755dfcf8da13115ff703816dc6d9b1685c887c1300163d2f",
+              "location": "Small shop front in the rain (Pexels, Davron Usmonov)",
+              "split": "test"
+            },
+            "labels": {
+              "state": "absent",
+              "annotator": null,
+              "marks": 0
+            }
+          },
+          "annotated": false,
+          "frames": 422,
+          "predicted": {
+            "in": 0,
+            "out": 0
+          },
+          "latency": {
+            "detectP50": 121.644,
+            "detectP95": 505.768,
+            "trackCountP50": 0.5510999908437952,
+            "trackCountP95": 2.1866000024601817
+          }
+        },
+        {
+          "clip": "pexels-3647789",
+          "group": "doorway",
+          "line": {
+            "ax": 0.5,
+            "ay": 0.7,
+            "bx": 0.5,
+            "by": 1.0,
+            "entrySide": "left"
+          },
+          "provenance": {
+            "source": {
+              "title": "Pedestrians passing by a storefront",
+              "author": "George Morina",
+              "license": "Pexels License (free to use, attribution not required, no redistribution on stock platforms)",
+              "pageUrl": "https://www.pexels.com/video/pedestrians-passing-by-a-storefront-3647789/",
+              "sha256": "c4357bb80c9ba10b46371decef1d36957fb7dc796386fe05703f612dc498cc36",
+              "location": "City storefront and sidewalk (Pexels, George Morina)",
+              "split": "test"
+            },
+            "labels": {
+              "state": "absent",
+              "annotator": null,
+              "marks": 0
+            }
+          },
+          "annotated": false,
+          "frames": 622,
+          "predicted": {
+            "in": 9,
+            "out": 4
+          },
+          "latency": {
+            "detectP50": 353.063,
+            "detectP95": 816.302,
+            "trackCountP50": 1.2238499984960072,
+            "trackCountP95": 3.683300004922785
+          }
+        }
+      ]
+    }
+  }
+}

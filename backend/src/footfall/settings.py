@@ -16,7 +16,7 @@ from pathlib import Path
 from footfall.service.detectors import DetectorSettings
 from footfall.vision.decode import VideoLimits
 
-REAL_RESULTS = Path("evaluation") / "real" / "results" / "test-stride1.json"
+REAL_RESULTS = Path("evaluation") / "real" / "results" / "v3-test-threshold.json"
 _DEV_ORIGINS = ("http://127.0.0.1:5175", "http://localhost:5175")
 DEMO_MAX_TTL_MINUTES = 30.0
 
