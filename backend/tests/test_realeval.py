@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from conftest import SHA
 
 from footfall.domain.crossing import Direction
 from footfall.evaluation import realeval
@@ -13,55 +14,8 @@ from footfall.evaluation.detcache import ClipDetections, detect_clip, load_or_de
 from footfall.evaluation.mot17 import GtBox, parse_gt
 from footfall.evaluation.mot_metrics import mot_scores
 from footfall.service.source_config import SourceConfig
-from footfall.synthetic.generate import write_scene
-from footfall.synthetic.scenes import DOOR_A, DOOR_B, DOOR_ENTRY_SIDE, Actor, SceneSpec, Waypoint
 from footfall.vision.motion import MotionConfig, MotionDetector
 from footfall.vision.types import Box, Track
-
-SHA = "0" * 64
-LINE = {"ax": DOOR_A.x, "ay": DOOR_A.y, "bx": DOOR_B.x, "by": DOOR_B.y, "entrySide": DOOR_ENTRY_SIDE}
-
-
-def _clip(clip_id: str, kind: str, **extra: Any) -> dict[str, Any]:
-    return {
-        "id": clip_id, "kind": kind, "split": "dev", "location": clip_id, "title": clip_id,
-        "download": {"url": "https://videos.pexels.com/x.mp4", "sha256": SHA, "bytes": 1, "file": "walk.mp4"},
-        "pageUrl": "https://example.org", "author": "test", "license": "test", "line": LINE, **extra,
-    }  # fmt: skip
-
-
-@pytest.fixture(scope="module")
-def evalset(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    """A manifest with one MOT-style clip (box truth) and one stock-style clip (marked truth), same video."""
-    root = tmp_path_factory.mktemp("real")
-    walker_in = Actor(1, (Waypoint(-0.14, 0.78, 15), Waypoint(1.14, 0.78, 100)), palette=2)
-    walker_out = Actor(2, (Waypoint(1.14, 0.84, 110), Waypoint(-0.14, 0.84, 195)), palette=5)
-    scene = SceneSpec("walk", "walk", 12, 215, 77, (walker_in, walker_out), expected_in=1, expected_out=1)
-    data = root / "data"
-    write_scene(scene, data)
-    synthetic = json.loads((data / "walk.truth.json").read_text(encoding="utf-8"))
-    gt_rows = [
-        f"{frame + 1},{int(row[4])},{row[0]},{row[1]},{row[2] - row[0]},{row[3] - row[1]},1,1,{row[5]}"
-        for frame, rows in enumerate(synthetic["boxes"]) for row in rows
-    ]  # fmt: skip
-    (data / "mot17" / "MOT17-99-SYN").mkdir(parents=True)
-    (data / "mot17" / "MOT17-99-SYN" / "gt.txt").write_text("\n".join(gt_rows) + "\n", encoding="utf-8")
-    manifest = root / "manifest" / "manifest.json"
-    (manifest.parent / "truth").mkdir(parents=True)
-    marks = [{"time_ms": round(e["frame"] / 12 * 1000), "direction": e["direction"]} for e in synthetic["events"]]
-    truth = {"schemaVersion": 1, "clip": "stock-walk", "line": LINE, "events": marks,
-             "annotation": {"method": "m", "annotator": "a", "date": "2026-11-29", "reviewedByPerson": True,
-                            "confidence": "high"}}  # fmt: skip
-    (manifest.parent / "truth" / "stock-walk.truth.json").write_text(json.dumps(truth), encoding="utf-8")
-    clips = [
-        _clip("mot-walk", "mot17", sequence="MOT17-99-SYN"),
-        _clip("stock-walk", "stock", truth="stock-walk.truth.json"),
-        _clip("stock-unmarked", "stock"),
-    ]
-    labels = {"url": "https://motchallenge.net/l.zip", "sha256": SHA, "bytes": 1, "file": "l.zip"}
-    manifest.write_text(json.dumps({"schemaVersion": 1, "mot17Labels": labels, "clips": clips}), encoding="utf-8")
-    (manifest.parent / "split.json").write_text("{}", encoding="utf-8")
-    return manifest
 
 
 def _args(manifest: Path, out: Path, *extra: str) -> list[str]:
@@ -114,7 +68,7 @@ def test_the_evaluation_uses_the_settings_a_run_in_the_app_would_get(evalset: Pa
 
 
 def test_totals_handle_clips_without_truth() -> None:
-    empty = realeval.totals([{"latency": {"detectP50": 1.0, "detectP95": 2.0}}])
+    empty = realeval.totals([{"clip": "x", "latency": {"detectP50": 1.0, "detectP95": 2.0}}])
     assert empty["clips"] == 0
     assert empty["entryRelError"] is None
     assert empty["meanMota"] is None
@@ -195,3 +149,54 @@ def test_a_clip_without_marks_stays_unscored(evalset: Path, tmp_path: Path) -> N
     assert row["annotated"] is False
     assert "counting" not in row
     assert realeval.totals([row])["clips"] == 0
+
+
+def _rows(evalset: Path, tmp_path: Path) -> dict[str, dict[str, Any]]:
+    out = tmp_path / "dev.json"
+    assert realeval.main(_args(evalset, out, "--set", "detector=motion")) == 0
+    document = json.loads(out.read_text(encoding="utf-8"))
+    return {row["clip"]: row for row in document["results"]["motion+greedy"]["clips"]}
+
+
+def test_every_row_says_where_its_clip_came_from_and_who_made_its_labels(evalset: Path, tmp_path: Path) -> None:
+    rows = _rows(evalset, tmp_path)
+    street, doorway, unmarked = rows["mot-walk"], rows["stock-walk"], rows["stock-unmarked"]
+    assert street["group"] == "street"
+    assert doorway["group"] == "doorway"
+    assert street["provenance"]["labels"]["state"] == "program-derived"
+    assert doorway["provenance"]["labels"] == {"state": "human-labeled", "annotator": "a", "marks": 2}
+    assert unmarked["provenance"]["labels"] == {"state": "absent", "annotator": None, "marks": 0}
+    assert doorway["provenance"]["source"] == {
+        "title": "stock-walk", "author": "test", "license": "test", "pageUrl": "https://example.org",
+        "sha256": SHA, "location": "stock-walk", "split": "dev",
+    }  # fmt: skip
+
+
+def test_an_unchecked_ai_draft_is_labelled_as_a_draft(evalset: Path, tmp_path: Path) -> None:
+    draft = json.loads((evalset.parent / "truth" / "stock-walk.truth.json").read_text(encoding="utf-8"))
+    draft["annotation"] = {**draft["annotation"], "reviewedByPerson": False, "annotator": "AI coding assistant"}
+    truth_dir = tmp_path / "truth"
+    truth_dir.mkdir()
+    (truth_dir / "stock-walk.truth.json").write_text(json.dumps(draft), encoding="utf-8")
+    options = realeval.LoadOptions(
+        evalset.parents[1] / "data", Path("unused.onnx"), 1, frozenset({"motion"}), truth_dir
+    )
+    clip = realeval.load_clip(realeval.load_manifest(evalset).clip("stock-walk"), options)
+    assert clip.labels.state == "author-draft"
+    assert clip.labels.annotator == "AI coding assistant"
+
+
+def test_street_and_doorway_clips_are_totalled_separately_with_raw_counts(evalset: Path, tmp_path: Path) -> None:
+    out = tmp_path / "dev.json"
+    assert realeval.main(_args(evalset, out, "--set", "detector=motion")) == 0
+    result = json.loads(out.read_text(encoding="utf-8"))["results"]["motion+greedy"]
+    street, doorway = result["groups"]["street"], result["groups"]["doorway"]
+    assert (street["clips"], doorway["clips"]) == (1, 1)
+    assert street["truth"] == doorway["truth"] == {"in": 1, "out": 1}
+    for group in (street, doorway):
+        assert set(group["predicted"]) == {"in", "out"}
+        assert group["matched"] + group["missed"] == 2  # every true crossing is matched or missed
+        assert group["labelStates"] == sorted(group["labelStates"])
+    assert street["labelStates"] == ["program-derived"]
+    assert doorway["labelStates"] == ["human-labeled"]
+    assert result["totals"]["clips"] == 2  # the pooled figure is still there, but the groups are what is published

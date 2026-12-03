@@ -19,12 +19,16 @@ from pathlib import Path
 from typing import Any
 
 from footfall.domain.geometry import EntrySide, OrientedLine, Point
+from footfall.evaluation import holdout
+from footfall.evaluation.calibration import Calibration, CalibrationError
+from footfall.evaluation.calibration import load as load_calibration
 from footfall.evaluation.detcache import REAL_LIMITS, ClipDetections, load_or_detect, stub_frames
 from footfall.evaluation.environment import describe
 from footfall.evaluation.events import EventRecord
 from footfall.evaluation.metrics import count_errors, detection_metrics, match_events, occupancy_drift
 from footfall.evaluation.mot17 import GtBox, derive_crossings, parse_gt, per_frame_truth
 from footfall.evaluation.mot_metrics import mot_scores
+from footfall.evaluation.provenance import ABSENT, PROGRAM_DERIVED, Labels, from_annotation, group_of, source_of
 from footfall.evaluation.realdata import ClipSpec, load_manifest, load_truth
 from footfall.evaluation.runner import OCCUPANCY_INTERVAL_SECONDS, TOLERANCE_SECONDS
 from footfall.service.config import CountingConfig
@@ -52,6 +56,7 @@ class Clip:
     truth: list[EventRecord]
     boxes: list[GtBox] | None  # MOT17 human boxes in detection-frame pixels, else None
     annotated: bool  # True when someone marked this clip, even if they marked no crossings at all
+    labels: Labels  # who made the truth this clip is scored against
 
     @property
     def frame_count(self) -> int:
@@ -78,6 +83,7 @@ class LoadOptions:
     threads: int
     detectors: frozenset[str]
     truth_dir: Path = REAL / "truth"
+    adjudicated_dir: Path | None = None  # truth that a blind second labeller and the author agreed on, per clip
 
 
 def _detect(spec: ClipSpec, options: LoadOptions) -> dict[str, ClipDetections]:
@@ -111,10 +117,21 @@ def load_clip(spec: ClipSpec, options: LoadOptions) -> Clip:
             Point(line.ax, line.ay), Point(line.bx, line.by), EntrySide(line.entrySide), (first.width, first.height)
         )
         truth = derive_crossings(boxes, oriented, band=TRUTH_BAND_FRACTION * first.height, span_margin=0.1)
-        return Clip(spec, found, truth, boxes, annotated=True)
-    if spec.truth is None:
-        return Clip(spec, found, [], None, annotated=False)
-    return Clip(spec, found, load_truth(options.truth_dir / spec.truth).records(first.fps), None, annotated=True)
+        return Clip(spec, found, truth, boxes, annotated=True, labels=Labels(PROGRAM_DERIVED, None, len(truth)))
+    settled = adjudicated_path(spec, options.adjudicated_dir)
+    source = settled or (options.truth_dir / spec.truth if spec.truth else None)
+    if source is None:
+        return Clip(spec, found, [], None, annotated=False, labels=Labels(ABSENT, None, 0))
+    marked = load_truth(source)
+    records = marked.records(first.fps)
+    labels = from_annotation(marked.annotation, len(records), adjudicated=settled is not None)
+    return Clip(spec, found, records, None, annotated=True, labels=labels)
+
+
+def adjudicated_path(spec: ClipSpec, folder: Path | None) -> Path | None:
+    """The agreed truth for this clip, if a blind second labelling has been adjudicated."""
+    found = None if folder is None else folder / f"{spec.id}.truth.json"
+    return found if found is not None and found.is_file() else None
 
 
 def _percentile(values: list[float], fraction: float) -> float:
@@ -181,6 +198,9 @@ def score(clip: Clip, config: CountingConfig) -> dict[str, Any]:
     detect_ms = [detections.latency_ms[i] for i in run.frames]
     document: dict[str, Any] = {
         "clip": clip.spec.id,
+        "group": group_of(clip.spec),
+        "line": clip.spec.line.model_dump(),
+        "provenance": {"source": source_of(clip.spec), "labels": clip.labels.to_json()},
         "annotated": clip.annotated,
         "frames": len(run.frames),
         "predicted": {"in": run.pipeline.entered, "out": run.pipeline.exited},
@@ -204,6 +224,13 @@ def totals(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return {
         "clips": len(counted),
         "truth": {"in": entry_truth, "out": exit_truth},
+        "predicted": {
+            "in": sum(r["predicted"]["in"] for r in rows if "counting" in r),
+            "out": sum(r["predicted"]["out"] for r in rows if "counting" in r),
+        },
+        "matched": sum(c["matched"] for c in counted),
+        "labelStates": sorted({r["provenance"]["labels"]["state"] for r in rows if "counting" in r}),
+        "unscored": [r["clip"] for r in rows if "counting" not in r],
         "entryAbsError": entry_error,
         "exitAbsError": exit_error,
         "entryRelError": entry_error / entry_truth if entry_truth else None,
@@ -219,6 +246,11 @@ def totals(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def totals_by_group(rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Street footage and doorway footage are different problems with different label quality: never pooled."""
+    return {group: totals([r for r in rows if r["group"] == group]) for group in sorted({r["group"] for r in rows})}
+
+
 def _overrides(pairs: list[str]) -> dict[str, Any]:
     result: dict[str, Any] = {}
     for pair in pairs:
@@ -229,13 +261,26 @@ def _overrides(pairs: list[str]) -> dict[str, Any]:
     return result
 
 
-def evaluate_split(args: argparse.Namespace, overrides: dict[str, Any]) -> dict[str, Any]:
+def _variants(overrides: dict[str, Any], *, single: bool) -> list[tuple[str, str]]:
+    """Every variant the overrides allow; a one-time holdout scores only the one the app would use."""
+    if single:
+        detector = overrides.get("detector", "yolox")
+        return [(detector, overrides.get("tracker", "bytetrack" if detector == "yolox" else "greedy"))]
+    return [(d, t) for d, t in VARIANTS if overrides.get("detector", d) == d and overrides.get("tracker", t) == t]
+
+
+def evaluate_split(
+    args: argparse.Namespace, overrides: dict[str, Any], calibration: Calibration | None = None
+) -> dict[str, Any]:
     """Every detector + tracker variant on every clip of the split, each with the settings the app would use."""
     manifest = load_manifest(args.manifest)
-    variants = [(d, t) for d, t in VARIANTS if overrides.get("detector", d) == d and overrides.get("tracker", t) == t]
-    specs = [c for c in manifest.clips if c.split == args.split]
+    variants = _variants(overrides, single=bool(args.holdout))
+    truth_dir = args.manifest.parent / "truth"
+    specs = [c for c in manifest.clips if c.split == args.split and (not args.holdout or c.id in args.holdout)]
+    if calibration is not None:
+        specs = calibration.apply(specs, truth_dir)
     detectors = frozenset(d for d, _ in variants)
-    options = LoadOptions(args.data, args.model, args.threads, detectors, args.manifest.parent / "truth")
+    options = LoadOptions(args.data, args.model, args.threads, detectors, truth_dir, args.adjudicated)
     clips = [load_clip(spec, options) for spec in specs]
     settings = {k: v for k, v in overrides.items() if k not in {"detector", "tracker"}}
     results: dict[str, Any] = {}
@@ -246,11 +291,13 @@ def evaluate_split(args: argparse.Namespace, overrides: dict[str, Any]) -> dict[
         ]
         rows = [score(c, config) for c, config in zip(clips, configs, strict=True)]
         used = {k: v for k, v in asdict(configs[0]).items() if k != "line"} if configs else {}
-        results[f"{detector}+{tracker}"] = {"settings": used, "totals": totals(rows), "clips": rows}
+        results[f"{detector}+{tracker}"] = {
+            "settings": used, "totals": totals(rows), "groups": totals_by_group(rows), "clips": rows,
+        }  # fmt: skip
     return results
 
 
-def main(argv: list[str] | None = None) -> int:
+def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--split", choices=("dev", "test"), required=True)
     parser.add_argument("--out", type=Path, required=True, help="A new JSON file; existing results are kept")
@@ -260,29 +307,54 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--threads", type=int, default=8)
     parser.add_argument("--stride", type=int, default=1)
     parser.add_argument("--set", action="append", default=[], help="Override a counting setting (dev split only)")
+    parser.add_argument("--calibration", type=Path, help="Counting lines saved before scoring (calibration.py)")
+    parser.add_argument("--holdout", action="append", default=[], metavar="CLIP",
+                        help="Score this never-scored clip once, with the app's default settings")  # fmt: skip
+    parser.add_argument("--holdout-log", type=Path, default=REAL / "holdout-log.json")
+    parser.add_argument("--adjudicated", type=Path, default=REAL / "labels" / "adjudicated",
+                        help="Folder of truth files a blind second labeller and the author agreed on")  # fmt: skip
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = _parser()
     args = parser.parse_args(argv)
     if args.out.exists():
         parser.error("choose a new results file to preserve existing evidence")
     overrides = _overrides(args.set)
     if overrides and args.split != "dev":
         parser.error("settings may only be tuned on the dev split")
-    results = evaluate_split(args, overrides)
+    split_path = args.manifest.parent / "split.json"
+    try:
+        calibration = load_calibration(args.calibration, split_path=split_path) if args.calibration else None
+        if args.holdout:
+            settled = {c: (args.adjudicated / f"{c}.truth.json").is_file() for c in args.holdout}
+            holdout.check(args.holdout_log, args.holdout, settled)
+            revision = describe(ROOT, "")["revision"]
+            holdout.begin(args.holdout_log, args.holdout, revision=revision,
+                          calibration_sha256=calibration.sha256 if calibration else None)  # fmt: skip
+        results = evaluate_split(args, overrides, calibration)
+    except (CalibrationError, holdout.HoldoutError) as error:
+        parser.error(str(error))
     settings = {k: v for k, v in overrides.items() if k not in {"detector", "tracker"}}
-    split = (args.manifest.parent / "split.json").read_bytes()
     command = "python -m footfall.evaluation.realeval " + " ".join(sys.argv[1:] if argv is None else argv)
     document = {
         "environment": describe(ROOT, command),
         "split": args.split,
-        "splitFileSha256": hashlib.sha256(split).hexdigest(),
+        "splitFileSha256": hashlib.sha256(split_path.read_bytes()).hexdigest(),
         "stride": args.stride,
         "detectorFloor": DETECTOR_FLOOR,
         "overrides": settings,
+        "calibration": calibration.describe() if calibration else None,
+        "holdout": args.holdout or None,
         "results": results,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with args.out.open("x", encoding="utf-8", newline="\n") as handle:
         json.dump(document, handle, indent=2, default=str)
         handle.write("\n")
+    if args.holdout:
+        holdout.finish(args.holdout_log, args.holdout, args.out)
     for name, value in results.items():
         sys.stdout.write(f"{name}: {json.dumps(value['totals'])}\n")
     return 0
