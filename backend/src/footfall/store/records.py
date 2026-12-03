@@ -80,3 +80,4 @@ class UploadRow:
     frames: int
     created_at_utc: str
     expires_at_utc: str | None
+    owner_id: str

@@ -17,7 +17,7 @@ from footfall.service.manager import SessionManager
 from footfall.service.source_config import SourceConfig
 from footfall.settings import Settings
 from footfall.store.db import Database
-from footfall.store.repo import Repository
+from footfall.store.repo import LOCAL_OWNER, Repository
 from footfall.synthetic.generate import generate_all
 from footfall.synthetic.scenes import DOOR_A, DOOR_B, DOOR_ENTRY_SIDE, Actor, SceneSpec, Waypoint
 
@@ -52,7 +52,11 @@ class Stack:
     def source(self, sample_id: str = "walk", config: SourceConfig | None = None) -> str:
         chosen = config or SourceConfig(DOOR)
         return self.repo.create_source(
-            name="Door", sample_id=sample_id, config_json=chosen.to_json(), timezone="America/Chicago"
+            owner=LOCAL_OWNER,
+            name="Door",
+            sample_id=sample_id,
+            config_json=chosen.to_json(),
+            timezone="America/Chicago",
         ).source_id
 
     def session(self, source_id: str, *, speed: float = 0.0, detector: str = "motion") -> str:

@@ -19,8 +19,13 @@ class MediaLibrary:
         self._verified: dict[str, tuple[int, int]] = {}
 
     @property
-    def clips(self) -> list[ClipEntry]:
-        return [*self._catalog.clips, *self._stock.values(), *self._uploads.entries(), *self._cameras.entries]
+    def shared_clips(self) -> list[ClipEntry]:
+        """The built-in samples and licensed real clips: read-only, and the same for every visitor."""
+        return [*self._catalog.clips, *self._stock.values()]
+
+    def clips_for(self, owner: str) -> list[ClipEntry]:
+        """What this visitor may choose from: the shared clips plus their own uploads (and any camera they added)."""
+        return [*self.shared_clips, *self._uploads.entries_for(owner), *self._cameras.entries]
 
     @property
     def problem(self) -> str | None:
@@ -34,7 +39,14 @@ class MediaLibrary:
     def cameras(self) -> CameraRegistry:
         return self._cameras
 
+    def get_for(self, sample_id: str, owner: str) -> ClipEntry:
+        """A clip this visitor may use. Someone else's upload is reported as unknown, like one that never existed."""
+        if sample_id.startswith(PREFIX):
+            return self._uploads.get_for(sample_id, owner)
+        return self.get(sample_id)
+
     def get(self, sample_id: str) -> ClipEntry:
+        """Any clip, for the server's own use: a run that was authorised when it was created opens its clip here."""
         if sample_id.startswith(PREFIX):
             return self._uploads.get(sample_id)
         if sample_id.startswith(CAMERA_PREFIX):

@@ -76,10 +76,8 @@ def _inside(directory: Path, name: str) -> Path | None:
 
 
 class ClipLibrary(Protocol):
-    """Where a source's video comes from: the sample catalog, or the catalog plus the user's uploads."""
-
-    @property
-    def clips(self) -> list["ClipEntry"]: ...
+    """Where a run opens its video from. Deliberately has no "list everything": who may see which clip is decided
+    per visitor by the media library, never by the code that runs a session."""
 
     @property
     def problem(self) -> str | None: ...

@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from footfall.store.db import Database, SchemaTooNewError, StoreError, latest_version
-from footfall.store.repo import ConflictError, LimitError, NotFoundError, Repository
+from footfall.store.repo import LOCAL_OWNER, ConflictError, LimitError, NotFoundError, Repository
 
 LINE = '{"line":{"ax":0.6,"ay":0.42,"bx":0.4,"by":0.98,"entrySide":"left"}}'
 
@@ -38,7 +38,7 @@ def repo(tmp_path: Path, clock: Clock) -> Repository:
 
 def make_source(repo: Repository, name: str = "Door 1") -> str:
     return repo.create_source(
-        name=name, sample_id="clear_single", config_json=LINE, timezone="America/Chicago"
+        owner=LOCAL_OWNER, name=name, sample_id="clear_single", config_json=LINE, timezone="America/Chicago"
     ).source_id
 
 
@@ -104,8 +104,8 @@ def test_the_source_count_is_bounded(repo: Repository) -> None:
 
 def test_sources_list_is_paginated_and_stable(repo: Repository) -> None:
     ids = [make_source(repo, f"s{i}") for i in range(3)]
-    first, cursor = repo.list_sources(limit=2, after=None)
-    rest, end = repo.list_sources(limit=2, after=cursor)
+    first, cursor = repo.list_sources(LOCAL_OWNER, limit=2, after=None)
+    rest, end = repo.list_sources(LOCAL_OWNER, limit=2, after=cursor)
     assert len(first) == 2
     assert sorted(s.source_id for s in first + rest) == sorted(ids)
     assert end is None
@@ -114,8 +114,8 @@ def test_sources_list_is_paginated_and_stable(repo: Repository) -> None:
 def new_session(repo: Repository) -> str:
     source_id = (
         make_source(repo)
-        if not repo.list_sources(limit=1, after=None)[0]
-        else repo.list_sources(1, None)[0][0].source_id
+        if not repo.list_sources(LOCAL_OWNER, limit=1, after=None)[0]
+        else repo.list_sources(LOCAL_OWNER, 1, None)[0][0].source_id
     )
     return repo.create_session(
         source_id=source_id, initial_occupancy=2, model_version="m1", line_config_json=LINE

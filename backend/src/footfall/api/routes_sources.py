@@ -4,10 +4,10 @@ import re
 from dataclasses import replace
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Query, Request
 from fastapi.responses import JSONResponse, Response
 
-from footfall.api.deps import Container, get_container
+from footfall.api.deps import Dep, Owner, SourceId
 from footfall.api.errors import ApiError
 from footfall.api.presenters import etag, source_json
 from footfall.api.schemas import LineIn, SourceCreate
@@ -27,17 +27,18 @@ def _line(body: LineIn) -> LineConfig:
 
 
 @router.post("", status_code=201)
-def create(body: SourceCreate, c: Annotated[Container, Depends(get_container)]) -> JSONResponse:
-    clip = c.media.get(body.sampleId)  # unknown clips are refused (422); paths are never accepted from clients
+def create(body: SourceCreate, c: Dep, owner: Owner) -> JSONResponse:
+    # Unknown clips, and other visitors' uploads, are refused (422); paths are never accepted from clients.
+    clip = c.media.get_for(body.sampleId, owner)
     config = SourceConfig(
         _line(body.config.line), body.config.anchor, body.config.bandFraction, body.config.minTrackFrames,
         body.config.minConfidence,
     )  # fmt: skip
     row = c.repo.create_source(
-        name=body.name, sample_id=body.sampleId, config_json=config.to_json(), timezone=body.timezone,
+        owner=owner, name=body.name, sample_id=body.sampleId, config_json=config.to_json(), timezone=body.timezone,
         retention_days=body.retentionDays, kind=_SOURCE_KINDS.get(clip.kind, "sample"),
     )  # fmt: skip
-    c.repo.audit(actor="local", action="source.create", resource=row.source_id, detail=row.sample_id)
+    c.repo.audit(actor=owner, action="source.create", resource=row.source_id, detail=row.sample_id)
     return JSONResponse(
         source_json(row),
         status_code=201,
@@ -47,24 +48,23 @@ def create(body: SourceCreate, c: Annotated[Container, Depends(get_container)]) 
 
 @router.get("")
 def list_sources(
-    c: Annotated[Container, Depends(get_container)],
+    c: Dep,
+    owner: Owner,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
     cursor: Annotated[str | None, Query(max_length=64)] = None,
 ) -> dict[str, Any]:
-    rows, next_cursor = c.repo.list_sources(limit, cursor)
+    rows, next_cursor = c.repo.list_sources(owner, limit, cursor)
     return {"items": [source_json(r) for r in rows], "nextCursor": next_cursor}
 
 
 @router.get("/{source_id}")
-def read(source_id: str, c: Annotated[Container, Depends(get_container)]) -> JSONResponse:
+def read(source_id: SourceId, c: Dep) -> JSONResponse:
     row = c.repo.get_source(source_id)
     return JSONResponse(source_json(row), headers={"ETag": etag(row.config_version)})
 
 
 @router.patch("/{source_id}/line")
-def change_line(
-    source_id: str, body: LineIn, request: Request, c: Annotated[Container, Depends(get_container)]
-) -> JSONResponse:
+def change_line(source_id: SourceId, body: LineIn, *, request: Request, c: Dep, owner: Owner) -> JSONResponse:
     header = request.headers.get("if-match")
     if header is None:
         raise ApiError(428, "precondition_required", "send If-Match with the ETag you last read")
@@ -77,14 +77,14 @@ def change_line(
         version = c.repo.update_source_config(source_id, updated.to_json(), expected_version=int(match.group(1)))
     except ConflictError as error:
         raise ApiError(412, "precondition_failed", "the source changed since you read it; reload and retry") from error
-    c.repo.audit(actor="local", action="source.line", resource=source_id, detail=f"v{version}")
+    c.repo.audit(actor=owner, action="source.line", resource=source_id, detail=f"v{version}")
     document = source_json(c.repo.get_source(source_id))
     document["newSessionRequired"] = True  # a changed line starts a new counting epoch: existing sessions keep theirs
     return JSONResponse(document, headers={"ETag": etag(version)})
 
 
 @router.delete("/{source_id}", status_code=204)
-def delete(source_id: str, c: Annotated[Container, Depends(get_container)]) -> Response:
+def delete(source_id: SourceId, c: Dep, owner: Owner) -> Response:
     source = c.repo.get_source(source_id)
     if c.repo.has_live_sessions(source_id):
         raise ConflictError("stop the running session before deleting its source")
@@ -92,5 +92,5 @@ def delete(source_id: str, c: Annotated[Container, Depends(get_container)]) -> R
     uploads = c.media.uploads
     if source.kind == "upload" and uploads.unused(source.sample_id):
         uploads.delete(source.sample_id)  # an uploaded video goes with the last source that used it
-    c.repo.audit(actor="local", action="source.delete", resource=source_id, detail="")
+    c.repo.audit(actor=owner, action="source.delete", resource=source_id, detail="")
     return Response(status_code=204)

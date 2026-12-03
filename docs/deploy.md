@@ -4,7 +4,12 @@ The repository builds one container image that runs Retail Footfall in **demo mo
 listens on a public address. In demo mode:
 
 - live cameras are switched off;
-- uploads are limited to 50 MB and 1 minute of video, and are deleted after 30 minutes;
+- **uploads are off.** Visitors can only count the built-in sample clips. Set `FOOTFALL_DEMO_UPLOADS=1` to allow
+  uploads of up to 50 MB and 1 minute, deleted after 30 minutes;
+- every browser gets its own random visitor cookie (`__Host-footfall_visitor` over HTTPS: HttpOnly, Secure,
+  SameSite=Strict), and the app only lists, plays back, exports, corrects or deletes the uploads, sources and runs
+  made with that cookie. Anyone else's id answers the same way as an id that does not exist. Clearing cookies
+  abandons your runs; they are deleted after 30 minutes anyway;
 - sources and runs are deleted 30 minutes after they were made, and the database lives in memory-backed `/tmp`,
   so nothing survives a restart;
 - each visitor (by IP address) may upload or start 6 runs per 10 minutes, and at most 2 runs count at once

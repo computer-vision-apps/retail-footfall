@@ -11,7 +11,7 @@ from footfall.store.records import AdjustmentRow, EventRow, HealthRow, SessionRo
 from footfall.version import ALGORITHM_VERSION, LEGACY_ALGORITHM_VERSION, LEGACY_MOTION_MODEL_VERSION
 
 Clock = Callable[[], datetime.datetime]
-OWNER = "local"  # single local operator; there is no multi-user identity in this app (see docs/architecture.md)
+LOCAL_OWNER = "local"  # a local install has one operator; a public demo gives every visitor their own owner id
 _EVENT_NAMESPACE = uuid.UUID("7b6ad6a2-6b7c-4d0f-9d77-0d6f4f2f7c11")
 _RESUMABLE = ("QUEUED", "INTERRUPTED")
 _ENDED = ("COMPLETED", "STOPPED", "FAILED", "INTERRUPTED")
@@ -62,8 +62,8 @@ class Repository:  # ruff: ignore[too-many-public-methods] - the one persistence
         self._max_sources = max_sources
 
     # ---- sources -------------------------------------------------------------------------------------------
-    def create_source(
-        self, *, name: str, sample_id: str, config_json: str, timezone: str, retention_days: int = 30,
+    def create_source(  # ruff: ignore[too-many-arguments] - the fields of one source row, all keyword-only
+        self, *, owner: str, name: str, sample_id: str, config_json: str, timezone: str, retention_days: int = 30,
         kind: str = "sample",
     ) -> SourceRow:  # fmt: skip
         source_id = str(uuid.uuid4())
@@ -72,7 +72,7 @@ class Repository:  # ruff: ignore[too-many-public-methods] - the one persistence
                 raise LimitError("too many sources")
             conn.execute(
                 "INSERT INTO sources VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?, ?)",
-                (source_id, name, kind, sample_id, OWNER, config_json, timezone, retention_days, iso(self._clock())),
+                (source_id, name, kind, sample_id, owner, config_json, timezone, retention_days, iso(self._clock())),
             )
         return self.get_source(source_id)
 
@@ -86,14 +86,24 @@ class Repository:  # ruff: ignore[too-many-public-methods] - the one persistence
             row["config_json"], row["timezone"], row["retention_days"], row["created_at_utc"],
         )  # fmt: skip
 
-    def list_sources(self, limit: int, after: str | None) -> tuple[list[SourceRow], str | None]:
+    def get_owned_source(self, source_id: str, owner: str) -> SourceRow:
+        """A source that exists and belongs to ``owner``; someone else's is reported as not found."""
+        with self._db.connect() as conn:
+            row = conn.execute(
+                "SELECT 1 FROM sources WHERE source_id = ? AND owner_id = ?", (source_id, owner)
+            ).fetchone()
+        if row is None:
+            raise NotFoundError("source not found")
+        return self.get_source(source_id)
+
+    def list_sources(self, owner: str, limit: int, after: str | None) -> tuple[list[SourceRow], str | None]:
         floor = after or ""
         with self._db.connect() as conn:
             ids = [
                 r[0]
                 for r in conn.execute(
-                    "SELECT source_id FROM sources WHERE source_id > ? ORDER BY source_id LIMIT ?",
-                    (floor, _page(limit) + 1),
+                    "SELECT source_id FROM sources WHERE owner_id = ? AND source_id > ? ORDER BY source_id LIMIT ?",
+                    (owner, floor, _page(limit) + 1),
                 )
             ]
         page = ids[: _page(limit)]
@@ -141,10 +151,24 @@ class Repository:  # ruff: ignore[too-many-public-methods] - the one persistence
             raise NotFoundError("session not found")
         return _session(row)
 
-    def list_sessions(self, limit: int) -> list[SessionRow]:
+    def get_owned_session(self, session_id: str, owner: str) -> SessionRow:
+        """A session that exists and belongs to ``owner`` (through its source); anyone else's is not found."""
+        with self._db.connect() as conn:
+            row = conn.execute(
+                "SELECT s.* FROM count_sessions s JOIN sources o ON o.source_id = s.source_id "
+                "WHERE s.session_id = ? AND o.owner_id = ?",
+                (session_id, owner),
+            ).fetchone()
+        if row is None:
+            raise NotFoundError("session not found")
+        return _session(row)
+
+    def list_sessions(self, owner: str, limit: int) -> list[SessionRow]:
         with self._db.connect() as conn:
             rows = conn.execute(
-                "SELECT * FROM count_sessions ORDER BY started_at_utc DESC, session_id LIMIT ?", (_page(limit),)
+                "SELECT s.* FROM count_sessions s JOIN sources o ON o.source_id = s.source_id WHERE o.owner_id = ? "
+                "ORDER BY s.started_at_utc DESC, s.session_id LIMIT ?",
+                (owner, _page(limit)),
             ).fetchall()
         return [_session(r) for r in rows]
 

@@ -152,7 +152,7 @@ def test_expired_uploads_and_unfinished_receptions_are_cleaned_up(tmp_path: Path
     store = UploadStore(UploadRepository(database), folder, limits, max_uploads=5, ttl=datetime.timedelta(seconds=-1))
     incoming = store.begin("video/mp4")
     incoming.write((clips_dir / "walk.mp4").read_bytes())
-    clip = store.commit(incoming, "old")
+    clip = store.commit(incoming, "old", "local")
     leftover = store.begin("video/webm; codecs=vp9")
     leftover.handle.close()
     assert store.remove_leftovers() == 1

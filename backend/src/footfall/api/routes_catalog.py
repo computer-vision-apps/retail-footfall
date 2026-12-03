@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, Query
 from fastapi.responses import JSONResponse, Response
 
 from footfall import __version__
-from footfall.api.deps import Container, get_container
+from footfall.api.deps import ClipId, Container, Owner, get_container
 from footfall.api.errors import ApiError
 from footfall.api.presenters import clip_json
 from footfall.api.schemas import CameraCreate
@@ -30,11 +30,11 @@ def live() -> dict[str, str]:
 def ready(c: Annotated[Container, Depends(get_container)]) -> JSONResponse:
     checks: dict[str, str] = {}
     try:
-        c.repo.list_sources(1, None)
+        c.repo.audit_count()
         checks["database"] = "ok"
     except Exception:
         checks["database"] = "failed"
-    checks["samples"] = "ok" if c.media.clips else "missing"
+    checks["samples"] = "ok" if c.media.shared_clips else "missing"
     healthy = checks["database"] == "ok"
     body: dict[str, Any] = {"status": "ready" if healthy else "unavailable", "checks": checks, "version": __version__}
     return JSONResponse(body, status_code=200 if healthy else 503)
@@ -55,10 +55,10 @@ def config(c: Annotated[Container, Depends(get_container)]) -> dict[str, Any]:
 
 
 @router.post("/api/v1/cameras", status_code=201)
-def add_camera(body: CameraCreate, c: Annotated[Container, Depends(get_container)]) -> JSONResponse:
+def add_camera(body: CameraCreate, c: Annotated[Container, Depends(get_container)], owner: Owner) -> JSONResponse:
     """Switch the chosen camera on for one frame to check it works, then list it as a clip."""
     clip = c.media.cameras.register(body.index)
-    c.repo.audit(actor="local", action="camera.add", resource=clip.sample_id, detail="")
+    c.repo.audit(actor=owner, action="camera.add", resource=clip.sample_id, detail="")
     return JSONResponse(clip_json(clip), status_code=201)
 
 
@@ -82,13 +82,13 @@ def _still(c: Container, sample_id: str, index: int) -> Image:
 
 
 @router.get("/api/v1/catalog")
-def catalog(c: Annotated[Container, Depends(get_container)]) -> dict[str, Any]:
-    return {"items": [clip_json(clip) for clip in c.media.clips], "problem": c.media.problem}
+def catalog(c: Annotated[Container, Depends(get_container)], owner: Owner) -> dict[str, Any]:
+    return {"items": [clip_json(clip) for clip in c.media.clips_for(owner)], "problem": c.media.problem}
 
 
 @router.get("/api/v1/catalog/{sample_id}/frame.jpg")
 def frame(
-    sample_id: str,
+    sample_id: ClipId,
     c: Annotated[Container, Depends(get_container)],
     index: Annotated[int, Query(ge=0, le=1_000_000)] = 0,
 ) -> Response:
