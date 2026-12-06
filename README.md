@@ -26,7 +26,9 @@ Public demo: *not deployed yet* (see [docs/deploy.md](docs/deploy.md)).
 On your own computer with Docker (not re-run since 2026-11-30):
 
 ```bash
-git clone https://github.com/computer-vision-apps/retail-footfall.git && cd retail-footfall
+git clone https://github.com/computer-vision-apps/retail-footfall.git
+cd retail-footfall
+git checkout 5e525eef4c7e72f55b9d5f1620b629a90bc62dbd   # the reviewed revision; `main` does not have the per-visitor isolation yet
 docker build -t retail-footfall .
 docker run --rm -p 127.0.0.1:8010:8010 -e FOOTFALL_PUBLIC_ORIGIN=http://localhost:8010 retail-footfall
 ```
