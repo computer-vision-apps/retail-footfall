@@ -14,6 +14,7 @@ from footfall.api.deps import Container
 from footfall.api.errors import register_handlers
 from footfall.api.guard import GuardMiddleware, Uploads
 from footfall.api.limits import RateLimiter
+from footfall.api.visitor import VisitorMiddleware
 from footfall.catalog import Catalog
 from footfall.service.cameras import CameraRegistry
 from footfall.service.manager import SessionManager
@@ -97,6 +98,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )  # fmt: skip
     hosts = frozenset({f"127.0.0.1:{settings.port}", f"localhost:{settings.port}", *settings.public_hosts})
     https = any(origin.startswith("https://") for origin in settings.allowed_origins)
+    cookie_seconds = int(settings.demo.ttl.total_seconds()) if settings.demo else 0
+    app.add_middleware(VisitorMiddleware, per_browser=settings.demo is not None, secure=https,
+                       max_age_seconds=cookie_seconds)  # fmt: skip  # added first, so the guard runs before it
     app.add_middleware(
         GuardMiddleware, allowed_hosts=hosts, allowed_origins=frozenset(settings.allowed_origins),
         uploads=Uploads(frozenset({"/api/v1/uploads"}), settings.video_limits.max_bytes, https_only=https),

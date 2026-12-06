@@ -11,7 +11,7 @@ import pytest
 
 from footfall.store.backup import REQUIRED_TABLES, BackupError, backup, main, restore, verify
 from footfall.store.db import Database, SchemaTooNewError, latest_version
-from footfall.store.repo import Repository
+from footfall.store.repo import LOCAL_OWNER, Repository
 
 LINE = '{"line":{"ax":0.6,"ay":0.42,"bx":0.4,"by":0.98,"entrySide":"left"}}'
 
@@ -20,7 +20,9 @@ def populate(path: Path, events: int = 6) -> tuple[Repository, str]:
     database = Database(path)
     database.migrate()
     repo = Repository(database)
-    source = repo.create_source(name="Door", sample_id="clear_single", config_json=LINE, timezone="America/Chicago")
+    source = repo.create_source(
+        owner=LOCAL_OWNER, name="Door", sample_id="clear_single", config_json=LINE, timezone="America/Chicago"
+    )
     session = repo.create_session(
         source_id=source.source_id, initial_occupancy=2, model_version="m", line_config_json=LINE
     )

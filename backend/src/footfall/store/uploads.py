@@ -20,9 +20,9 @@ class UploadRepository:
     def insert(self, row: UploadRow) -> None:
         with self._db.connect() as conn:
             conn.execute(
-                "INSERT INTO uploads VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO uploads VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (row.upload_id, row.name, row.extension, row.bytes, row.sha256, row.width, row.height, row.fps,
-                 row.frames, row.created_at_utc, row.expires_at_utc),
+                 row.frames, row.created_at_utc, row.expires_at_utc, row.owner_id),
             )  # fmt: skip
 
     def get(self, upload_id: str) -> UploadRow:
@@ -32,9 +32,12 @@ class UploadRepository:
             raise NotFoundError("upload not found")
         return _row(row)
 
-    def all(self) -> list[UploadRow]:
+    def owned_by(self, owner: str) -> list[UploadRow]:
         with self._db.connect() as conn:
-            rows = conn.execute("SELECT * FROM uploads ORDER BY created_at_utc, upload_id LIMIT ?", (_MAX_LIST,))
+            rows = conn.execute(
+                "SELECT * FROM uploads WHERE owner_id = ? ORDER BY created_at_utc, upload_id LIMIT ?",
+                (owner, _MAX_LIST),
+            )
             return [_row(r) for r in rows.fetchall()]
 
     def count(self) -> int:

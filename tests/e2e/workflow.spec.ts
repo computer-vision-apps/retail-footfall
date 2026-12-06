@@ -237,3 +237,35 @@ test('[UP-01] uploads your own video, counts it and plays it back with the overl
   await page.screenshot({ path: 'docs/screenshots/overlay-playback.png', fullPage: true });
   expect(browser.problems).toEqual([]);
 });
+
+for (const size of [
+  { name: 'desktop', width: 1280, height: 800 },
+  { name: 'phone-320', width: 320, height: 640 },
+]) {
+  test(`[REL-04] stopping a run keeps it listed as stopped, and a new run finishes, at ${size.width}px`, async ({ page }) => {
+    const browser = watchBrowser(page);
+    await page.setViewportSize({ width: size.width, height: size.height });
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 2, name: 'Start counting' })).toBeVisible();
+    await page.getByLabel('Detector').selectOption({ label: 'Classical baseline (background subtraction)' });
+    await page.getByLabel('Playback speed').selectOption({ label: '1 times real time' });
+    await page.getByRole('button', { name: 'Start counting' }).click();
+    await expect(page.getByRole('button', { name: 'Stop this run' })).toBeVisible({ timeout: 30_000 });
+    await page.getByRole('button', { name: 'Stop this run' }).click();
+    // The Run list names the status; the badge of a stopped run says "Finished" because its counts are final.
+    const runs = page.getByLabel('Run', { exact: true });
+    await expect(runs.locator('option:checked')).toContainText('Stopped', { timeout: 30_000 });
+    await expect(page.getByText('Entered', { exact: true }).first()).toBeVisible(); // what was counted so far is kept
+    await expectNoHorizontalScroll(page);
+    await expectNoAxeViolations(page);
+    // Recovery: start again from the same source and let it finish.
+    await page.getByLabel('Playback speed').selectOption({ label: 'As fast as possible' });
+    await page.getByRole('button', { name: 'Start counting' }).click();
+    await expect(runs.locator('option:checked')).toContainText('Finished', { timeout: 90_000 });
+    await expect(runs.locator('option', { hasText: 'Stopped' }).first()).toBeAttached(); // the stopped run stays listed
+    await expect(page.getByText(/Time per frame/)).toBeVisible();
+    await expectNoHorizontalScroll(page);
+    await expectNoAxeViolations(page);
+    expect(browser.problems).toEqual([]);
+  });
+}

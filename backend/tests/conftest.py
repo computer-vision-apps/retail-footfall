@@ -1,5 +1,6 @@
 """Shared fixtures: a small generated clip with known truth, and a fully wired service stack."""
 
+import json
 import time
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -17,8 +18,8 @@ from footfall.service.manager import SessionManager
 from footfall.service.source_config import SourceConfig
 from footfall.settings import Settings
 from footfall.store.db import Database
-from footfall.store.repo import Repository
-from footfall.synthetic.generate import generate_all
+from footfall.store.repo import LOCAL_OWNER, Repository
+from footfall.synthetic.generate import generate_all, write_scene
 from footfall.synthetic.scenes import DOOR_A, DOOR_B, DOOR_ENTRY_SIDE, Actor, SceneSpec, Waypoint
 
 DOOR = LineConfig(DOOR_A.x, DOOR_A.y, DOOR_B.x, DOOR_B.y, EntrySide(DOOR_ENTRY_SIDE))
@@ -52,7 +53,11 @@ class Stack:
     def source(self, sample_id: str = "walk", config: SourceConfig | None = None) -> str:
         chosen = config or SourceConfig(DOOR)
         return self.repo.create_source(
-            name="Door", sample_id=sample_id, config_json=chosen.to_json(), timezone="America/Chicago"
+            owner=LOCAL_OWNER,
+            name="Door",
+            sample_id=sample_id,
+            config_json=chosen.to_json(),
+            timezone="America/Chicago",
         ).source_id
 
     def session(self, source_id: str, *, speed: float = 0.0, detector: str = "motion") -> str:
@@ -151,3 +156,49 @@ def api(tmp_path: Path, clips_dir: Path) -> Iterator[Api]:
     settings = Settings.from_env(env, root=tmp_path)
     with TestClient(create_app(settings), base_url=f"http://127.0.0.1:{settings.port}") as client:
         yield Api(client, tmp_path / "results.json")
+
+
+SHA = "0" * 64
+EVAL_LINE = {"ax": DOOR_A.x, "ay": DOOR_A.y, "bx": DOOR_B.x, "by": DOOR_B.y, "entrySide": DOOR_ENTRY_SIDE}
+
+
+def clip_spec(clip_id: str, kind: str, **extra: Any) -> dict[str, Any]:
+    return {
+        "id": clip_id, "kind": kind, "split": "dev", "location": clip_id, "title": clip_id,
+        "download": {"url": "https://videos.pexels.com/x.mp4", "sha256": SHA, "bytes": 1, "file": "walk.mp4"},
+        "pageUrl": "https://example.org", "author": "test", "license": "test", "line": EVAL_LINE, **extra,
+    }  # fmt: skip
+
+
+@pytest.fixture(scope="module")
+def evalset(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """A manifest with one MOT-style clip (box truth) and one stock-style clip (marked truth), same video."""
+    root = tmp_path_factory.mktemp("real")
+    walker_in = Actor(1, (Waypoint(-0.14, 0.78, 15), Waypoint(1.14, 0.78, 100)), palette=2)
+    walker_out = Actor(2, (Waypoint(1.14, 0.84, 110), Waypoint(-0.14, 0.84, 195)), palette=5)
+    scene = SceneSpec("walk", "walk", 12, 215, 77, (walker_in, walker_out), expected_in=1, expected_out=1)
+    data = root / "data"
+    write_scene(scene, data)
+    synthetic = json.loads((data / "walk.truth.json").read_text(encoding="utf-8"))
+    gt_rows = [
+        f"{frame + 1},{int(row[4])},{row[0]},{row[1]},{row[2] - row[0]},{row[3] - row[1]},1,1,{row[5]}"
+        for frame, rows in enumerate(synthetic["boxes"]) for row in rows
+    ]  # fmt: skip
+    (data / "mot17" / "MOT17-99-SYN").mkdir(parents=True)
+    (data / "mot17" / "MOT17-99-SYN" / "gt.txt").write_text("\n".join(gt_rows) + "\n", encoding="utf-8")
+    manifest = root / "manifest" / "manifest.json"
+    (manifest.parent / "truth").mkdir(parents=True)
+    marks = [{"time_ms": round(e["frame"] / 12 * 1000), "direction": e["direction"]} for e in synthetic["events"]]
+    truth = {"schemaVersion": 1, "clip": "stock-walk", "line": EVAL_LINE, "events": marks,
+             "annotation": {"method": "m", "annotator": "a", "date": "2026-11-29", "reviewedByPerson": True,
+                            "confidence": "high"}}  # fmt: skip
+    (manifest.parent / "truth" / "stock-walk.truth.json").write_text(json.dumps(truth), encoding="utf-8")
+    clips = [
+        clip_spec("mot-walk", "mot17", sequence="MOT17-99-SYN"),
+        clip_spec("stock-walk", "stock", truth="stock-walk.truth.json"),
+        clip_spec("stock-unmarked", "stock"),
+    ]
+    labels = {"url": "https://motchallenge.net/l.zip", "sha256": SHA, "bytes": 1, "file": "l.zip"}
+    manifest.write_text(json.dumps({"schemaVersion": 1, "mot17Labels": labels, "clips": clips}), encoding="utf-8")
+    (manifest.parent / "split.json").write_text("{}", encoding="utf-8")
+    return manifest

@@ -5,10 +5,10 @@ import json
 import re
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Query, Request
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 
-from footfall.api.deps import Container, admit, get_container
+from footfall.api.deps import Dep, Owner, SessionId, admit
 from footfall.api.errors import ApiError
 from footfall.api.presenters import adjustment_json, event_json, session_json
 from footfall.api.schemas import AdjustmentCreate, SessionCreate
@@ -19,12 +19,12 @@ router = APIRouter(prefix="/api/v1/sessions")
 _TERMINAL = frozenset({"COMPLETED", "STOPPED", "FAILED", "INTERRUPTED"})
 _POLL_SECONDS = 0.5
 _HEARTBEAT_SECONDS = 15.0
-Dep = Annotated[Container, Depends(get_container)]
 
 
 @router.post("", status_code=202)
-def create(body: SessionCreate, request: Request, c: Dep) -> JSONResponse:
+def create(body: SessionCreate, request: Request, c: Dep, owner: Owner) -> JSONResponse:
     admit(request, c)  # before any video is opened
+    c.repo.get_owned_source(body.sourceId, owner)  # a run can only start on this visitor's own source
     session = c.sessions.create(
         source_id=body.sourceId, initial_occupancy=body.initialOccupancy, detector=body.detector,
         stride=body.stride, speed=body.speed, tracker=body.tracker,
@@ -35,52 +35,52 @@ def create(body: SessionCreate, request: Request, c: Dep) -> JSONResponse:
 
 
 @router.get("")
-def list_sessions(c: Dep, limit: Annotated[int, Query(ge=1, le=200)] = 50) -> dict[str, Any]:
-    return {"items": [session_json(s) for s in c.repo.list_sessions(limit)]}
+def list_sessions(c: Dep, owner: Owner, limit: Annotated[int, Query(ge=1, le=200)] = 50) -> dict[str, Any]:
+    return {"items": [session_json(s) for s in c.repo.list_sessions(owner, limit)]}
 
 
 @router.get("/{session_id}")
-def read(session_id: str, c: Dep) -> dict[str, Any]:
+def read(session_id: SessionId, c: Dep) -> dict[str, Any]:
     return session_json(c.repo.get_session(session_id))
 
 
 @router.post("/{session_id}/stop")
-def stop(session_id: str, c: Dep) -> dict[str, Any]:
+def stop(session_id: SessionId, c: Dep, owner: Owner) -> dict[str, Any]:
     c.manager.stop(session_id)
-    c.repo.audit(actor="local", action="session.stop", resource=session_id, detail="")
+    c.repo.audit(actor=owner, action="session.stop", resource=session_id, detail="")
     return session_json(c.repo.get_session(session_id))
 
 
 @router.post("/{session_id}/resume", status_code=202)
-def resume(session_id: str, c: Dep) -> dict[str, Any]:
+def resume(session_id: SessionId, c: Dep, owner: Owner) -> dict[str, Any]:
     session = c.repo.get_session(session_id)
     if session.status != "INTERRUPTED":
         raise ConflictError("only an interrupted session can be resumed")
     if c.repo.get_source(session.source_id).kind == "camera":
         raise ConflictError("a live camera run cannot be resumed; start a new run")
     c.manager.start(session_id)
-    c.repo.audit(actor="local", action="session.resume", resource=session_id, detail="")
+    c.repo.audit(actor=owner, action="session.resume", resource=session_id, detail="")
     return session_json(c.repo.get_session(session_id))
 
 
 @router.delete("/{session_id}", status_code=204)
-def delete(session_id: str, c: Dep) -> Response:
+def delete(session_id: SessionId, c: Dep, owner: Owner) -> Response:
     if c.repo.get_session(session_id).status in {"QUEUED", "RUNNING"}:
         raise ConflictError("stop the session before deleting it")
     c.repo.delete_session(session_id)
     c.manager.timelines.forget(session_id)
-    c.repo.audit(actor="local", action="session.delete", resource=session_id, detail="")
+    c.repo.audit(actor=owner, action="session.delete", resource=session_id, detail="")
     return Response(status_code=204)
 
 
 @router.get("/{session_id}/summary")
-def summary(session_id: str, c: Dep) -> dict[str, Any]:
+def summary(session_id: SessionId, c: Dep) -> dict[str, Any]:
     return c.sessions.summary(session_id)
 
 
 @router.get("/{session_id}/events")
 def events(
-    session_id: str, c: Dep,
+    session_id: SessionId, c: Dep,
     limit: Annotated[int, Query(ge=1, le=500)] = 100,
     cursor: Annotated[str | None, Query(max_length=80)] = None,
 ) -> dict[str, Any]:  # fmt: skip
@@ -94,7 +94,7 @@ def events(
 
 
 @router.get("/{session_id}/timeline")
-def timeline(session_id: str, c: Dep, bucketSeconds: Annotated[int, Query(ge=1, le=3600)] = 10) -> dict[str, Any]:
+def timeline(session_id: SessionId, c: Dep, bucketSeconds: Annotated[int, Query(ge=1, le=3600)] = 10) -> dict[str, Any]:
     try:
         return c.sessions.timeline(session_id, bucketSeconds)
     except ValueError as error:
@@ -102,7 +102,7 @@ def timeline(session_id: str, c: Dep, bucketSeconds: Annotated[int, Query(ge=1, 
 
 
 @router.get("/{session_id}/preview.jpg")
-def preview(session_id: str, c: Dep) -> Response:
+def preview(session_id: SessionId, c: Dep) -> Response:
     c.repo.get_session(session_id)
     jpeg = c.manager.preview(session_id)
     if jpeg is None:
@@ -111,7 +111,7 @@ def preview(session_id: str, c: Dep) -> Response:
 
 
 @router.get("/{session_id}/tracks")
-def tracks(session_id: str, c: Dep) -> dict[str, Any]:
+def tracks(session_id: SessionId, c: Dep) -> dict[str, Any]:
     """Per-frame boxes and track numbers for drawing over the video. Held in memory only, never stored or exported."""
     c.repo.get_session(session_id)
     document = c.manager.timelines.document(session_id)
@@ -121,7 +121,7 @@ def tracks(session_id: str, c: Dep) -> dict[str, Any]:
 
 
 @router.get("/{session_id}/export.csv")
-def export(session_id: str, c: Dep) -> Response:
+def export(session_id: SessionId, c: Dep) -> Response:
     text = c.sessions.export_csv(session_id)
     name = re.sub(r"[^0-9a-f]", "", session_id.lower())[:8] or "session"
     return Response(
@@ -132,25 +132,25 @@ def export(session_id: str, c: Dep) -> Response:
 
 
 @router.post("/{session_id}/adjustments", status_code=201)
-def add_adjustment(session_id: str, body: AdjustmentCreate, c: Dep) -> dict[str, Any]:
-    row = c.repo.add_adjustment(session_id, amount=body.amount, reason=body.reason, actor="local")
-    c.repo.audit(actor="local", action="occupancy.adjust", resource=session_id, detail=str(body.amount))
+def add_adjustment(session_id: SessionId, body: AdjustmentCreate, c: Dep, owner: Owner) -> dict[str, Any]:
+    row = c.repo.add_adjustment(session_id, amount=body.amount, reason=body.reason, actor=owner)
+    c.repo.audit(actor=owner, action="occupancy.adjust", resource=session_id, detail=str(body.amount))
     return adjustment_json(row)
 
 
 @router.get("/{session_id}/adjustments")
-def list_adjustments(session_id: str, c: Dep) -> dict[str, Any]:
+def list_adjustments(session_id: SessionId, c: Dep) -> dict[str, Any]:
     c.repo.get_session(session_id)
     return {"items": [adjustment_json(a) for a in c.repo.list_adjustments(session_id)]}
 
 
 @router.get("/{session_id}/evaluation")
-def evaluation(session_id: str, c: Dep) -> dict[str, Any]:
+def evaluation(session_id: SessionId, c: Dep) -> dict[str, Any]:
     return c.sessions.evaluation(session_id)
 
 
 @router.get("/{session_id}/stream")
-async def stream(session_id: str, request: Request, c: Dep) -> StreamingResponse:
+async def stream(session_id: SessionId, request: Request, c: Dep) -> StreamingResponse:
     await asyncio.to_thread(c.repo.get_session, session_id)
     if not c.streams.acquire(session_id):
         raise ApiError(429, "limit_reached", "too many open streams")

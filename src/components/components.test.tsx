@@ -6,7 +6,7 @@ import { SummaryPanel } from '../features/overview/SummaryPanel';
 import { TimelineChart } from '../features/history/TimelineChart';
 import { apiFor, json, renderApp } from '../test/helpers';
 import bundled from '../../public/retail-footfall.model.json';
-import { source, summary } from '../test/fixtures';
+import { source, summary, timing } from '../test/fixtures';
 import { ApiError } from '../api/client';
 import { FreshnessBadge } from './FreshnessBadge';
 import { Kpi } from './Kpi';
@@ -176,5 +176,33 @@ describe('TimelineChart', () => {
     const { container } = renderApp(<TimelineChart buckets={[bucket(0, 2, 1), bucket(1, 0, 0)]} bucketSeconds={5} />, api);
     expect(container.querySelectorAll('.bar-in').length).toBeGreaterThanOrEqual(2);
     expect(container.querySelectorAll('.bar-out').length).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('SummaryPanel timing', () => {
+  const show = (over: Parameters<typeof summary>[0]): void => {
+    const value = summary(over);
+    renderApp(<SummaryPanel summary={value} source={source()} connection="closed" freshness={value.freshness}
+      silent={false} onResume={noop} />, api);
+  };
+
+  it('[OV-16] says what the time per frame covers, its unit, and the picture sizes involved', () => {
+    show({});
+    expect(screen.getByText('Time per frame').nextElementSibling)
+      .toHaveTextContent('112 ms median, 133 ms for the slowest 1 in 20');
+    expect(screen.getByText(/detection, tracking and counting together/)).toBeInTheDocument();
+    expect(screen.getByText(/frames are 1,?280 × 720 pixels/)).toBeInTheDocument();
+    expect(screen.getByText(/looks at a 640 × 640 copy of each frame, using 4 threads/)).toBeInTheDocument();
+  });
+
+  it('leaves out the person detector sentence for background subtraction, and the whole row before any frame', () => {
+    show({ timing: { ...timing, detectorInput: null, threads: null } });
+    expect(screen.queryByText(/640 × 640/)).not.toBeInTheDocument();
+    expect(screen.getByText('Time per frame')).toBeInTheDocument();
+  });
+
+  it('shows no timing row when the run has not analysed a frame yet', () => {
+    show({ timing: null });
+    expect(screen.queryByText('Time per frame')).not.toBeInTheDocument();
   });
 });

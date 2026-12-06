@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { ApiClient } from '../../api/client';
-import type { Line } from '../../api/schemas';
+import type { Line, Timing } from '../../api/schemas';
 import { PlaybackControls } from '../../components/PlaybackControls';
 import { TableScroll } from '../../components/TableScroll';
 import { VideoStage, type DrawOverlay } from '../../components/VideoStage';
@@ -16,6 +16,8 @@ interface Props {
   readonly sessionId: string;
   readonly sampleId: string;
   readonly line: Line;
+  /** How long the run took per frame, so playback is never mistaken for the detection speed. */
+  readonly timing?: Timing | null;
 }
 
 const prefersLessMotion = (): boolean =>
@@ -69,8 +71,8 @@ function usePlayableSource(api: ApiClient, sampleId: string): { src: string; onE
  * After a run: the clip plays with what the counter saw drawn on top (boxes, short-lived track numbers, trails,
  * the line and a flash on each count). The browser plays its own copy of an uploaded clip when it has one.
  */
-export function OverlayPlayback({ api, sessionId, sampleId, line }: Props): ReactNode {
-  const { t } = useContent();
+export function OverlayPlayback({ api, sessionId, sampleId, line, timing = null }: Props): ReactNode {
+  const { t, formatNumber } = useContent();
   const tracks = useResource((signal) => api.tracks(sessionId, signal), `tracks:${sessionId}`);
   const timeline = useMemo(() => (tracks.data ? indexTimeline(tracks.data) : null), [tracks.data]);
   const { src, onError } = usePlayableSource(api, sampleId);
@@ -97,6 +99,15 @@ export function OverlayPlayback({ api, sessionId, sampleId, line }: Props): Reac
         </span>
       </PlaybackControls>
       {tracks.data?.truncated ? <p className="hint">{t('overlay.truncated')}</p> : null}
+      {timing === null ? null : (
+        <p className="hint">
+          {t('overlay.timing', {
+            median: Math.round(timing.p50),
+            width: formatNumber(timing.frameSize.width),
+            height: formatNumber(timing.frameSize.height),
+          })}
+        </p>
+      )}
       <CrossingsTable timeline={timeline} onSeek={playback.seek} />
     </div>
   );

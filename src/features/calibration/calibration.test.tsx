@@ -66,6 +66,15 @@ describe('LineEditor', () => {
     return { onChange, ...view };
   };
 
+  it('[CAL-09] tells you where to put the line, right beside the editor', () => {
+    show();
+    const cue = screen.getByText(/visible on both sides of it, about one step in front of the door/);
+    expect(cue.closest('.editor')).not.toBeNull();
+    expect(cue).toHaveTextContent(/A line on the threshold misses people who vanish into the doorway/);
+    const editor = screen.getByRole('group', { name: 'Doorway line editor' });
+    expect(editor.getAttribute('aria-describedby')?.split(' ')).toContain(cue.id);
+  });
+
   it('has two labelled, focusable end points that say where they are', () => {
     show();
     const a = screen.getByRole('button', { name: /End point A, 60 percent across and 42 percent down/ });

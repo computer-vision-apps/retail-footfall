@@ -1,4 +1,4 @@
-import type { Clip, Session, Source, Summary } from '../api/schemas';
+import type { Clip, Session, Source, Summary, Timing } from '../api/schemas';
 
 export const clip = (over: Partial<Clip> = {}): Clip => ({
   sampleId: 'walk',
@@ -56,6 +56,16 @@ export const session = (over: Partial<Session> = {}): Session => ({
   ...over,
 });
 
+export const timing: Timing = {
+  unit: 'milliseconds per analysed frame',
+  covers: 'detection, tracking and counting',
+  p50: 112,
+  p95: 133,
+  frameSize: { width: 1280, height: 720 },
+  detectorInput: { width: 640, height: 640 },
+  threads: 4,
+};
+
 export const summary = (over: Partial<Summary> = {}): Summary => ({
   sessionId: 'ses-1',
   sourceId: 'src-1',
@@ -80,6 +90,7 @@ export const summary = (over: Partial<Summary> = {}): Summary => ({
   currentlyUnusable: false,
   unusableFrames: 0,
   lastUnusableReason: null,
+  timing,
   modelVersion: 'motion-mog2-v1',
   configVersion: 1,
   errorCode: null,

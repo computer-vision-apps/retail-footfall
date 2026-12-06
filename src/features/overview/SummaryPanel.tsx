@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { Freshness, Source, Summary } from '../../api/schemas';
+import type { Freshness, Source, Summary, Timing } from '../../api/schemas';
 import { FreshnessBadge } from '../../components/FreshnessBadge';
 import { Kpi } from '../../components/Kpi';
 import { StatusMessage } from '../../components/StatusMessage';
@@ -41,6 +41,32 @@ function Notices({ summary, onResume }: Pick<Props, 'summary' | 'onResume'>): Re
   );
 }
 
+/** The time per frame with its unit, what it covers and the picture sizes: a bare figure cannot say what it timed. */
+function TimingNotes({ timing }: { readonly timing: Timing | null }): ReactNode {
+  const { t, formatNumber } = useContent();
+  if (timing === null) return null;
+  const { frameSize, detectorInput, threads } = timing;
+  return (
+    <>
+      <dl className="meta">
+        <div>
+          <dt>{t('summary.timing.label')}</dt>
+          <dd>{t('summary.timing.value', { median: Math.round(timing.p50), slow: Math.round(timing.p95) })}</dd>
+        </div>
+      </dl>
+      <p className="hint">
+        {t('summary.timing.note', {
+          width: formatNumber(frameSize.width),
+          height: formatNumber(frameSize.height),
+        })}
+      </p>
+      {detectorInput !== null && threads !== null ? (
+        <p className="hint">{t('summary.timing.person', { input: detectorInput.width, threads })}</p>
+      ) : null}
+    </>
+  );
+}
+
 export function SummaryPanel({ summary, source, connection, freshness, silent, onResume }: Props): ReactNode {
   const { t, locale, formatNumber } = useContent();
   const zone = source?.timezone ?? 'UTC';
@@ -73,6 +99,7 @@ export function SummaryPanel({ summary, source, connection, freshness, silent, o
         <div><dt>{t('meta.model')}</dt><dd>{summary.modelVersion}</dd></div>
         <div><dt>{t('meta.config')}</dt><dd>{t('meta.configValue', { version: summary.configVersion })}</dd></div>
       </dl>
+      <TimingNotes timing={summary.timing} />
       <p className="notice">{t('summary.uncertainty')}</p>
     </section>
   );

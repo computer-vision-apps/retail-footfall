@@ -83,7 +83,7 @@ class UploadStore:
         incoming.handle.close()
         incoming.path.unlink(missing_ok=True)
 
-    def commit(self, incoming: Incoming, name: str) -> ClipEntry:
+    def commit(self, incoming: Incoming, name: str, owner: str) -> ClipEntry:
         """Check the received file is a video within every limit, then keep it under a server-made name."""
         incoming.handle.close()
         try:
@@ -95,7 +95,7 @@ class UploadStore:
             expires = iso(now + self._ttl) if self._ttl else None
             row = UploadRow(
                 upload_id, name, incoming.extension, incoming.received, incoming.digest.hexdigest(), info.width,
-                info.height, info.fps, info.declared_frames, iso(now), expires,
+                info.height, info.fps, info.declared_frames, iso(now), expires, owner,
             )  # fmt: skip
             os.replace(incoming.path, self._dir / f"{upload_id}{incoming.extension}")
         except BaseException:
@@ -104,16 +104,30 @@ class UploadStore:
         self._repo.insert(row)
         return entry(row, self._dir)
 
-    def entries(self) -> list[ClipEntry]:
-        return [entry(row, self._dir) for row in self._repo.all()]
+    def entries_for(self, owner: str) -> list[ClipEntry]:
+        """The uploads this visitor made; nobody else's."""
+        return [entry(row, self._dir) for row in self._repo.owned_by(owner)]
 
     def get(self, upload_id: str) -> ClipEntry:
+        """Any upload, for the server's own use (a worker opening the clip of a run that was already authorised)."""
         if not upload_id.startswith(PREFIX):
             raise CatalogError("unknown sample")
         try:
             return entry(self._repo.get(upload_id), self._dir)
         except LookupError:
             raise CatalogError("unknown sample") from None
+
+    def get_for(self, upload_id: str, owner: str) -> ClipEntry:
+        """An upload that exists and belongs to this visitor; anything else is reported as unknown."""
+        if not upload_id.startswith(PREFIX):
+            raise CatalogError("unknown sample")
+        try:
+            row = self._repo.get(upload_id)
+        except LookupError:
+            raise CatalogError("unknown sample") from None
+        if row.owner_id != owner:
+            raise CatalogError("unknown sample")
+        return entry(row, self._dir)
 
     def delete(self, upload_id: str) -> None:
         clip = self.get(upload_id)

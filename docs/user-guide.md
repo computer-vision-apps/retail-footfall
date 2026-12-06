@@ -63,16 +63,18 @@ available on the public demo.
    the store.
 4. Type a **Name for this source** and press **Save as a new source** (or **Save the changed line** later).
 
-**What you see.** "The line is valid" when it can be used, or the reason it cannot. After saving: "Saved as line
-version 1. Start a new run for it to take effect."
+**What you see.** "The line is valid" when it can be used, or the reason it cannot. Under the picture, **Where to put
+the line** says to place it where people are visible on both sides, about one step in front of the door. After
+saving: "Saved as line version 1. Start a new run for it to take effect."
 
 **How it works.** The line is stored as fractions of the picture, so it still fits if the resolution changes. Each
 save makes a new version; runs keep the version they started with (`backend/src/footfall/domain/geometry.py`).
 
 **Limits.** **Draw the line about one step in front of the door, where people can be seen on both sides of it.**
-A line on the threshold misses people who disappear into the doorway before they are seen beyond it. On the
-evaluation clips this one choice made the difference between 1 and 6 of 6 crossings found
-([evaluation](evaluation.md#where-it-fails)).
+A line on the threshold misses people who disappear into the doorway before they are seen beyond it. On the two
+store-door test clips, a line on the threshold found 1 of 6 crossings and lines moved towards the camera found 2, 5
+and 2 of 6. That was tried after the failures were seen, so it shows the line matters, not where to put it
+([evaluation](evaluation.md#line-placement-exploratory)).
 
 ## 3. Running a count and choosing a detector
 
@@ -118,7 +120,9 @@ clips; use the classical baseline for those. A live camera run stops after 10 mi
 
 **What you see.** A blue box and a temporary track number on each person being followed, a yellow line showing the
 last 1.5 seconds of their path, and the doorway line, which flashes green for an entry and orange for an exit
-("IN +1"). The table lists every counted crossing with its time, direction and track.
+("IN +1"). The table lists every counted crossing with its time, direction and track. A note says that playback replays the boxes
+stored by the run and runs no detector, so how smoothly it plays says nothing about detection speed, and repeats the
+run's time per frame with the frame size.
 
 ![Overlay playback with the controls and the table of counted crossings](screenshots/overlay-playback.png)
 
@@ -145,6 +149,10 @@ does not flash; the table still lists every count.
 - **Estimated occupancy**: starting value + entries − exits + corrections. A value below zero is shown as an alert,
   not hidden, because it means something was missed.
 - **Progress** and **Last frame processed**: how far through the clip the run is.
+- **Time per frame**: the median and the slowest 1 in 20 frames, in milliseconds. Under it, the screen says what the
+  figure covers (detection, tracking and counting together, measured on this computer while the run went), the
+  clip's frame size and, for the person detector, that it looks at a 640 × 640 copy of each frame with the number of
+  threads it used. A run that has not analysed a frame yet shows no timing.
 - A freshness badge: **Live** (frames are arriving), **Stale** (no frame recently: these are old counts, not zero
   traffic), **Finished**, or **Unknown** (no current reading, which is not zero).
 - In **Latest crossings**: **Detector score** (how sure the person detector was; a dash for the classical
@@ -201,19 +209,27 @@ the ground truth**.
 
 **What you see.**
 
-- **Accuracy on real footage (held-out test clips)**: each detector and tracker on clips the settings were never
-  tuned on, with count error, missed and false counts, MOTA and IDF1, then each clip with the default.
+- **Accuracy on real footage (held-out test clips)**: street footage and doorway footage in separate tables, never
+  pooled. Each table gives every detector and tracker with the true and counted entries and exits, how many true
+  crossings were matched, missed and false counts, MOTA and IDF1 (street footage only: they need person boxes). A line
+  says who made the truth: computed from human-drawn boxes, a draft by the author's assistant that nobody has
+  checked, a person, or a second person's blind labels. Clips that were counted but have no truth are listed as not
+  scored. Above the tables, a note says which counting lines were used. If they were moved after failures were seen
+  it says **Exploratory** and names the clips. Below, a table of each clip shows its source (author, linked) and who
+  made its truth.
 - **This run against the ground truth**: for a drawn sample clip, every counted and missed crossing.
 - **Synthetic regression fixtures (not real-world accuracy)**: results on the drawn clips, used to catch changes
   in the counting code.
 
 ![The Evaluation page](screenshots/evaluation.png)
 
-**How it works.** The real-footage table is produced by `python -m footfall.evaluation.realeval` and explained in
-[docs/evaluation.md](evaluation.md).
+**How it works.** The real-footage tables are produced by `python -m footfall.evaluation.realeval` and explained in
+[docs/evaluation.md](evaluation.md); the street and doorway totals come from `totals_by_group` in
+`backend/src/footfall/evaluation/realeval.py`.
 
-**Limits.** The real test set has 32 crossings. Its door-clip marks were made by the AI coding assistant and are
-not yet checked by a person.
+**Limits.** The real test set has 32 crossings: 23 street and 9 doorway. The doorway marks were drafted by the author's
+assistant and no person has checked them, so treat the doorway rows as provisional until someone labels those clips blind
+([how](recording-protocol.md#5-have-a-second-person-label-the-clips-blind)).
 
 ## 9. Deleting runs and sources
 

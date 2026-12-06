@@ -93,6 +93,21 @@ export const sessionListSchema = z.object({ items: z.array(sessionSchema) });
 export const freshness = z.enum(['live', 'stale', 'final', 'unknown']);
 export type Freshness = z.infer<typeof freshness>;
 
+const frameSize = z.object({ width: z.number(), height: z.number() });
+
+/** How long a run took per frame, with what it covers: one bare number cannot say what was timed. */
+export const timingSchema = z.object({
+  unit: z.string(),
+  covers: z.string(),
+  p50: z.number(),
+  p95: z.number(),
+  frameSize,
+  /** The fixed picture size the person detector looks at; null for background subtraction. */
+  detectorInput: frameSize.nullable(),
+  threads: z.number().nullable(),
+});
+export type Timing = z.infer<typeof timingSchema>;
+
 export const summarySchema = z.object({
   sessionId: z.string(),
   sourceId: z.string(),
@@ -118,6 +133,8 @@ export const summarySchema = z.object({
   currentlyUnusable: z.boolean(),
   unusableFrames: z.number(),
   lastUnusableReason: z.string().nullable(),
+  /** Null until the run has analysed a frame. */
+  timing: timingSchema.nullable(),
   modelVersion: z.string(),
   configVersion: z.number(),
   errorCode: z.string().nullable(),
@@ -260,40 +277,8 @@ export const resultsSchema = z.object({
 });
 export type Results = z.infer<typeof resultsSchema>;
 
-const realClipSchema = z.looseObject({
-  clip: z.string(),
-  predicted: z.object({ in: z.number(), out: z.number() }),
-  counting: z
-    .looseObject({ entry_truth: z.number(), exit_truth: z.number(), missed: z.number(), falseCounts: z.number() })
-    .optional(),
-  detector: z.looseObject({ precision: z.number().nullable(), recall: z.number().nullable() }).optional(),
-  tracking: z.looseObject({ mota: z.number(), idf1: z.number(), id_switches: z.number() }).optional(),
-});
-
-const realRunSchema = z.looseObject({
-  totals: z.looseObject({
-    truth: z.object({ in: z.number(), out: z.number() }),
-    entryAbsError: z.number(),
-    exitAbsError: z.number(),
-    missed: z.number(),
-    falseCounts: z.number(),
-    occupancyDriftMax: z.number().nullable(),
-    meanMota: z.number().nullable(),
-    meanIdf1: z.number().nullable(),
-    idSwitches: z.number(),
-  }),
-  clips: z.array(realClipSchema),
-});
-export type RealRun = z.infer<typeof realRunSchema>;
-
-/** Measured accuracy on the held-out real clips (python -m footfall.evaluation.realeval). */
-export const realResultsSchema = z.looseObject({
-  environment: z.record(z.string(), z.unknown()),
-  split: z.string(),
-  stride: z.number(),
-  results: z.record(z.string(), realRunSchema),
-});
-export type RealResults = z.infer<typeof realResultsSchema>;
+export { realResultsSchema } from './realSchemas';
+export type { RealGroup, RealResults, RealRun } from './realSchemas';
 
 export const errorBodySchema = z.object({
   error: z.object({ code: z.string(), message: z.string(), correlationId: z.string().optional() }),

@@ -68,3 +68,31 @@ Then:
 3. Add the clip to `evaluation/real/manifest.json` with its SHA-256 (`sha256sum door1-clip01.mp4`) and its line,
    put the marks file in `evaluation/real/truth/`, and record the clip in [dataset-register.md](dataset-register.md).
 4. Decide whether the doorway is a development or a test location **before** you look at any results for it.
+
+## 5. Have a second person label the clips, blind
+
+Marks made by the person who built the counter, or by the assistant that drafted them, are a draft. The doorway
+numbers stay provisional until someone else has marked the same clips without seeing the draft or the counter's
+output. The commands below are not part of any deployed app; they only move files around.
+
+1. **Send a request.** `python -m footfall.evaluation.labeling export --out .tmp/request` writes one file with, for each
+   clip still waiting for labels, a download address, its SHA-256 and the line to mark against. It contains no
+   draft marks and no counter output. `python -m footfall.evaluation.labeling status` lists those clips and what
+   each has now.
+2. **The labeller marks the clips.** They download the video, open it on the **Mark crossings** page, and type their own
+   name in **Your name or initials**. They must not use **Open saved marks to check or continue them (optional)**,
+   because that shows someone else's answer. They send back the file the page saves.
+3. **Import it.** `python -m footfall.evaluation.labeling import marks.json` accepts the file only if it is for a
+   known clip, was marked against the same line, says a person made the marks, and is not by the author of the draft.
+   It is kept in `evaluation/real/labels/` next to, never over, the draft.
+4. **Compare.** `python -m footfall.evaluation.labeling adjudicate <clip>` pairs each mark with the nearest mark of the
+   same direction within 1.5 seconds and writes `evaluation/real/labels/adjudication/<clip>.json`: *agreed*, or
+   *disputed* with the marks only one side has. A clip with no draft needs two independent labels.
+5. **Adopt.** `python -m footfall.evaluation.labeling adopt <clip>` turns agreed labels into the truth the clip is scored
+   against (`evaluation/real/labels/adjudicated/<clip>.truth.json`). For a dispute, a third person marks the clip and you
+   pass their file with `--resolution`; the command refuses a resolution from the labeller or the draft's author.
+
+A door clip that nobody has looked at can then be scored once: `python -m footfall.evaluation.realeval --split test
+--holdout <clip> --calibration evaluation/real/calibration/threshold.json --out <new file>`. The command refuses a clip
+without adjudicated labels (it would use the clip up for nothing) and a clip that was scored before
+(`evaluation/real/holdout-log.json` records every attempt before scoring starts).

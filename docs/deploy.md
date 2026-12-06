@@ -4,7 +4,12 @@ The repository builds one container image that runs Retail Footfall in **demo mo
 listens on a public address. In demo mode:
 
 - live cameras are switched off;
-- uploads are limited to 50 MB and 1 minute of video, and are deleted after 30 minutes;
+- **uploads are off.** Visitors can only count the built-in sample clips. Set `FOOTFALL_DEMO_UPLOADS=1` to allow
+  uploads of up to 50 MB and 1 minute, deleted after 30 minutes;
+- every browser gets its own random visitor cookie (`__Host-footfall_visitor` over HTTPS: HttpOnly, Secure,
+  SameSite=Strict), and the app only lists, plays back, exports, corrects or deletes the uploads, sources and runs
+  made with that cookie. Anyone else's id answers the same way as an id that does not exist. Clearing cookies
+  abandons your runs; they are deleted after 30 minutes anyway;
 - sources and runs are deleted 30 minutes after they were made, and the database lives in memory-backed `/tmp`,
   so nothing survives a restart;
 - each visitor (by IP address) may upload or start 6 runs per 10 minutes, and at most 2 runs count at once
@@ -18,9 +23,11 @@ There is no login, so do not put anything private behind it.
 
 ## What it needs
 
-Measured on an AMD Ryzen 7 7840HS ([docs/evaluation.md](evaluation.md#speed)): the person detector takes about
-112 ms per 720p frame with 4 threads and 155 ms with 2. The image limits it to 2 threads per run, and allows
-2 runs at once.
+Measured on an AMD Ryzen 7 7840HS limited to 4 of its 16 cores, with other programs using 53–57% of the CPU
+([docs/evaluation.md](evaluation.md#speed)): the person detector took a median 162 ms per 720p frame with 4 threads.
+The image limits it to 2 threads per run and allows 2 runs at once. The same detector limited to 2 cores took 319 ms
+on a machine that was 61–70% busy, which is a contended figure, not what a dedicated 2-CPU server would do; that
+was not measured.
 
 | | Minimum | Comfortable |
 | --- | --- | --- |
@@ -44,6 +51,7 @@ forwards requests to the app.
    ```bash
    git clone https://github.com/computer-vision-apps/retail-footfall.git
    cd retail-footfall
+   git checkout 5e525eef4c7e72f55b9d5f1620b629a90bc62dbd
    export DEMO_DOMAIN=footfall.example.com
    export DEMO_ORIGIN=https://footfall.example.com
    docker compose --profile https up -d --build
@@ -54,9 +62,13 @@ forwards requests to the app.
    `curl -sI https://footfall.example.com/health/live` should answer `200` with a
    `strict-transport-security` header.
 
-To update: `git pull && docker compose --profile https up -d --build`. To stop: `docker compose --profile https down`.
-To roll back, check out the previous commit and run the same `up` command. Nothing is stored between versions,
-so there is no data to migrate.
+The commit above is the reviewed revision with the per-visitor isolation described at the top of this page. The
+default branch (`main`) does not have it yet: on `main`, every visitor can list every other visitor's sessions. Do not
+deploy from `main` until the isolation work has been merged there.
+
+To update: `git fetch origin && git checkout <reviewed commit> && docker compose --profile https up -d --build`. To stop:
+`docker compose --profile https down`. To roll back, check out the previous reviewed commit and run the same `up`
+command. Nothing is stored between versions, so there is no data to migrate.
 
 The app container's port is bound to `127.0.0.1` only. The internet reaches it through Caddy, which has a fixed
 address (`172.28.0.2`) on the compose network. The app believes the `X-Forwarded-For` header only from that address,

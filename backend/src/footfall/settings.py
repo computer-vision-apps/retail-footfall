@@ -16,7 +16,7 @@ from pathlib import Path
 from footfall.service.detectors import DetectorSettings
 from footfall.vision.decode import VideoLimits
 
-REAL_RESULTS = Path("evaluation") / "real" / "results" / "test-stride1.json"
+REAL_RESULTS = Path("evaluation") / "real" / "results" / "v3-test-threshold.json"
 _DEV_ORIGINS = ("http://127.0.0.1:5175", "http://localhost:5175")
 DEMO_MAX_TTL_MINUTES = 30.0
 
@@ -43,6 +43,13 @@ class _Reader:
         if not low <= value <= high:
             raise SettingsError(f"{name} must be between {low} and {high}")
         return value
+
+    def flag(self, name: str) -> bool:
+        """Off unless set to exactly ``1``; ``0`` or unset is off, anything else stops startup."""
+        raw = self._env.get(name, "0")
+        if raw not in {"0", "1"}:
+            raise SettingsError(f"{name} must be 0 or 1")
+        return raw == "1"
 
     def number(self, name: str, default: float, low: float, high: float) -> float:
         raw = self._env.get(name)
@@ -184,7 +191,9 @@ class Settings:
             max_events_per_session=read.integer("FOOTFALL_MAX_EVENTS_PER_SESSION", 100_000, 1, 1_000_000),
             max_sources=read.integer("FOOTFALL_MAX_SOURCES", 100, 1, 10_000),
             max_uploads=read.integer("FOOTFALL_MAX_UPLOADS", 50, 0, 10_000),
-            uploads_enabled=True,
+            # A public demo takes no uploads unless the operator opts in: every visitor's uploads, runs and files
+            # are then kept apart by the visitor cookie (see footfall.api.visitor).
+            uploads_enabled=demo is None or read.flag("FOOTFALL_DEMO_UPLOADS"),
             upload_ttl=demo.ttl if demo else None,
             cameras_enabled=demo is None,  # never in a public demo
             camera_max_seconds=read.number("FOOTFALL_CAMERA_MAX_SECONDS", 600.0, 10.0, 7200.0),

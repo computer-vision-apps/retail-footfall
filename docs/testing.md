@@ -62,6 +62,7 @@ Goal: tell the counter where the doorway is and which side is inside the store.
 | CAL-06 | Given a line, when I swap inside and outside, then the arrow points to the new inside and entries and exits swap. | P1 | UI, Engine |
 | CAL-07 | Given a saved source, when I choose Delete, then nothing happens until I confirm; after confirming the source and its runs are gone and focus moves to the heading; with a run still going it is refused and says why; an unsaved draft offers no delete. | P1 | E2E, UI, API |
 | CAL-08 | Given no generated clips or a broken catalogue, when I open Calibration, then it says so instead of showing an empty editor. | P2 | UI, API |
+| CAL-09 | Given the line editor, when I look beside it, then it tells me to place the line where people are visible on both sides, about one step in front of the door, and says a line on the threshold misses people who vanish into the doorway. | P2 | UI |
 
 ## 2. Count a clip (RUN)
 
@@ -107,6 +108,7 @@ Goal: never lose or double count crossings when the app stops unexpectedly.
 | REL-01 | Given a run that was going when the app was killed, when the app starts again, then the run is Interrupted, shown as Unknown (not zero traffic), with a Resume button. | P1 | UI, API |
 | REL-02 | Given an interrupted run, when I resume it, then the final counts equal an uninterrupted run, event for event. | P1 | API |
 | REL-03 | Given a crossing that is stored twice (replay, resume, restore), then it is one row. | P1 | API |
+| REL-04 | Given a run I stopped, at desktop width and at 320 px, then it stays listed as Stopped with what it had counted and the page does not scroll sideways; when I start another run from the same source, then it finishes and shows its time per frame. | P1 | E2E |
 
 ## 5. Counting rules (CNT)
 
@@ -157,6 +159,8 @@ Goal: see how wrong the counter is, against truth that is known exactly.
 | EV-05 | Given a corrupt results file, then it is reported, not served. | P2 | UI, API |
 | EV-06 | Given Evaluation, then it says which run is being compared. | P2 | UI |
 | EV-07 | Given saved real-footage results, then Evaluation shows them first, per detector and tracker and per clip, with the default marked, before the synthetic fixtures, which are labelled as not real-world accuracy. | P1 | UI, API |
+| EV-08 | Given saved real-footage results, then street footage and doorway footage are separate tables with their own true and counted events, who made each kind of truth, the clip author with a link, and the clips that were counted but not scored; they are never pooled. | P1 | UI, API |
+| EV-09 | Given results made with counting lines saved before scoring, then the page names the calibration; given lines moved after failures were seen, then it says the result is exploratory and names the clips that informed it. | P1 | UI |
 
 ### Public demo (DEMO)
 
@@ -164,12 +168,15 @@ Goal: see how wrong the counter is, against truth that is known exactly.
 | --- | --- | --- | --- |
 | DEMO-01 | Given the public demo, then every page says not to upload private video, cameras are off, and anything uploaded or counted is deleted within 30 minutes. | P1 | UI, API |
 | DEMO-02 | Given a visitor who uploads or starts runs too often, or a server already counting its limit of runs, then the request is refused with 429 and a Retry-After time before any video is read. | P1 | API |
+| DEMO-03 | Given a public demo with two visitors, when one uploads, counts, corrects, exports or deletes, then the other cannot list, play back, export, correct or delete any of it: every route that names an upload, source or run answers as if the id did not exist. | P1 | API |
 
 ### Watch the counter work (OV)
 
 | ID | Scenario | Pri | Tested by |
 | --- | --- | --- | --- |
 | OV-15 | Given a finished run, when I open it, then the clip plays with boxes, track numbers, paths, the line and a flash on each count; I can pause, step, change speed, hide the overlay, and jump to any count from a table. | P1 | UI, API |
+| OV-16 | Given a run that has analysed frames, when I read its summary, then the time per frame gives its unit, says it covers detection, tracking and counting, and names the clip frame size and (for the person detector) its 640 by 640 input and thread count; before any frame there is no timing row. | P2 | UI, API |
+| OV-17 | Given a finished run, when I watch its playback, then it says playback replays stored boxes and runs no detector, so how smoothly it plays is not the detection speed. | P2 | UI |
 
 ### Your own video and cameras (UP, CAM)
 
