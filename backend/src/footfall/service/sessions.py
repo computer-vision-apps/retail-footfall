@@ -29,6 +29,10 @@ _ENDED_FOR_EVALUATION = ("COMPLETED", "STOPPED")
 _EVENT_PAGE = 500
 
 
+class ModelUnavailableError(ConflictError):
+    """The requested pretrained detector has no installed weights."""
+
+
 def safe_cell(value: str) -> str:
     """Neutralise spreadsheet formulas in untrusted text by prefixing a quote (OWASP CSV injection guidance)."""
     return f"'{value}" if value.startswith(_FORMULA_PREFIXES) else value
@@ -52,7 +56,7 @@ class SessionService:
     ) -> SessionRow:  # fmt: skip
         source = self._repo.get_source(source_id)
         if detector == "yolox" and not self._settings.model_path.is_file():
-            raise ConflictError("the pretrained model is not installed (run tools/fetch_model.py)")
+            raise ModelUnavailableError("the pretrained model is not installed (run tools/fetch_model.py)")
         # Every frame by default: on the dev clip, one frame in three cost a count (docs/evaluation.md).
         chosen = stride if stride is not None else 1
         snapshot = replace(

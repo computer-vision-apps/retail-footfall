@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { LanguagePicker } from './components/LanguagePicker';
 import { MainNav } from './components/MainNav';
 import { StatusMessage } from './components/StatusMessage';
-import { useResource } from './lib/useResource';
 import { useApp } from './state/AppContext';
 import { useContent } from './content/context';
 import { Annotate } from './features/annotate/Annotate';
@@ -44,13 +43,19 @@ function useFocusHeading(tab: Tab): void {
   }, [tab]);
 }
 
-/** On a public demo server, every page says so before anything else. */
-function DemoBanner(): ReactNode {
+function ServerNotice(): ReactNode {
   const { t } = useContent();
-  const { api } = useApp();
-  const server = useResource((signal) => api.config(signal), 'config');
-  if (server.data?.mode !== 'demo') return null;
-  return <p className="demo-banner" role="note">{t('demo.banner')}</p>;
+  const { server: { state, retry } } = useApp();
+  if (state.status === 'loading') return <StatusMessage kind="info">{t('server.loading')}</StatusMessage>;
+  if (state.status !== 'ready') {
+    return (
+      <StatusMessage kind="error" action={{ label: t('server.retry'), onClick: retry }}>
+        {t('server.unavailable')}
+      </StatusMessage>
+    );
+  }
+  if (state.config.mode !== 'demo') return null;
+  return <p className="demo-banner" role="note">{t('demo.banner', { minutes: state.config.demoRetentionMinutes ?? 0 })}</p>;
 }
 
 export function App(): ReactNode {
@@ -70,7 +75,7 @@ export function App(): ReactNode {
       >
         {t('app.skip')}
       </a>
-      <DemoBanner />
+      <ServerNotice />
       <header className="app-header">
         <div>
           <h1>{t('app.title')}</h1>

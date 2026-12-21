@@ -17,6 +17,7 @@ interface Props {
   readonly source: Source | undefined;
   readonly onChanged: () => void;
   readonly onDeleted: () => void;
+  readonly onCorrection?: () => void;
 }
 
 interface PictureProps {
@@ -47,7 +48,7 @@ function Picture({ api, sessionId, source, status, ready, timing }: PictureProps
 }
 
 /** The summary, the live picture and the latest crossings of the selected run. */
-export function ActiveSession({ api, sessionId, source, onChanged, onDeleted }: Props): ReactNode {
+export function ActiveSession({ api, sessionId, source, onChanged, onDeleted, onCorrection }: Props): ReactNode {
   const { t, has } = useContent();
   const state = useSummary(api, sessionId);
   const { summary } = state;
@@ -76,7 +77,7 @@ export function ActiveSession({ api, sessionId, source, onChanged, onDeleted }: 
       <div>
         <SummaryPanel summary={summary} source={source} connection={state.connection}
           freshness={state.freshness ?? summary.freshness} silent={state.silent}
-          onResume={() => act(api.resumeSession(sessionId))} />
+          onResume={() => act(api.resumeSession(sessionId))} onCorrection={onCorrection} />
         {running ? (
           <button type="button" className="danger" onClick={() => act(api.stopSession(sessionId))}>
             {t('session.stop')}

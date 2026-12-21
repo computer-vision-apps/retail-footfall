@@ -1,7 +1,8 @@
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { ApiClient } from '../../api/client';
-import type { Line, Timing } from '../../api/schemas';
+import type { Line, Timing, TrackTimeline } from '../../api/schemas';
 import { PlaybackControls } from '../../components/PlaybackControls';
+import { StatusMessage } from '../../components/StatusMessage';
 import { TableScroll } from '../../components/TableScroll';
 import { VideoStage, type DrawOverlay } from '../../components/VideoStage';
 import { useContent } from '../../content/context';
@@ -71,35 +72,48 @@ function usePlayableSource(api: ApiClient, sampleId: string): { src: string; onE
  * After a run: the clip plays with what the counter saw drawn on top (boxes, short-lived track numbers, trails,
  * the line and a flash on each count). The browser plays its own copy of an uploaded clip when it has one.
  */
-export function OverlayPlayback({ api, sessionId, sampleId, line, timing = null }: Props): ReactNode {
+function ReadyPlayback({ api, sampleId, line, timing, tracks }: Omit<Props, 'sessionId'> & {
+  readonly tracks: TrackTimeline;
+}): ReactNode {
   const { t, formatNumber } = useContent();
-  const tracks = useResource((signal) => api.tracks(sessionId, signal), `tracks:${sessionId}`);
-  const timeline = useMemo(() => (tracks.data ? indexTimeline(tracks.data) : null), [tracks.data]);
+  const timeline = useMemo(() => indexTimeline(tracks), [tracks]);
   const { src, onError } = usePlayableSource(api, sampleId);
+  const [attempt, setAttempt] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const mediaSource = attempt ? `${src}?retry=${attempt}` : src;
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const playback = usePlayback(videoRef, timeline?.fps ?? 30, src);
+  const playback = usePlayback(videoRef, timeline.fps, mediaSource);
   const [showTracks, setShowTracks] = useState(true);
+  const runLine = tracks.line ?? line;
   const draw = useCallback<DrawOverlay>((context, seconds, stage) => {
-    if (timeline === null) return;
     const text = { in: t('overlay.in'), out: t('overlay.out') };
-    drawTracks(context, timeline, seconds, { size: stage, line, showTracks, reducedMotion: prefersLessMotion(), text });
-  }, [timeline, line, showTracks, t]);
+    drawTracks(context, timeline, seconds, {
+      size: stage, line: runLine, showTracks, reducedMotion: prefersLessMotion(), text,
+    });
+  }, [timeline, runLine, showTracks, t]);
 
-  if (tracks.error) return <p className="muted">{t('overlay.unavailable')}</p>;
-  if (timeline === null || !tracks.data) return <p className="muted">{t('common.loading')}</p>;
-  const { width, height } = tracks.data;
+  const { width, height } = tracks;
+  const retry = (): void => {
+    setFailed(false);
+    setAttempt((previous) => previous + 1);
+  };
   return (
     <div>
-      <VideoStage src={src} label={t('overlay.video')} videoRef={videoRef} draw={draw} width={width} height={height}
-        onError={onError} />
+      <VideoStage src={mediaSource} label={t('overlay.video')} videoRef={videoRef} draw={draw} width={width} height={height}
+        onError={onError ?? (() => setFailed(true))} />
+      {failed ? (
+        <StatusMessage kind="error" action={{ label: t('common.retry'), onClick: retry }}>
+          {t('overlay.playbackFailed')}
+        </StatusMessage>
+      ) : null}
       <PlaybackControls playback={playback} idPrefix="overlay">
         <span className="check">
           <input id="overlay-toggle" type="checkbox" checked={showTracks} onChange={(e) => setShowTracks(e.target.checked)} />
           <label htmlFor="overlay-toggle">{t('overlay.toggle')}</label>
         </span>
       </PlaybackControls>
-      {tracks.data?.truncated ? <p className="hint">{t('overlay.truncated')}</p> : null}
-      {timing === null ? null : (
+      {tracks.truncated ? <p className="hint">{t('overlay.truncated')}</p> : null}
+      {timing ? (
         <p className="hint">
           {t('overlay.timing', {
             median: Math.round(timing.p50),
@@ -107,8 +121,16 @@ export function OverlayPlayback({ api, sessionId, sampleId, line, timing = null 
             height: formatNumber(timing.frameSize.height),
           })}
         </p>
-      )}
+      ) : null}
       <CrossingsTable timeline={timeline} onSeek={playback.seek} />
     </div>
   );
+}
+
+export function OverlayPlayback({ api, sessionId, ...props }: Props): ReactNode {
+  const { t } = useContent();
+  const tracks = useResource((signal) => api.tracks(sessionId, signal), `tracks:${sessionId}`);
+  if (tracks.error) return <p className="muted">{t('overlay.unavailable')}</p>;
+  if (!tracks.data) return <p className="muted">{t('common.loading')}</p>;
+  return <ReadyPlayback key={sessionId} api={api} tracks={tracks.data} {...props} />;
 }

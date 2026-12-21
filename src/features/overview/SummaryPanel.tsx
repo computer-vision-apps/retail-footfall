@@ -15,11 +15,12 @@ interface Props {
   readonly freshness: Freshness;
   readonly silent: boolean;
   readonly onResume: () => void;
+  readonly onCorrection?: (() => void) | undefined;
 }
 
 const DASH = '—';
 
-function Notices({ summary, onResume }: Pick<Props, 'summary' | 'onResume'>): ReactNode {
+function Notices({ summary, onResume, onCorrection }: Pick<Props, 'summary' | 'onResume' | 'onCorrection'>): ReactNode {
   const { t, has } = useContent();
   return (
     <>
@@ -36,7 +37,11 @@ function Notices({ summary, onResume }: Pick<Props, 'summary' | 'onResume'>): Re
       {summary.degraded ? (
         <StatusMessage kind="info">{t('summary.degraded', { frames: summary.unusableFrames })}</StatusMessage>
       ) : null}
-      {summary.inconsistentEstimate ? <StatusMessage kind="error">{t('summary.inconsistent')}</StatusMessage> : null}
+      {summary.inconsistentEstimate ? (
+        <StatusMessage kind="error" action={onCorrection && { label: t('summary.reviewCorrections'), onClick: onCorrection }}>
+          {t('summary.inconsistent')}
+        </StatusMessage>
+      ) : null}
     </>
   );
 }
@@ -67,7 +72,9 @@ function TimingNotes({ timing }: { readonly timing: Timing | null }): ReactNode 
   );
 }
 
-export function SummaryPanel({ summary, source, connection, freshness, silent, onResume }: Props): ReactNode {
+export function SummaryPanel({
+  summary, source, connection, freshness, silent, onResume, onCorrection,
+}: Props): ReactNode {
   const { t, locale, formatNumber } = useContent();
   const zone = source?.timezone ?? 'UTC';
   const shown = (value: number): string => (summary.hasData ? formatNumber(value) : DASH);
@@ -80,7 +87,7 @@ export function SummaryPanel({ summary, source, connection, freshness, silent, o
     <section aria-labelledby="summary-heading" className="panel">
       <h2 id="summary-heading">{t('summary.heading')}</h2>
       <FreshnessBadge freshness={freshness} connection={connection} silent={silent} />
-      <Notices summary={summary} onResume={onResume} />
+      <Notices summary={summary} onResume={onResume} onCorrection={onCorrection} />
       {summary.hasData ? null : <p className="muted">{t('summary.noData')}</p>}
       <dl className="kpis">
         <Kpi label={t('kpi.entered')} value={shown(summary.entered)} />

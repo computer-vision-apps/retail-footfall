@@ -7,7 +7,8 @@ import { Calibration } from './Calibration';
 import { nameFromFile } from './UploadPanel';
 
 const config = (over: Record<string, unknown> = {}) => ({
-  mode: 'local', uploads: true, cameras: true, maxUploadBytes: 200_000_000, cameraMaxSeconds: 600, ...over,
+  mode: 'local', uploads: true, cameras: true, maxUploadBytes: 200_000_000, maxUploadSeconds: 1800,
+  cameraMaxSeconds: 600, demoRetentionMinutes: null, ...over,
 });
 
 function routes(extra: Route[], server = config()): Route[] {
@@ -49,6 +50,16 @@ describe('Use your own video', () => {
     await userEvent.upload(await screen.findByLabelText('Video file'), video());
     await userEvent.click(screen.getByRole('button', { name: 'Upload video' }));
     expect(await screen.findByRole('alert')).toBeInTheDocument();
+  });
+
+  it('keeps a file above the advertised limit from being sent', async () => {
+    const calls: string[] = [];
+    renderApp(<Calibration onNavigate={() => undefined} />, apiFor(routes([], config({ maxUploadBytes: 1 })), calls));
+    const oversized = new File(['too large'], 'door.mp4', { type: 'video/mp4' });
+    await userEvent.upload(await screen.findByLabelText('Video file'), oversized);
+    expect(screen.getByRole('alert')).toHaveTextContent(/Choose a video no larger/);
+    expect(screen.getByRole('button', { name: 'Upload video' })).toBeDisabled();
+    expect(calls.some((call) => call.startsWith('POST'))).toBe(false);
   });
 
   it('makes a clean label from a file name', () => {

@@ -7,22 +7,75 @@ test.describe.configure({ mode: 'serial' });
 
 const DOOR = { ax: 60, ay: 42, bx: 40, by: 98 };
 
+test('[DEMO-01] a fresh visitor can count, review and export the demo with one action', async ({ page, browser: edge }) => {
+  const browser = watchBrowser(page);
+  await page.goto('/');
+  const demo = page.getByRole('button', { name: 'Try demo' });
+  await demo.focus({ timeout: 5_000 });
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Finished', { exact: true }).first()).toBeVisible({ timeout: 90_000 });
+  for (const [label, value] of [['Entered', '5'], ['Exited', '4'], ['Estimated occupancy', '1']] as const) {
+    await expect(page.getByText(label, { exact: true }).first().locator('xpath=following-sibling::dd[1]')).toHaveText(value);
+  }
+  const video = page.getByLabel(/The clip, with each tracked person/);
+  await expect.poll(() => video.evaluate((v) => (v as HTMLVideoElement).videoWidth), { timeout: 45_000 }).toBeGreaterThan(0);
+  const crossings = page.getByRole('table', { name: /9 counted crossings/ });
+  await expect(crossings.getByRole('row')).toHaveCount(10);
+  await expect(crossings.getByRole('cell', { name: 'Entered', exact: true })).toHaveCount(5);
+  await expect(crossings.getByRole('cell', { name: 'Exited', exact: true })).toHaveCount(4);
+  await crossings.getByRole('button', { name: 'Go to' }).first().click();
+  await expect.poll(() => video.evaluate((v) => (v as HTMLVideoElement).currentTime)).toBeGreaterThan(0);
+  const crossingTime = await video.evaluate((v) => (v as HTMLVideoElement).currentTime);
+  await page.getByRole('button', { name: 'Play', exact: true }).press('Enter');
+  await expect.poll(() => video.evaluate((v) => (v as HTMLVideoElement).currentTime)).toBeGreaterThan(crossingTime + 0.1);
+  await page.getByRole('button', { name: 'Pause', exact: true }).press('Enter');
+  await expect(page.getByText(/of 50\.00 s/)).toBeVisible();
+  await openSection(page, 'History');
+  const href = await page.getByRole('link', { name: 'Download counts as CSV' }).getAttribute('href');
+  const csv = await (await page.request.get(href ?? '')).text();
+  const rows = csv.trim().split('\n').slice(1).map((row) => row.split(',').slice(-3));
+  const totals = [0, 1, 2].map((column) => rows.reduce((total, row) => total + Number(row[column]), 0));
+  expect(totals).toEqual([5, 4, 1]);
+  await page.reload();
+  await openSection(page, 'History');
+  await expect(page.getByRole('link', { name: 'Download counts as CSV' })).toHaveAttribute('href', href ?? '');
+  if (process.env.FOOTFALL_MODE === 'demo') {
+    const visitor = await edge.newContext();
+    try {
+      const another = await visitor.newPage();
+      await another.goto(page.url());
+      await expect(another.getByRole('button', { name: 'Try demo' })).toBeVisible();
+      expect((await another.request.get(new URL(href ?? '', page.url()).href)).status()).toBe(404);
+    } finally {
+      await visitor.close();
+    }
+  }
+  await openFinishedOverview(page);
+  await expect(page.getByLabel('Run', { exact: true }).locator('option')).toHaveCount(1);
+  expect(browser.problems).toEqual([]);
+  await openSection(page, 'Calibration');
+  await page.getByRole('button', { name: 'Delete this source' }).click();
+  await page.getByRole('button', { name: 'Delete permanently' }).click();
+  await expect(page.getByText('This clip has no source yet')).toBeVisible();
+});
+
 async function openFinishedOverview(page: Page): Promise<void> {
   await page.goto('/');
   // Overview selects the saved run after it loads. Leaving first can cancel the request.
   await expect(page.getByText('Estimated occupancy', { exact: true })).toBeVisible();
 }
 
-test('[OV-01] starts empty and honest, with nothing counted', async ({ page }) => {
+test('[OV-01] starts empty and honest, with nothing counted', async ({ page }, info) => {
   const browser = watchBrowser(page);
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: 'Retail Footfall' })).toBeVisible();
   await expect(page.getByText('There is no counting source yet')).toBeVisible();
-  await page.screenshot({ path: 'docs/screenshots/overview-empty.png', fullPage: true });
+  await page.screenshot({ path: info.outputPath('overview-empty.png'), fullPage: true });
   expect(browser.problems).toEqual([]);
 });
 
-test('[CAL-01] calibrates the doorway with the keyboard-accessible fields and saves a source', async ({ page }) => {
+test('[CAL-01] calibrates the doorway with the keyboard-accessible fields and saves a source', async ({ page }, info) => {
   const browser = watchBrowser(page);
   await page.goto('/');
   await openSection(page, 'Calibration');
@@ -33,7 +86,7 @@ test('[CAL-01] calibrates the doorway with the keyboard-accessible fields and sa
   await page.getByLabel('Name for this source').fill('Front door');
   await page.getByRole('button', { name: 'Save as a new source' }).click();
   await expect(page.getByText(/Saved as line version 1/)).toBeVisible();
-  await page.screenshot({ path: 'docs/screenshots/calibration.png', fullPage: true });
+  await page.screenshot({ path: info.outputPath('calibration.png'), fullPage: true });
   expect(browser.problems).toEqual([]);
 });
 
@@ -56,12 +109,12 @@ test('[CAL-03] refuses an unusable line and says why', async ({ page }) => {
   await expect(page.getByRole('button', { name: /^Save/ })).toBeDisabled();
 });
 
-test('[RUN-01] counts a clip and shows the result as an estimate, finished, with the crossings', async ({ page }) => {
+test('[RUN-01] counts a clip and shows the result as an estimate, finished, with the crossings', async ({ page }, info) => {
   const browser = watchBrowser(page);
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 2, name: 'Start counting' })).toBeVisible();
   // The sample clips are drawn figures: the person detector is trained on real people, so use the classical one.
-  await page.getByLabel('Detector').selectOption({ label: 'Classical baseline (background subtraction)' });
+  await expect(page.getByLabel('Detector')).toHaveValue('motion');
   await page.getByLabel('Playback speed').selectOption({ label: 'As fast as possible' });
   await page.getByRole('button', { name: 'Start counting' }).click();
   await expect(page.getByText('Finished', { exact: true }).first()).toBeVisible({ timeout: 90_000 });
@@ -71,17 +124,17 @@ test('[RUN-01] counts a clip and shows the result as an estimate, finished, with
   await expect(page.getByLabel(/The clip, with each tracked person/)).toBeVisible();
   await expect(page.getByRole('table', { name: /9 counted crossings/ }).getByRole('row')).toHaveCount(10);
   await expect(page.getByRole('table', { name: /Latest 8 crossings/ }).getByRole('row')).toHaveCount(9);
-  await page.screenshot({ path: 'docs/screenshots/overview-finished.png', fullPage: true });
+  await page.screenshot({ path: info.outputPath('overview-finished.png'), fullPage: true });
   expect(browser.problems).toEqual([]);
 });
 
-test('[HI-01] shows the same counts as a chart and a table, and exports aggregates only', async ({ page, request }) => {
+test('[HI-01] shows the counts as a chart and a table, and exports aggregates only', async ({ page, request }, info) => {
   await openFinishedOverview(page);
   await openSection(page, 'History');
   await expect(page.getByRole('img', { name: /5 entered and 4 exited/ })).toBeVisible();
   const rows = page.getByRole('table').first().getByRole('row');
   expect(await rows.count()).toBeGreaterThan(2);
-  await page.screenshot({ path: 'docs/screenshots/history.png', fullPage: true });
+  await page.screenshot({ path: info.outputPath('history.png'), fullPage: true });
   const href = await page.getByRole('link', { name: 'Download counts as CSV' }).getAttribute('href');
   const csv = await request.get(href ?? '');
   expect(csv.headers()['content-disposition']).toContain('attachment');
@@ -93,16 +146,20 @@ test('[HI-01] shows the same counts as a chart and a table, and exports aggregat
 test('[HI-03] records a correction and the estimate follows it, kept as an auditable entry', async ({ page }) => {
   await openFinishedOverview(page);
   await openSection(page, 'History');
-  await page.getByLabel(/Correction/).fill('-1');
+  await page.getByLabel(/Correction/).fill('-2');
   await page.getByLabel('Reason').fill('one person was counted twice at the door');
   await page.getByRole('button', { name: 'Record correction' }).click();
   await expect(page.getByText(/counted twice at the door/)).toBeVisible();
   await openSection(page, 'Overview');
-  await expect(page.getByText('Estimated occupancy').locator('xpath=following-sibling::dd[1]')).toHaveText('0');
-  await expect(page.getByText(/manual corrections -1/)).toBeVisible();
+  await expect(page.getByText('Estimated occupancy').locator('xpath=following-sibling::dd[1]')).toHaveText('-1');
+  await expect(page.getByText(/manual corrections -2/)).toBeVisible();
+  await expect(page.getByText('Entered', { exact: true }).first().locator('xpath=following-sibling::dd[1]')).toHaveText('5');
+  await expect(page.getByText('Exited', { exact: true }).first().locator('xpath=following-sibling::dd[1]')).toHaveText('4');
+  await page.getByRole('button', { name: 'Review corrections' }).click();
+  await expect(page.getByRole('heading', { name: 'History', exact: true })).toBeFocused();
 });
 
-test('[EV-01] compares the run with the scripted truth and shows the measured experiments', async ({ page }) => {
+test('[EV-01] compares the run with the scripted truth and shows the measured experiments', async ({ page }, info) => {
   const browser = watchBrowser(page);
   await openFinishedOverview(page);
   await openSection(page, 'Evaluation');
@@ -111,7 +168,10 @@ test('[EV-01] compares the run with the scripted truth and shows the measured ex
   await expect(page.getByRole('heading', { name: 'The baseline on every scene' })).toBeVisible();
   await expect(page.getByText(/seen while it was built/)).toBeVisible();
   await expect(page.getByRole('heading', { name: /Accuracy on real footage/ })).toBeVisible();
-  await page.screenshot({ path: 'docs/screenshots/evaluation.png', fullPage: true });
+  const doorway = page.getByRole('region', { name: 'Doorway footage' });
+  await expect(doorway.getByText(/Treat these rows as provisional/)).toBeVisible();
+  await expect(page.getByText('Author draft', { exact: true }).first()).toBeVisible();
+  await page.screenshot({ path: info.outputPath('evaluation.png'), fullPage: true });
   expect(browser.problems).toEqual([]);
 });
 
@@ -128,7 +188,7 @@ for (const size of [
   { name: 'tablet-768', width: 768, height: 1024 },
   { name: 'desktop-1440', width: 1440, height: 900 },
 ]) {
-  test(`[A11Y-01] every section fits at ${size.width}px with no sideways scroll and no accessibility violations`, async ({ page }) => {
+  test(`[A11Y-01] every section fits at ${size.width}px with no sideways scroll and no accessibility violations`, async ({ page }, info) => {
     await page.setViewportSize({ width: size.width, height: size.height });
     await openFinishedOverview(page);
     for (const section of ['Overview', 'Calibration', 'History', 'Evaluation', 'Privacy and limits']) {
@@ -139,11 +199,11 @@ for (const size of [
       await expectNoAxeViolations(page);
     }
     await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Overview' }).click();
-    await page.screenshot({ path: `docs/screenshots/overview-${size.name}.png`, fullPage: true });
+    await page.screenshot({ path: info.outputPath(`overview-${size.name}.png`), fullPage: true });
   });
 }
 
-test('[A11Y-02] is usable in the dark colour scheme with no accessibility violations', async ({ page }) => {
+test('[A11Y-02] is usable in the dark colour scheme with no accessibility violations', async ({ page }, info) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await openFinishedOverview(page);
   for (const section of ['Overview', 'Calibration', 'History', 'Evaluation']) {
@@ -152,7 +212,7 @@ test('[A11Y-02] is usable in the dark colour scheme with no accessibility violat
     await page.waitForLoadState('networkidle');
     await expectNoAxeViolations(page);
   }
-  await page.screenshot({ path: 'docs/screenshots/evaluation-dark.png', fullPage: true });
+  await page.screenshot({ path: info.outputPath('evaluation-dark.png'), fullPage: true });
 });
 
 test('[A11Y-03] stays readable at 200 percent text size', async ({ page }) => {
@@ -165,9 +225,16 @@ test('[A11Y-03] stays readable at 200 percent text size', async ({ page }) => {
     await expect(page.getByRole('heading', { level: 2, name: section })).toBeVisible();
     await expectNoHorizontalScroll(page);
   }
+  await page.evaluate(() => {
+    document.documentElement.style.removeProperty('font-size');
+    document.documentElement.style.zoom = '2';
+  });
+  await openSection(page, 'Overview');
+  await expect(page.getByText('Estimated occupancy', { exact: true })).toBeVisible();
+  await expectNoHorizontalScroll(page);
 });
 
-test('[DEL-01] deletes the run only after a confirmation, and the app returns to an honest empty state', async ({ page }) => {
+test('[DEL-01] deletes the run only after a confirmation, and the app returns to an honest empty state', async ({ page }, info) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Delete this run' }).click();
   await expect(page.getByText(/counts permanently/)).toBeVisible();
@@ -179,7 +246,7 @@ test('[DEL-01] deletes the run only after a confirmation, and the app returns to
   await expect(page.getByRole('heading', { level: 2, name: 'Overview' })).toBeFocused();
   await expect(page.getByLabel('Run', { exact: true })).toBeDisabled();
   await expect(page.getByRole('option', { name: 'No runs yet' })).toBeAttached();
-  await page.screenshot({ path: 'docs/screenshots/overview-after-delete.png', fullPage: true });
+  await page.screenshot({ path: info.outputPath('overview-after-delete.png'), fullPage: true });
 });
 
 test('[CAL-07] deletes the source only after a confirmation, then offers to calibrate a new one', async ({ page }) => {
@@ -206,7 +273,7 @@ test('[SEC-01] the API refuses a request from another origin and a foreign Host 
   expect(security.headers()['content-security-policy']).toContain("frame-ancestors 'none'");
 });
 
-test('[UP-01] uploads your own video, counts it and plays it back with the overlay', async ({ page }) => {
+test('[UP-01] uploads your own video, counts it and plays it back with the overlay', async ({ page }, info) => {
   const browser = watchBrowser(page);
   await page.goto('/');
   await openSection(page, 'Calibration');
@@ -234,7 +301,7 @@ test('[UP-01] uploads your own video, counts it and plays it back with the overl
   await expect.poll(() => video.evaluate((v) => (v as HTMLVideoElement).currentTime)).toBeGreaterThan(0);
   await page.getByRole('button', { name: 'Forward one frame' }).click();
   await expectNoAxeViolations(page);
-  await page.screenshot({ path: 'docs/screenshots/overlay-playback.png', fullPage: true });
+  await page.screenshot({ path: info.outputPath('overlay-playback.png'), fullPage: true });
   expect(browser.problems).toEqual([]);
 });
 

@@ -1,8 +1,10 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import type { ApiClient } from '../api/client';
+import { useServerConfig } from './useServerConfig';
 
 interface AppValue {
   readonly api: ApiClient;
+  readonly server: ReturnType<typeof useServerConfig>;
   readonly sourceId: string | null;
   readonly sessionId: string | null;
   readonly selectSource: (id: string | null) => void;
@@ -18,6 +20,7 @@ interface AppValue {
 const AppContext = createContext<AppValue | null>(null);
 
 export function AppProvider({ api, children }: { readonly api: ApiClient; readonly children: ReactNode }): ReactNode {
+  const server = useServerConfig(api);
   const [sourceId, setSourceId] = useState<string | null>(null);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
@@ -32,9 +35,10 @@ export function AppProvider({ api, children }: { readonly api: ApiClient; readon
   }, []);
   const value = useMemo<AppValue>(
     () => ({
-      api, sourceId, sessionId, selectSource, selectSession: setSessionId, version, changed, localVideos, rememberVideo,
+      api, server, sourceId, sessionId, selectSource, selectSession: setSessionId, version, changed, localVideos,
+      rememberVideo,
     }),
-    [api, sourceId, sessionId, selectSource, version, changed, localVideos, rememberVideo],
+    [api, server, sourceId, sessionId, selectSource, version, changed, localVideos, rememberVideo],
   );
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }

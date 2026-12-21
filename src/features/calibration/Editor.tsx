@@ -30,7 +30,7 @@ export function Editor(props: Props): ReactNode {
   const { t, has } = useContent();
   const { api, selectSource, changed } = useApp();
   const { clip, existing } = props;
-  const [line, setLine] = useState<Line>(existing?.value.config.line ?? DEFAULT_LINE);
+  const [line, setLine] = useState<Line>(existing?.value.config.line ?? clip.suggestedLine ?? DEFAULT_LINE);
   const [frame, setFrame] = useState(0);
   const [name, setName] = useState(t('calibration.defaultName'));
 

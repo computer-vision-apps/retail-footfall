@@ -10,9 +10,10 @@ from fastapi.responses import JSONResponse, Response, StreamingResponse
 
 from footfall.api.deps import Dep, Owner, SessionId, admit
 from footfall.api.errors import ApiError
-from footfall.api.presenters import adjustment_json, event_json, session_json
+from footfall.api.presenters import adjustment_json, event_json, line_json, session_json
 from footfall.api.schemas import AdjustmentCreate, SessionCreate
 from footfall.service.detectors import has_scores
+from footfall.service.source_config import SourceConfig
 from footfall.store.repo import ConflictError
 
 router = APIRouter(prefix="/api/v1/sessions")
@@ -113,11 +114,11 @@ def preview(session_id: SessionId, c: Dep) -> Response:
 @router.get("/{session_id}/tracks")
 def tracks(session_id: SessionId, c: Dep) -> dict[str, Any]:
     """Per-frame boxes and track numbers for drawing over the video. Held in memory only, never stored or exported."""
-    c.repo.get_session(session_id)
+    session = c.repo.get_session(session_id)
     document = c.manager.timelines.document(session_id)
     if document is None:
         raise ApiError(404, "no_timeline", "the tracks of this run are no longer held; run it again to see them")
-    return document
+    return {**document, "line": line_json(SourceConfig.from_json(session.line_config_json).line)}
 
 
 @router.get("/{session_id}/export.csv")

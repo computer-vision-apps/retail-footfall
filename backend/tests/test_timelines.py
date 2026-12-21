@@ -73,7 +73,12 @@ def test_a_finished_run_serves_its_tracks_and_nothing_reaches_the_database(api: 
     source = api.make_source()
     session_id = api.make_session(source["sourceId"])["sessionId"]
     api.wait(session_id)
+    original = source["config"]["line"]
+    changed = {**original, "entrySide": "right" if original["entrySide"] == "left" else "left"}
+    update = api.http.patch(f"/api/v1/sources/{source['sourceId']}/line", json=changed, headers={"If-Match": '"1"'})
+    assert update.status_code == 200
     document = api.http.get(f"/api/v1/sessions/{session_id}/tracks").json()
+    assert document["line"] == original
     assert document["complete"] is True
     assert len(document["frames"]) > 100
     assert {e["direction"] for e in document["events"]} == {"IN", "OUT"}

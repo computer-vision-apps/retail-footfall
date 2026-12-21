@@ -1,10 +1,8 @@
 import { useState, type ReactNode } from 'react';
-import type { ApiClient } from '../../api/client';
 import type { Clip, ServerConfig } from '../../api/schemas';
 import { StatusMessage } from '../../components/StatusMessage';
 import { useContent } from '../../content/context';
 import { errorText } from '../../lib/errorText';
-import { useResource } from '../../lib/useResource';
 import { useApp } from '../../state/AppContext';
 import { CameraPanel } from './CameraPanel';
 import { Editor } from './Editor';
@@ -16,39 +14,42 @@ interface Props {
   readonly onNavigate: (tab: 'overview') => void;
 }
 
-interface PanelProps {
-  readonly api: ApiClient;
-  readonly config: ServerConfig | undefined;
-  readonly onAdded: (clip: Clip) => void;
-}
-
-/** Upload a video or use a camera, when this server allows it. */
-function NewSourcePanels({ api, config, onAdded }: PanelProps): ReactNode {
+function NewSourcePanels({ config, onAdded }: {
+  config: ServerConfig | undefined;
+  onAdded: (clip: Clip) => void;
+}): ReactNode {
   if (!config) return null;
   return (
     <>
-      {config.uploads ? (
-        <UploadPanel api={api} onUploaded={onAdded} maxSeconds={config.maxUploadSeconds}
-          maxBytes={config.maxUploadBytes} />
-      ) : null}
-      {config.cameras ? (
-        <CameraPanel api={api} maxMinutes={Math.round(config.cameraMaxSeconds / 60)} onAdded={onAdded} />
-      ) : null}
+      {config.uploads ? <UploadPanel config={config} onUploaded={onAdded} /> : null}
+      {config.cameras ? <CameraPanel config={config} onAdded={onAdded} /> : null}
     </>
   );
 }
 
+function useClipSelection(config: ServerConfig | undefined) {
+  const [selection, setSelection] = useState<{ id: string; cameraPolicy?: ServerConfig | undefined } | null>(null);
+  const chosen = selection && (!selection.cameraPolicy || selection.cameraPolicy === config) ? selection.id : null;
+  return {
+    chosen,
+    select: (id: string, camera: boolean) => setSelection({ id, cameraPolicy: camera ? config : undefined }),
+  };
+}
+
 export function Calibration({ onNavigate }: Props): ReactNode {
   const { t, has } = useContent();
-  const { api, version } = useApp();
-  const [chosen, setChosen] = useState<string | null>(null);
+  const { api, version, server: { config } } = useApp();
+  const { chosen, select } = useClipSelection(config);
   const [notice, setNotice] = useState<{ sampleId: string; value: Notice } | null>(null);
-  const data = useCalibrationData(api, chosen, version);
-  const server = useResource((signal) => api.config(signal), 'config');
+  const data = useCalibrationData(api, chosen, version, config?.cameras === true);
   const { clip } = data;
   const added = (newClip: Clip): void => {
-    setChosen(newClip.sampleId);
+    select(newClip.sampleId, newClip.kind === 'camera');
     data.reload();
+  };
+  const selectClip = (id: string): void => {
+    const camera = data.clips.some((clip) => clip.sampleId === id && clip.kind === 'camera');
+    select(id, camera);
   };
 
   return (
@@ -61,7 +62,7 @@ export function Calibration({ onNavigate }: Props): ReactNode {
         </StatusMessage>
       ) : null}
       {data.noClips ? <StatusMessage kind="info">{t('calibration.noClips')}</StatusMessage> : null}
-      <NewSourcePanels api={api} config={server.data} onAdded={added} />
+      <NewSourcePanels key={JSON.stringify(config)} config={config} onAdded={added} />
       {data.ready && clip ? (
         <Editor
           key={`${clip.sampleId}:${data.existing?.value.configVersion ?? 'new'}`}
@@ -69,7 +70,7 @@ export function Calibration({ onNavigate }: Props): ReactNode {
           clip={clip}
           existing={data.existing}
           notice={notice?.sampleId === clip.sampleId ? notice.value : null}
-          onSample={setChosen}
+          onSample={selectClip}
           onNotice={(value) => setNotice(value ? { sampleId: clip.sampleId, value } : null)}
           onReload={data.reloadSource}
           onOverview={() => onNavigate('overview')}
