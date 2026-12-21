@@ -230,9 +230,22 @@ describe('History', () => {
     ] }),
   };
 
-  it('[HI-07] asks for a run when none is selected', () => {
-    renderApp(<History />, apiFor(base));
-    expect(screen.getByText(/Choose or start a run/)).toBeInTheDocument();
+  it('[HI-07] asks for a run when no saved source has one', async () => {
+    renderApp(<History />, apiFor([
+      { match: '/api/v1/sessions?limit=50', respond: () => json({ items: [] }) },
+      ...base,
+    ]));
+    expect(await screen.findByText(/Choose or start a run/)).toBeInTheDocument();
+  });
+
+  it('can restore the saved export when History opens before Overview selects a run', async () => {
+    renderApp(<History />, apiFor([
+      timeline,
+      { match: '/api/v1/sessions/ses-1/adjustments', respond: () => json({ items: [] }) },
+      ...base,
+    ]));
+    const csv = await screen.findByRole('link', { name: 'Download counts as CSV' });
+    expect(csv).toHaveAttribute('href', '/api/v1/sessions/ses-1/export.csv');
   });
 
   it('[HI-01] shows the chart and a table of the same numbers, with an export link', async () => {

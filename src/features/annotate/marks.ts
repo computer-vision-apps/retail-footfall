@@ -43,15 +43,19 @@ interface BuildInput {
   readonly annotator: string;
   readonly method: string;
   readonly today: string;
+  readonly reviewedByPerson?: boolean;
 }
 
-/** The finished truth document. Marks saved from this page were made by a person watching the video. */
-export function buildTruth({ clip, line, marks, annotator, method, today }: BuildInput): TruthDocument {
+/** Drafts and explicitly reviewed files share the same portable format. */
+export function buildTruth({
+  clip, line, marks, annotator, method, today, reviewedByPerson = false,
+}: BuildInput): TruthDocument {
   return {
     schemaVersion: 1,
     clip: clip.trim(),
     line,
-    annotation: { method, annotator: annotator.trim(), date: today, reviewedByPerson: true, confidence: 'high' },
+    annotation: { method, annotator: annotator.trim(), date: today, reviewedByPerson,
+      confidence: reviewedByPerson ? 'medium' : 'low' },
     events: [...marks],
   };
 }

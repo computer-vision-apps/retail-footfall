@@ -64,6 +64,18 @@ describe('Overlay playback', () => {
       line={line} />, apiFor([]));
     expect(await screen.findByText('No crossings were counted in this run.')).toBeInTheDocument();
   });
+
+  it('can retry server playback and keeps the crossing table available', async () => {
+    const api = apiFor([{ match: '/api/v1/sessions/s1/tracks', respond: () => json({ ...timeline, line }) }]);
+    renderApp(<OverlayPlayback api={api} sessionId="s1" sampleId="walk" line={line} />, api);
+    const video = await screen.findByLabelText(/The clip, with each tracked person/);
+    fireEvent.error(video);
+    expect(screen.getByRole('alert')).toHaveTextContent('The video could not be played');
+    expect(screen.getByRole('table', { name: /1 counted crossing/ })).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(video).toHaveAttribute('src', '/api/v1/catalog/walk/video?retry=1');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
 });
 
 describe('Overlay playback timing', () => {

@@ -80,6 +80,8 @@ def test_the_pretrained_detector_is_the_default_and_needs_its_model(api: Api) ->
     response = api.http.post("/api/v1/sessions", json={"sourceId": source["sourceId"]})
     assert response.status_code == 409
     assert "model" in response.json()["error"]["message"]
+    assert response.json()["error"]["code"] == "model_unavailable"
+    assert api.http.get("/api/v1/sessions").json()["items"] == []
 
 
 def test_a_run_without_crossings_has_no_last_crossing_time(api: Api) -> None:

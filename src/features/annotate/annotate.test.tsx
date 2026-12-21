@@ -25,10 +25,10 @@ describe('marks', () => {
   it('builds a reviewed truth document that parses back', () => {
     const truth = buildTruth({
       clip: ' door-1 ', line, marks: [{ time_ms: 1500, direction: 'IN' }], annotator: ' AB ', method: 'by hand',
-      today: '2026-11-29',
+      today: '2026-11-29', reviewedByPerson: true,
     });
     expect(truth.clip).toBe('door-1');
-    expect(truth.annotation).toMatchObject({ annotator: 'AB', reviewedByPerson: true, confidence: 'high' });
+    expect(truth.annotation).toMatchObject({ annotator: 'AB', reviewedByPerson: true, confidence: 'medium' });
     expect(parseTruth(JSON.stringify(truth))).toEqual(truth);
   });
 
@@ -98,6 +98,34 @@ describe('Mark crossings page', () => {
     renderPage();
     await user.upload(await screen.findByLabelText(/Open saved marks/), new File(['{}'], 'other.json'));
     expect(await screen.findByText(/not a marks file/)).toBeInTheDocument();
+  });
+
+  it('keeps imported draft marks unreviewed when they are only opened and saved', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    renderPage();
+    const truth = buildTruth({ clip: 'door-1', line, marks: [], annotator: 'Draft author',
+      method: 'frame strip', today: '2026-11-29' });
+    await user.upload(await screen.findByLabelText(/Open saved marks/), new File([JSON.stringify(truth)], 'draft.json'));
+    await screen.findByDisplayValue('door-1');
+    await user.type(screen.getByLabelText('Your name or initials'), 'GS');
+    await user.click(screen.getByRole('button', { name: 'Save marks file' }));
+    const saved = vi.mocked(URL.createObjectURL).mock.calls.at(-1)?.[0];
+    expect(saved).toBeInstanceOf(Blob);
+    const text = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('expected text'));
+      reader.onerror = reject;
+      reader.readAsText(saved as Blob);
+    });
+    expect(parseTruth(text)?.annotation.reviewedByPerson).toBe(false);
+    const reviewed = screen.getByRole('checkbox', { name: /I checked the complete clip/ });
+    expect(reviewed).toBeDisabled();
+    await user.upload(screen.getByLabelText('Video file (MP4 or WebM)'), new File(['x'], 'door.mp4', { type: 'video/mp4' }));
+    await user.click(reviewed);
+    expect(reviewed).toBeChecked();
+    await user.click(screen.getByRole('button', { name: 'Mark entry (I)' }));
+    expect(reviewed).not.toBeChecked();
   });
 
   it('steps frames and plays from the player controls', async () => {

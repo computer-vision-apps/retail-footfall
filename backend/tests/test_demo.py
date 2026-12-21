@@ -74,10 +74,11 @@ def source(client: TestClient) -> str:
 
 def test_the_demo_says_so_turns_cameras_off_and_limits_each_visitor(tmp_path: Path, clips_dir: Path) -> None:
     """[DEMO-02]"""
-    with demo_client(tmp_path, clips_dir, FOOTFALL_RATE_LIMIT="2") as client:
+    with demo_client(tmp_path, clips_dir, FOOTFALL_RATE_LIMIT="2", FOOTFALL_DEMO_TTL_MINUTES="5") as client:
         config = client.get("/api/v1/config")
         assert config.json()["mode"] == "demo"
         assert config.json()["cameras"] is False
+        assert config.json()["demoRetentionMinutes"] == 5
         assert config.headers["strict-transport-security"].startswith("max-age=")
         assert client.post("/api/v1/cameras", json={"index": 0}, headers={"Origin": ORIGIN}).status_code == 403
         source_id = source(client)

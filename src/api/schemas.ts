@@ -32,6 +32,7 @@ export const clipSchema = z.object({
   expectedIn: z.number().nullable(),
   expectedOut: z.number().nullable(),
   kind: z.enum(['sample', 'stock', 'upload', 'camera']).default('sample'),
+  suggestedLine: lineSchema.nullish(),
 });
 export type Clip = z.infer<typeof clipSchema>;
 
@@ -42,10 +43,13 @@ export const configSchema = z.object({
   mode: z.enum(['local', 'demo']),
   uploads: z.boolean(),
   cameras: z.boolean(),
-  maxUploadBytes: z.number(),
-  maxUploadSeconds: z.number().default(1800),
-  cameraMaxSeconds: z.number(),
-});
+  maxUploadBytes: z.number().int().positive(),
+  maxUploadSeconds: z.number().positive(),
+  cameraMaxSeconds: z.number().positive(),
+  demoRetentionMinutes: z.number().min(1).max(30).nullable(),
+}).refine((config) => config.mode === 'demo'
+  ? !config.cameras && config.demoRetentionMinutes !== null
+  : config.demoRetentionMinutes === null);
 export type ServerConfig = z.infer<typeof configSchema>;
 
 export const sourceSchema = z.object({
@@ -53,6 +57,7 @@ export const sourceSchema = z.object({
   name: z.string(),
   kind: z.string(),
   sampleId: z.string(),
+  suggestedDetector: z.enum(['motion', 'yolox']).optional(),
   configVersion: z.number(),
   config: z.object({
     line: lineSchema,
@@ -160,6 +165,7 @@ const trackBox = z.tuple([z.number(), z.number(), z.number(), z.number(), z.numb
 
 /** Per-frame boxes for overlay playback. Coordinates are in 1/scale of the frame; held by the server in memory only. */
 export const trackTimelineSchema = z.object({
+  line: lineSchema.optional(),
   scale: z.number().positive(),
   width: z.number().positive(),
   height: z.number().positive(),

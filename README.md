@@ -28,7 +28,7 @@ On your own computer with Docker (not re-run since 2026-11-30):
 ```bash
 git clone https://github.com/computer-vision-apps/retail-footfall.git
 cd retail-footfall
-git checkout 5e525eef4c7e72f55b9d5f1620b629a90bc62dbd   # the reviewed revision; `main` does not have the per-visitor isolation yet
+git checkout 9fab04425628d9e0251527c1cf7e9de922f7d932
 docker build -t retail-footfall .
 docker run --rm -p 127.0.0.1:8010:8010 -e FOOTFALL_PUBLIC_ORIGIN=http://localhost:8010 retail-footfall
 ```
@@ -45,6 +45,21 @@ $env:FOOTFALL_STATIC_DIR = "dist"; npm run serve      # then open http://127.0.0
 ```
 
 On Linux or macOS use `.venv/bin/python` and `export FOOTFALL_STATIC_DIR=dist`.
+
+The current build checks server settings before it offers uploads or camera access. In public demo mode, the
+banner shows the server's retention period. Keep private video on your local installation. If server settings
+are unavailable, use **Retry server settings** or continue with a sample clip.
+
+**First run.** On a build with **Try demo**, choose it from an empty Overview. It runs **One person at a time, even
+light** with the sample's doorway line and the motion detector. The result is 5 entries, 4 exits and a net change of
++1. Jump to a crossing in the playback table, or download the raw aggregates from History. Synthetic samples
+default to motion. For real footage, choose YOLOX-s after fetching its weights. In Calibration, place the line where
+feet are visible on both sides and check the arrow points inside. A negative occupancy estimate can come from the
+starting value, crossing errors or corrections. **Review corrections** opens History, where you can record an
+adjustment with a reason. The raw crossings and aggregate CSV stay available for review.
+After reloading, History can restore the saved run and its export directly.
+
+Published `main` at `9fab044` contains visitor isolation. The first-run and review updates here require this local build.
 
 ## How it works
 
@@ -79,7 +94,7 @@ those rows are provisional. The two kinds of footage are never pooled.
 | Doorway | Background subtraction + greedy (classical baseline) | 8 / 1 | 2 / 8 | 2 of 9 | 7 / 8 |
 | Doorway | YOLOX-s + ByteTrack (default) | 8 / 1 | 3 / 0 | 3 of 9 | 6 / 0 |
 
-The doorway misses come from the line sitting on the door threshold, where people vanish into the doorway. Lines moved
+Doorway misses include people vanishing near the threshold or losing a usable foot position. Lines moved
 towards the camera matched 2, 5 and 2 of the 6 store-door crossings (1 of 6 on the threshold). They were tried after
 the failures were seen, so they are exploratory: the line matters, but where to put it is not shown. Three more doorway
 clips were counted but have no answer key.

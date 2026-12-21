@@ -51,7 +51,7 @@ forwards requests to the app.
    ```bash
    git clone https://github.com/computer-vision-apps/retail-footfall.git
    cd retail-footfall
-   git checkout 5e525eef4c7e72f55b9d5f1620b629a90bc62dbd
+   git checkout 9fab04425628d9e0251527c1cf7e9de922f7d932
    export DEMO_DOMAIN=footfall.example.com
    export DEMO_ORIGIN=https://footfall.example.com
    docker compose --profile https up -d --build
@@ -62,9 +62,9 @@ forwards requests to the app.
    `curl -sI https://footfall.example.com/health/live` should answer `200` with a
    `strict-transport-security` header.
 
-The commit above is the reviewed revision with the per-visitor isolation described at the top of this page. The
-default branch (`main`) does not have it yet: on `main`, every visitor can list every other visitor's sessions. Do not
-deploy from `main` until the isolation work has been merged there.
+The pinned revision was the published `main` on 2026-12-13 and includes the visitor cookie, ownership checks
+and migration 004. Browser isolation applies in demo mode. The loopback local mode is a single workspace, so
+browser profiles on the same local server share its data directory.
 
 To update: `git fetch origin && git checkout <reviewed commit> && docker compose --profile https up -d --build`. To stop:
 `docker compose --profile https down`. To roll back, check out the previous reviewed commit and run the same `up`

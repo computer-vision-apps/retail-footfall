@@ -5,7 +5,7 @@ import { useContent } from '../../content/context';
 import { LineFields } from '../calibration/LineFields';
 import { AnnotatePlayer } from './AnnotatePlayer';
 import { MarksTable } from './MarksTable';
-import { addMark, buildTruth, MAX_MARKS_FILE_BYTES, parseTruth, removeMark, type Mark } from './marks';
+import { addMark, buildTruth, MAX_MARKS_FILE_BYTES, parseTruth, removeMark, type Mark, type TruthDocument } from './marks';
 
 const DEFAULT_LINE: Line = { ax: 0.2, ay: 0.8, bx: 0.8, by: 0.8, entrySide: 'left' };
 const SAFE_NAME = /[^a-z0-9-]/g;
@@ -78,10 +78,36 @@ function SetupPanel({ fields, onVideo, onMarksFile, problem }: SetupProps): Reac
   );
 }
 
-/**
- * Mark crossings by hand to build ground truth for the evaluation. The video and the marks never leave the
- * browser: the video is played from a local object URL and the marks are saved as a file you download.
- */
+function useMarkImport(apply: (truth: TruthDocument) => void) {
+  const { t } = useContent();
+  const [problem, setProblem] = useState<string | null>(null);
+  const [imported, setImported] = useState<TruthDocument['annotation'] | null>(null);
+  const latestFile = useRef<File | null>(null);
+
+  const openMarks = (event: ChangeEvent<HTMLInputElement>): void => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    event.target.value = '';
+    latestFile.current = file;
+    if (file.size > MAX_MARKS_FILE_BYTES) {
+      setProblem(t('annotate.badFile'));
+      return;
+    }
+    file.text().then((text) => {
+      if (latestFile.current !== file) return;
+      const truth = parseTruth(text);
+      if (!truth) return setProblem(t('annotate.badFile'));
+      setProblem(null);
+      setImported(truth.annotation);
+      apply(truth);
+    }, () => {
+      if (latestFile.current === file) setProblem(t('annotate.badFile'));
+    });
+  };
+  return { imported, problem, openMarks };
+}
+
+/** Review marks against a local video, then export the marks without sending the video to a server. */
 export function Annotate(): ReactNode {
   const { t } = useContent();
   const [video, chooseVideo] = useObjectUrl();
@@ -90,30 +116,27 @@ export function Annotate(): ReactNode {
   const [fps, setFps] = useState(30);
   const [line, setLine] = useState<Line>(DEFAULT_LINE);
   const [marks, setMarks] = useState<Mark[]>([]);
-  const [problem, setProblem] = useState<string | null>(null);
+  const [reviewed, setReviewed] = useState(false);
   const seekRef = useRef<((seconds: number) => void) | null>(null);
-
-  const openMarks = (event: ChangeEvent<HTMLInputElement>): void => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    if (file.size > MAX_MARKS_FILE_BYTES) {
-      setProblem(t('annotate.badFile'));
-      return;
-    }
-    file.text().then((text) => {
-      const truth = parseTruth(text);
-      if (!truth) return setProblem(t('annotate.badFile'));
-      setProblem(null);
-      setClip(truth.clip);
-      setLine(truth.line);
-      setMarks([...truth.events]);
-    }, () => setProblem(t('annotate.badFile')));
+  const { imported, problem, openMarks } = useMarkImport((truth) => {
+    setClip(truth.clip);
+    setLine(truth.line);
+    setMarks([...truth.events]);
+    setReviewed(false);
+  });
+  const updateMarks = (update: (previous: Mark[]) => Mark[]): void => {
+    setMarks(update);
+    setReviewed(false);
   };
-  const fields: SetupFields = { clip, annotator, fps, setClip, setAnnotator, setFps };
+  const fields: SetupFields = {
+    clip, annotator, fps, setAnnotator, setFps,
+    setClip: (value) => { setClip(value); setReviewed(false); },
+  };
   const ready = clip.trim() !== '' && annotator.trim() !== '';
   const save = (): void => {
     const today = new Date().toISOString().slice(0, 10);
-    const truth = buildTruth({ clip, line, marks, annotator, method: t('annotate.method'), today });
+    const method = t(reviewed ? 'annotate.method' : 'annotate.draftMethod');
+    const truth = buildTruth({ clip, line, marks, annotator, method, today, reviewedByPerson: reviewed });
     saveFile(`${clip.toLowerCase().replace(SAFE_NAME, '-')}.truth.json`, `${JSON.stringify(truth, null, 2)}\n`);
   };
 
@@ -121,24 +144,50 @@ export function Annotate(): ReactNode {
     <>
       <h2 id="annotate-heading" tabIndex={-1}>{t('annotate.heading')}</h2>
       <p className="muted">{t('annotate.intro')}</p>
-      <SetupPanel fields={fields} onVideo={chooseVideo} onMarksFile={openMarks} problem={problem} />
+      <SetupPanel fields={fields} onVideo={(file) => { chooseVideo(file); setReviewed(false); }}
+        onMarksFile={openMarks} problem={problem} />
       {video ? (
         <AnnotatePlayer src={video} line={line} fps={fps} seekRef={seekRef}
-          onMark={(direction, time) => setMarks((m) => addMark(m, { time_ms: time, direction }))} />
+          onMark={(direction, time) => updateMarks((m) => addMark(m, { time_ms: time, direction }))} />
       ) : (
         <p className="panel muted">{t('annotate.noVideo')}</p>
       )}
       <section className="panel" aria-labelledby="annotate-line">
         <h3 id="annotate-line">{t('annotate.line')}</h3>
-        <LineFields line={line} onChange={setLine} />
+        <LineFields line={line} onChange={(next) => { setLine(next); setReviewed(false); }} />
       </section>
       <section className="panel" aria-labelledby="annotate-marks">
         <h3 id="annotate-marks">{t('annotate.marks')}</h3>
         <MarksTable marks={marks} onSeek={(s) => seekRef.current?.(s)}
-          onRemove={(i) => setMarks((m) => removeMark(m, i))} />
-        <button type="button" className="primary" disabled={!ready} onClick={save}>{t('annotate.save')}</button>
-        {ready ? null : <p className="hint">{t('annotate.saveNeeds')}</p>}
+          onRemove={(i) => updateMarks((m) => removeMark(m, i))} />
+        <ReviewFields imported={imported} reviewed={reviewed} hasVideo={video !== null} ready={ready}
+          onReview={setReviewed} onSave={save} />
       </section>
+    </>
+  );
+}
+
+function ReviewFields({ imported, reviewed, hasVideo, ready, onReview, onSave }: {
+  readonly imported: TruthDocument['annotation'] | null;
+  readonly reviewed: boolean;
+  readonly hasVideo: boolean;
+  readonly ready: boolean;
+  readonly onReview: (value: boolean) => void;
+  readonly onSave: () => void;
+}): ReactNode {
+  const { t } = useContent();
+  return (
+    <>
+      {imported ? (
+        <p className="hint">{t(imported.reviewedByPerson ? 'annotate.importedReviewed' : 'annotate.importedDraft',
+          { author: imported.annotator })}</p>
+      ) : null}
+      <label className="check">
+        <input type="checkbox" checked={reviewed} disabled={!hasVideo} onChange={(e) => onReview(e.target.checked)} />
+        {t('annotate.reviewed')}
+      </label>
+      <button type="button" className="primary" disabled={!ready} onClick={onSave}>{t('annotate.save')}</button>
+      {ready ? null : <p className="hint">{t('annotate.saveNeeds')}</p>}
     </>
   );
 }

@@ -1,9 +1,10 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import type { ApiClient, Tracker } from '../../api/client';
-import type { Session } from '../../api/schemas';
+import type { ServerConfig, Session } from '../../api/schemas';
 import { StatusMessage } from '../../components/StatusMessage';
 import { useContent } from '../../content/context';
 import { errorText } from '../../lib/errorText';
+import { useApp } from '../../state/AppContext';
 
 const SPEEDS = [1, 4, 16, 0] as const;
 const STRIDES = [1, 2, 3, 4] as const;
@@ -16,6 +17,8 @@ interface Props {
   readonly api: ApiClient;
   readonly sourceId: string;
   readonly onStarted: (session: Session) => void;
+  readonly defaultDetector?: 'motion' | 'yolox';
+  readonly cameraConfig?: ServerConfig | undefined;
 }
 
 interface Options {
@@ -79,34 +82,48 @@ function OptionFields(options: Options): ReactNode {
   );
 }
 
-export function StartForm({ api, sourceId, onStarted }: Props): ReactNode {
+export function StartForm({ api, sourceId, onStarted, defaultDetector = 'yolox', cameraConfig }: Props): ReactNode {
   const { t, has } = useContent();
+  const { server } = useApp();
   const [initial, setInitial] = useState('0');
-  const [detector, setDetector] = useState<'motion' | 'yolox'>('yolox');
+  const [chosenDetector, setDetector] = useState<'motion' | 'yolox' | null>(null);
+  const detector = chosenDetector ?? defaultDetector;
   const [speed, setSpeed] = useState<number>(4);
   const [stride, setStride] = useState<number>(1);
   const [tracker, setTracker] = useState<TrackerChoice>('auto');
   const [busy, setBusy] = useState(false);
+  const pending = useRef(false);
   const [problem, setProblem] = useState<string | null>(null);
   const parsed = Number(initial);
   const valid = initial.trim() !== '' && Number.isInteger(parsed) && Math.abs(parsed) <= MAX_OCCUPANCY;
 
-  const submit = (event: FormEvent): void => {
+  const submit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
-    if (!valid) return;
+    if (pending.current || !valid) return;
+    pending.current = true;
+    const form = event.currentTarget;
     setBusy(true);
     setProblem(null);
     const sampling = stride > 1 ? { stride } : {};
     const chosen: { tracker?: Tracker } = tracker === 'auto' ? {} : { tracker };
-    api.startSession({ sourceId, initialOccupancy: parsed, detector, speed, ...sampling, ...chosen }).then(
-      (session) => { setBusy(false); onStarted(session); },
-      (failure: unknown) => { setBusy(false); setProblem(errorText(t, has, failure)); },
-    );
+    try {
+      if (cameraConfig && (!await server.confirm(cameraConfig) || !form.isConnected)) return;
+      const session = await api.startSession({
+        sourceId, initialOccupancy: parsed, detector, speed, ...sampling, ...chosen,
+      });
+      onStarted(session);
+    } catch (failure) {
+      setProblem(errorText(t, has, failure));
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
   };
 
   return (
-    <form className="panel start-form" onSubmit={submit} aria-labelledby="start-heading" noValidate>
+    <form className="panel start-form" onSubmit={(event) => { void submit(event); }} aria-labelledby="start-heading" noValidate>
       <h2 id="start-heading">{t('start.heading')}</h2>
+      {cameraConfig ? <p>{t('camera.notice', { minutes: cameraConfig.cameraMaxSeconds / 60 })}</p> : null}
       <div className="field">
         <label htmlFor="initial-occupancy">{t('start.initial')}</label>
         <input id="initial-occupancy" type="number" inputMode="numeric" value={initial} aria-invalid={!valid}

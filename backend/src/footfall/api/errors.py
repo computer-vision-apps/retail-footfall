@@ -12,6 +12,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from footfall.api.limits import RateLimitedError
 from footfall.catalog import CatalogError
 from footfall.service.cameras import CamerasDisabledError
+from footfall.service.sessions import ModelUnavailableError
 from footfall.service.uploads import UploadLimitError
 from footfall.store.db import StoreError
 from footfall.store.repo import ConflictError, LimitError, NotFoundError
@@ -25,6 +26,7 @@ _HTTP_CODES: dict[int, str] = {HTTPStatus.NOT_FOUND: "not_found", HTTPStatus.MET
 # exception -> (status, stable code, whether its own message is safe to show: it was written by this app)
 _MAPPED: tuple[tuple[type[Exception], int, str, bool], ...] = (
     (NotFoundError, HTTPStatus.NOT_FOUND, "not_found", True),
+    (ModelUnavailableError, HTTPStatus.CONFLICT, "model_unavailable", True),
     (ConflictError, HTTPStatus.CONFLICT, "conflict", True),
     (LimitError, HTTPStatus.TOO_MANY_REQUESTS, "limit_reached", True),
     (CatalogError, HTTPStatus.UNPROCESSABLE_ENTITY, "unknown_sample", True),

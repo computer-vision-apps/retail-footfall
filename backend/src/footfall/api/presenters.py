@@ -3,8 +3,10 @@
 from typing import Any
 
 from footfall.catalog import ClipEntry
+from footfall.service.config import LineConfig
 from footfall.service.source_config import SourceConfig
 from footfall.store.records import AdjustmentRow, EventRow, SessionRow, SourceRow
+from footfall.synthetic.scenes import DOOR_A, DOOR_B, DOOR_ENTRY_SIDE, SCENES
 
 
 def etag(version: int) -> str:
@@ -13,15 +15,15 @@ def etag(version: int) -> str:
 
 def source_json(row: SourceRow) -> dict[str, Any]:
     config = SourceConfig.from_json(row.config_json)
-    line = config.line
     return {
         "sourceId": row.source_id,
         "name": row.name,
         "kind": row.kind,
         "sampleId": row.sample_id,
+        "suggestedDetector": "motion" if row.kind == "sample" and row.sample_id in SCENES else "yolox",
         "configVersion": row.config_version,
         "config": {
-            "line": {"ax": line.ax, "ay": line.ay, "bx": line.bx, "by": line.by, "entrySide": line.entry_side.value},
+            "line": line_json(config.line),
             "anchor": config.anchor,
             "bandFraction": config.band_fraction,
             "minTrackFrames": config.min_track_frames,
@@ -31,6 +33,10 @@ def source_json(row: SourceRow) -> dict[str, Any]:
         "retentionDays": row.retention_days,
         "createdAt": row.created_at_utc,
     }
+
+
+def line_json(line: LineConfig) -> dict[str, float | str]:
+    return {"ax": line.ax, "ay": line.ay, "bx": line.bx, "by": line.by, "entrySide": line.entry_side.value}
 
 
 def session_json(row: SessionRow) -> dict[str, Any]:
@@ -82,6 +88,9 @@ def adjustment_json(row: AdjustmentRow) -> dict[str, Any]:
 
 
 def clip_json(clip: ClipEntry) -> dict[str, Any]:
+    preset = None
+    if clip.kind == "sample" and clip.annotation == "generated-from-script" and clip.sample_id in SCENES:
+        preset = line_json(LineConfig(DOOR_A.x, DOOR_A.y, DOOR_B.x, DOOR_B.y, DOOR_ENTRY_SIDE))
     return {
         "sampleId": clip.sample_id,
         "title": clip.title,
@@ -99,4 +108,5 @@ def clip_json(clip: ClipEntry) -> dict[str, Any]:
         "expectedIn": clip.expected_in if clip.kind == "sample" else None,
         "expectedOut": clip.expected_out if clip.kind == "sample" else None,
         "kind": clip.kind,
+        "suggestedLine": preset,
     }

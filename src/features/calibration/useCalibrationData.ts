@@ -15,7 +15,7 @@ export interface CalibrationData {
 
 /** The clip being edited: the chosen one if it is usable, otherwise the first usable clip. */
 export function pickClip(clips: readonly Clip[], chosen: string | null): Clip | undefined {
-  return clips.find((c) => c.sampleId === chosen) ?? clips[0];
+  return clips.find((c) => c.sampleId === chosen) ?? clips.find((c) => c.kind !== 'camera');
 }
 
 /** Ready once the clip and the source list are known and, when a source exists, its current version is loaded. */
@@ -30,10 +30,12 @@ export function isReady(
 }
 
 /** Everything the calibration screen needs from the API: the clips, the source for the chosen clip and its ETag. */
-export function useCalibrationData(api: ApiClient, chosen: string | null, version: number): CalibrationData {
+export function useCalibrationData(
+  api: ApiClient, chosen: string | null, version: number, allowCamera: boolean,
+): CalibrationData {
   const catalog = useResource((signal) => api.catalog(signal), 'catalog');
   const sources = useResource((signal) => api.listSources(signal), 'sources', version);
-  const clips = (catalog.data?.items ?? []).filter((c) => c.available);
+  const clips = (catalog.data?.items ?? []).filter((c) => c.available && (allowCamera || c.kind !== 'camera'));
   const clip = pickClip(clips, chosen);
   const summary = sources.data?.find((s) => s.sampleId === clip?.sampleId);
   const load = summary ? (signal: AbortSignal) => api.getSource(summary.sourceId, signal) : null;

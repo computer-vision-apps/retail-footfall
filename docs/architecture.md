@@ -102,7 +102,7 @@ All JSON. Errors share one shape: `{"error": {"code", "message", "correlationId"
 | Method and path | Purpose |
 | --- | --- |
 | `GET /health/live`, `GET /health/ready` | Liveness; readiness checks the database |
-| `GET /api/v1/config` | What this server allows (mode, uploads, cameras, limits). In demo mode `uploads` is false unless the operator sets `FOOTFALL_DEMO_UPLOADS=1` |
+| `GET /api/v1/config` | Mode, upload and camera permissions, media limits, and `demoRetentionMinutes` (null in local mode). In demo mode `uploads` is false unless the operator sets `FOOTFALL_DEMO_UPLOADS=1` |
 | `GET /api/v1/catalog` | Every clip: samples, fetched stock clips, uploads, chosen cameras |
 | `GET /api/v1/catalog/{id}/frame.jpg?index=` | One still frame for drawing the line (a camera takes one picture) |
 | `GET /api/v1/catalog/{id}/video` | The clip for overlay playback (a WebM copy if browsers cannot play it) |
@@ -115,7 +115,7 @@ All JSON. Errors share one shape: `{"error": {"code", "message", "correlationId"
 | `POST /api/v1/sessions/{id}/stop`, `POST /api/v1/sessions/{id}/resume` | Stop; resume an interrupted file run |
 | `GET /api/v1/sessions/{id}/summary`, `GET /api/v1/sessions/{id}/stream` | Counts, occupancy, freshness; the same as server-sent events |
 | `GET /api/v1/sessions/{id}/events`, `GET /api/v1/sessions/{id}/timeline?bucketSeconds=` | Crossings; counts per time bucket |
-| `GET /api/v1/sessions/{id}/tracks` | Per-frame boxes for overlay playback (memory only, `404 no_timeline` once gone) |
+| `GET /api/v1/sessions/{id}/tracks` | Per-frame boxes for overlay playback (memory only, `404 no_timeline` once gone), with the run's snapshotted line |
 | `GET /api/v1/sessions/{id}/export.csv` | Counts per minute |
 | `POST /api/v1/sessions/{id}/adjustments`, `GET …/adjustments` | Occupancy corrections |
 | `GET /api/v1/sessions/{id}/evaluation` | A finished run against its clip's truth (drawn samples) |
@@ -218,7 +218,13 @@ to the local operator, so no demo visitor can reach them). A database from a new
 | Clickjacking, sniffing, foreign scripts | CSP `default-src 'self'` (media from `blob:` allowed for local playback), `frame-ancestors 'none'`, `nosniff`; HSTS in demo mode | `test_api_security.py`, `test_demo.py` |
 | Tampered models or clips | SHA-256 pinned for the model, samples, stock clips and MOT17 files | `test_yolox.py`, `test_realdata.py` |
 | One demo visitor reading or changing another's uploads, runs or exports | Owner id on every source and upload; every route that names one checks it first; another visitor's id looks unknown; the cookie is HttpOnly, `SameSite=Strict`, `Secure` and `__Host-` prefixed over HTTPS, random and 256 bits; two cookies of the name, or a malformed one, are refused or replaced; the database stores only a hash | `test_visitor_isolation.py` (matrix of every route, two real clients) |
-| Public uploads before they are isolated | Off in demo mode unless `FOOTFALL_DEMO_UPLOADS=1`; the client hides the upload panel when `config.uploads` is false | `test_visitor_isolation.py` |
+| Public media offered without a verified notice | Demo uploads are off by default and cameras are unavailable. The app shares one validated config for the notice, retention, limits and media controls. | `test_visitor_isolation.py`, `media-policy.spec.ts` |
+
+The browser's policy snapshot expires after one minute. A failed, expired or malformed check pauses upload
+and camera actions while sample work stays available. **Retry server settings** fetches the current policy
+without replaying any action. Upload and camera submissions verify the displayed policy again before dispatch.
+A newer check supersedes an older one, and a changed policy clears pending selections and camera consent.
+The server still enforces its own limits and visitor ownership on each request.
 | Tuning on the test split, or using a held-out clip twice | `--set` refused off the dev split; calibrations are saved first and name the clips that informed them; the holdout log is written before scoring | `test_calibration.py`, `test_realeval.py` |
 
 **Privacy.** No face recognition, no identity, no age or gender inference. Track numbers last one run and are
@@ -260,13 +266,93 @@ Docker Space: [deploy.md](deploy.md). Nothing is deployed from this repository's
 | Camera | Local only, after consent, never recorded | `vision/camera.py`, `service/cameras.py` | Done | `test_cameras.py` (fake device) | Not run with a real camera |
 | Overlay playback | Boxes, IDs, paths, line, flashes; keyboard controls; table alternative; reduced motion | `src/features/overview/OverlayPlayback.tsx`, `service/timelines.py` | Done | `overlay.test.tsx`, `trackOverlay.test.ts`, e2e `[UP-01]` | — |
 | Public demo | Mode, limits, retention, banner, container, deploy guide | `settings.py`, `api/limits.py`, `Dockerfile`, `compose.yaml` | Done | `test_demo.py`; local container smoke test 2026-11-30 | Not deployed; Caddy and Spaces not run |
-| Visitor isolation | Each demo visitor sees, plays, exports, corrects and deletes only their own uploads, sources and runs | `api/visitor.py`, `api/deps.py`, `store/repo.py`, `service/uploads.py`, migration 004 | Done | `test_visitor_isolation.py` (33 cases) | Not run behind the real proxy or with the browser; shared global caps |
+| Visitor isolation | Each demo visitor sees, plays, exports, corrects and deletes only their own uploads, sources and runs | `api/visitor.py`, `api/deps.py`, `store/repo.py`, `service/uploads.py`, migration 004 | Done locally | `test_visitor_isolation.py` (33 cases), two fresh Edge profiles in loopback demo mode | TLS proxy and shared-capacity checks pending |
 | Honest door results | Street and doorway reported apart with raw counts, source and label state; saved calibrations; one-time holdout | `evaluation/provenance.py`, `calibration.py`, `holdout.py`, `realeval.py` | Done | `test_realeval.py`, `test_calibration.py`; `v3-test-*.json` | No independent labels yet: door rows stay provisional |
 | Blind labelling | Export shows only the video address and line; imports are validated; disagreements need a third person | `evaluation/labeling.py` | Done | `test_labeling.py` | Nobody has used it yet |
 | Timing labels | Units, what is covered, frame size and detector input on the result and playback screens; fresh inference benchmarked apart from cached tracking | `service/timing.py`, `evaluation/latency.py`, `SummaryPanel.tsx`, `OverlayPlayback.tsx` | Done | `test_api_sessions.py`, `components.test.tsx`, `overlay.test.tsx`, `v3-latency-4cpu.json` | One machine |
 | Documentation and CI | README, user guide, evaluation, learning pages, exercises; browser tests in CI | `docs/`, `.github/workflows/ci.yml` | Done | Link and term checks (Appendix B) | CI e2e job not yet observed on GitHub |
 
+### First-run and doorway review evidence, 2026-12-13
+
+Local candidate based on `9fab044` (contains reviewed `1ca9330`). The catalog publishes the synthetic scene
+line, A (60%, 42%), B (40%, 98%), inside left. All 15 current scenes use that doorway. Calibration prioritizes a
+saved line, then the clip preset. Overview uses the existing owner-scoped source and session endpoints and chooses
+motion for a fresh demo. A second activation in the same page is ignored while the request is pending. An explicit
+retry checks the source and run lists to recover a response lost after a write. Manual detector selection takes
+precedence over the source recommendation. Missing YOLOX weights return `409 model_unavailable` before queueing.
+
+The browser test starts from an empty database, plays the decoded sample, seeks to a crossing and reads the CSV.
+The old untouched line yielded 0 IN and 0 OUT with both detectors. With the calibrated line, default YOLOX-s
+and ByteTrack still yielded 0 IN and 1 OUT. The rendered figures suit the motion detector.
+All-scene evidence below uses newly generated MP4s, the current motion detector and default tracker, every frame,
+and the scripted event matcher at 1.5 seconds. The samples are regression fixtures. No detector parameters changed.
+
+| Scene | Scripted in/out | Detected in/out | Matched / missed / extra |
+| --- | ---: | ---: | ---: |
+| clear_single | 5 / 4 | 5 / 4 | 9 / 0 / 0 |
+| crowd_occlusion | 12 / 12 | 14 / 13 | 23 / 1 / 4 |
+| low_light | 4 / 4 | 4 / 4 | 8 / 0 / 0 |
+| empty_lighting | 0 / 0 | 0 / 0 | 0 / 0 / 0 |
+| loiter_backtrack | 3 / 2 | 3 / 2 | 5 / 0 / 0 |
+| fast_low_fps | 4 / 4 | 4 / 6 | 8 / 0 / 2 |
+| obstruction | 3 / 2 | 3 / 1 | 4 / 1 / 0 |
+| low_res_blur | 3 / 3 | 3 / 3 | 6 / 0 / 0 |
+| clip_boundary | 2 / 1 | 1 / 1 | 2 / 1 / 0 |
+| rush_hour | 11 / 5 | 11 / 5 | 16 / 0 / 0 |
+| side_by_side | 8 / 8 | 4 / 4 | 8 / 8 / 0 |
+| slow_walkers | 3 / 2 | 3 / 2 | 5 / 0 / 0 |
+| far_small | 4 / 4 | 4 / 4 | 8 / 0 / 0 |
+| lighting_flicker | 3 / 3 | 3 / 4 | 6 / 0 / 1 |
+| mixed_noise | 3 / 3 | 3 / 3 | 6 / 0 / 0 |
+
+Side-by-side silhouettes can merge into a single foreground region. Obstruction hides a track at the line.
+At the clip boundary a track can lack enough frames to settle on both sides. Crowd occlusion, low frame rate
+and flicker also produce extra events. The measured misses and extras remain visible in Evaluation.
+
+For a separate development-only check, 175 frames at 640 px of
+[Crowd of People Passing through Doors](https://www.pexels.com/video/crowd-of-people-passing-through-doors-9206570/)
+by Yaroslav Bilgovskiy were inferred with YOLOX-s, using two CPU threads, then replayed with the app's default
+ByteTrack settings and three line positions. The horizontal lines spanned x=20% to 91%, with inside toward the building.
+The door sill at y=95.5% yielded 1 IN and 1 OUT. Moving toward the camera to y=98% yielded zero because the
+outside margin is narrower than the hysteresis band. The vestibule line at y=91% yielded 6 IN and 1 OUT.
+More of the approach was visible on both sides of that line. These are detector outputs on a short
+development excerpt with occlusion and clipped feet. The held-out 3-of-9 result uses the existing draft labels.
+
+A second development clip, [People Going Out From an Open Doors](https://www.pexels.com/video/people-going-out-from-an-open-doors-6136988/)
+by William Fortunato, shows two people at a door as the camera pans. Fresh YOLOX-s at 640 px inferred all 229
+frames and found people in 75. Default ByteTrack replay across a vertical line at x=55% produced one OUT candidate.
+The crop excludes feet and the camera moves, so the fixed line cannot provide a reliable doorway count.
+
+Review uses the line snapshotted per run. The browser attaches media events when the video first mounts, so
+the elapsed and total times follow a seek. An occupancy correction retains its amount, reason and time while
+the raw count remains exportable. Imported truth keeps its draft label unless a reviewer explicitly attests
+after checking the video. Editing the geometry or marks resets that choice.
+
 ## Appendix B. Checks
 
 Dated check records, with commands and results, are in [evidence/2026-12-02.md](evidence/2026-12-02.md) (the
-latest) and [evidence/2026-11-30.md](evidence/2026-11-30.md). Earlier records are in [history.md](history.md).
+previous round) and [evidence/2026-11-30.md](evidence/2026-11-30.md). Earlier records are in [history.md](history.md).
+
+| Date | Local check | Result |
+| --- | --- | --- |
+| 2026-12-13 | `npm run samples` | Generated 15 clips. Each MP4 then ran through motion and the crossing pipeline. |
+| 2026-12-13 | `npm run check` | 237 frontend and 594 backend tests passed. Frontend branch coverage 90.44%, backend combined coverage 93.37%. |
+| 2026-12-13 | `npm run test:e2e` | 22 Edge tests passed on loopback 8766, including keyboard, 320 px, desktop and 200% text and CSS zoom. |
+| 2026-12-13 | `playwright test -g DEMO-01` in loopback demo mode | A fresh browser profile saw the empty Overview and received 404 for the other profile's CSV. |
+| 2026-12-13 | Loopback 8010 server restart and Edge resume | Prior event IDs survived. The resumed run had 9 unique crossings and exported 5 IN, 4 OUT, net +1. |
+| 2026-12-13 | Shallow clone of published `main` | `9fab044` includes the visitor middleware, owner migration and Dockerfile. |
+| 2026-12-13 | `npm run check` with the media policy and History recovery changes | 246 frontend and 594 backend tests passed. Frontend branch coverage was 90.60% and backend combined coverage was 93.37%. |
+
+**Media policy regression.** At reviewed base `9fab044` with the existing working-tree changes, Edge received a
+503 on the first config read and showed an upload picker without the public warning after opening Calibration.
+The fixed loopback build passed 25 local Edge checks, five focused checks with demo uploads enabled, and three
+with demo uploads disabled. The mode-change check observed zero file or camera writes before the renewed notice
+and one HTTP 201 when the visitor selected the same synthetic clip and submitted again. The first-run check
+showed nine crossing rows, played the video after seeking, and exported 5 IN, 4 OUT and net +1. History restores
+the saved run even when opened before Overview finishes loading after reload. A second demo visitor got 404
+for the export. The built Evaluation screen still identifies doorway
+labels as author drafts. Camera checks used simulated devices. Hosted operation and independent doorway
+accuracy are outside this local evidence.
+
+Windows, Edge, Node 22.13.1 and Python 3.13.15. Independent real-door labels, physical devices, screen readers,
+hosted CI and the live TLS proxy were outside these local checks.

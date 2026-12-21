@@ -51,6 +51,7 @@ def config(c: Annotated[Container, Depends(get_container)]) -> dict[str, Any]:
         "maxUploadBytes": s.video_limits.max_bytes,
         "maxUploadSeconds": s.video_limits.max_duration_s,
         "cameraMaxSeconds": s.camera_max_seconds,
+        "demoRetentionMinutes": s.demo.ttl.total_seconds() / 60 if s.demo else None,
     }
 
 
