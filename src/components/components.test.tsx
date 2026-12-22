@@ -8,7 +8,7 @@ import { apiFor, json, renderApp } from '../test/helpers';
 import bundled from '../../public/retail-footfall.model.json';
 import { source, summary, timing } from '../test/fixtures';
 import { ApiError } from '../api/client';
-import { FreshnessBadge } from './FreshnessBadge';
+import { FreshnessBadge, FreshnessDetail } from './FreshnessBadge';
 import { Kpi } from './Kpi';
 import { LanguagePicker } from './LanguagePicker';
 import { LoadFailure } from './LoadFailure';
@@ -25,18 +25,18 @@ describe('FreshnessBadge', () => {
     ['final', /Finished/, /final for this run/],
     ['unknown', /Unknown/, /not zero traffic/],
   ] as const)('says %s in words, so colour is never the only cue', (state, title, detail) => {
-    renderApp(<FreshnessBadge freshness={state} />, api);
+    renderApp(<><FreshnessBadge freshness={state} /><FreshnessDetail freshness={state} /></>, api);
     expect(screen.getByText(title)).toBeInTheDocument();
     expect(screen.getByText(detail)).toBeInTheDocument();
   });
 
   it('[OV-06] shows the state of the live connection', () => {
-    renderApp(<FreshnessBadge freshness="live" connection="polling" />, api);
+    renderApp(<FreshnessDetail freshness="live" connection="polling" />, api);
     expect(screen.getByText(/checking every two seconds/)).toBeInTheDocument();
   });
 
   it('shows no connection note when there is none to report', () => {
-    renderApp(<FreshnessBadge freshness="final" connection="idle" />, api);
+    renderApp(<FreshnessDetail freshness="final" connection="idle" />, api);
     expect(screen.queryByText(/live feed/i)).not.toBeInTheDocument();
   });
 });

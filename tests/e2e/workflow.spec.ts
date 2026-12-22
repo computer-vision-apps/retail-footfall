@@ -63,6 +63,8 @@ test('[DEMO-01] a fresh visitor can count, review and export the demo with one a
 test('[DEMO-02] on a phone the counts are on the first screen, after the demo and after a new count', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto('/');
+  // Phones differ in font width; a wide font must not push the counts off the screen.
+  await page.evaluate(() => { document.body.style.fontFamily = 'Verdana, "DejaVu Sans", sans-serif'; });
   await page.getByRole('button', { name: 'Try demo' }).click();
   const entered = page.getByText('Entered', { exact: true }).first();
   await expect(page.getByText('Finished', { exact: true }).first()).toBeVisible({ timeout: 90_000 });
