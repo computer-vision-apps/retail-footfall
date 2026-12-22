@@ -92,7 +92,7 @@ and 2 of 6. That was tried after the failures were seen, so it shows the line ma
 5. **Playback speed**: real time, faster, or *As fast as possible*.
 6. Press **Start counting**. **Stop this run** ends it early.
 
-**What you see.** **Counts so far** fills in while the run goes, and the run appears in **Run**.
+**What you see.** **Counts so far** appears above the form and fills in while the run goes, and the run appears in **Run**.
 
 ![The Overview after a finished run on a sample clip](screenshots/overview-finished.png)
 

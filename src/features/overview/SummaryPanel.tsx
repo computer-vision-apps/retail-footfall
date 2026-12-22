@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Freshness, Source, Summary, Timing } from '../../api/schemas';
-import { FreshnessBadge } from '../../components/FreshnessBadge';
+import { FreshnessBadge, FreshnessDetail } from '../../components/FreshnessBadge';
 import { Kpi } from '../../components/Kpi';
 import { StatusMessage } from '../../components/StatusMessage';
 import { useContent } from '../../content/context';
@@ -86,7 +86,7 @@ export function SummaryPanel({
   return (
     <section aria-labelledby="summary-heading" className="panel">
       <h2 id="summary-heading">{t('summary.heading')}</h2>
-      <FreshnessBadge freshness={freshness} connection={connection} silent={silent} />
+      <FreshnessBadge freshness={freshness} />
       <Notices summary={summary} onResume={onResume} onCorrection={onCorrection} />
       {summary.hasData ? null : <p className="muted">{t('summary.noData')}</p>}
       <dl className="kpis">
@@ -100,6 +100,7 @@ export function SummaryPanel({
         />
         <Kpi label={t('kpi.progress')} value={progress} note={progressNote} />
       </dl>
+      <FreshnessDetail freshness={freshness} connection={connection} silent={silent} />
       <dl className="meta">
         <div><dt>{t('meta.lastFrame')}</dt><dd>{formatClock(summary.lastFrameAt, zone, locale)}</dd></div>
         <div><dt>{t('meta.lastEvent')}</dt><dd>{lastCrossing}</dd></div>

@@ -18,16 +18,26 @@ interface Props {
   readonly silent?: boolean;
 }
 
-export function FreshnessBadge({ freshness, connection, silent = false }: Props): ReactNode {
-  const { t, has } = useContent();
-  const link = connection !== undefined && has(`stream.${connection}`) ? t(`stream.${connection}`) : null;
+/** The state itself, in one short line, so it can stand above the counts without pushing them off a phone screen. */
+export function FreshnessBadge({ freshness }: Pick<Props, 'freshness'>): ReactNode {
+  const { t } = useContent();
   return (
     <p className={`badge badge-${freshness}`}>
       <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
         {SHAPES[freshness]}
       </svg>
       <strong>{t(`freshness.${freshness}`)}</strong>
-      <span className="badge-detail">{silent ? t('freshness.silent.detail') : t(`freshness.${freshness}.detail`)}</span>
+    </p>
+  );
+}
+
+/** What the state means for the counts, and how updates reach the page. */
+export function FreshnessDetail({ freshness, connection, silent = false }: Props): ReactNode {
+  const { t, has } = useContent();
+  const link = connection !== undefined && has(`stream.${connection}`) ? t(`stream.${connection}`) : null;
+  return (
+    <p>
+      {silent ? t('freshness.silent.detail') : t(`freshness.${freshness}.detail`)}
       {link ? <span className="badge-link">{link}</span> : null}
     </p>
   );

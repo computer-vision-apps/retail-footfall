@@ -106,7 +106,7 @@ function ReadyPlayback({ api, sampleId, line, timing, tracks }: Omit<Props, 'ses
           {t('overlay.playbackFailed')}
         </StatusMessage>
       ) : null}
-      <PlaybackControls playback={playback} idPrefix="overlay">
+      <PlaybackControls playback={playback} idPrefix="overlay" failed={failed}>
         <span className="check">
           <input id="overlay-toggle" type="checkbox" checked={showTracks} onChange={(e) => setShowTracks(e.target.checked)} />
           <label htmlFor="overlay-toggle">{t('overlay.toggle')}</label>

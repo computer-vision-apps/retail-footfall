@@ -22,6 +22,7 @@ export function AnnotatePlayer({ src, line, fps, onMark, seekRef }: Props): Reac
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const playback = usePlayback(videoRef, fps, src);
   const [announcement, setAnnouncement] = useState('');
+  const [failed, setFailed] = useState(false);
   const { seek } = playback;
   useEffect(() => {
     seekRef.current = seek;
@@ -50,8 +51,9 @@ export function AnnotatePlayer({ src, line, fps, onMark, seekRef }: Props): Reac
     <div className="player" role="group" aria-label={t('annotate.player')} aria-describedby="annotate-keys"
       // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
       tabIndex={0} onKeyDown={onKeyDown}>
-      <VideoStage src={src} label={t('annotate.video')} videoRef={videoRef} draw={draw} width={1280} height={720} />
-      <PlaybackControls playback={playback} idPrefix="annotate">
+      <VideoStage src={src} label={t('annotate.video')} videoRef={videoRef} draw={draw} width={1280} height={720}
+        onError={() => setFailed(true)} />
+      <PlaybackControls playback={playback} idPrefix="annotate" failed={failed}>
         <button type="button" onClick={() => mark('IN')}>{t('annotate.markIn')}</button>
         <button type="button" onClick={() => mark('OUT')}>{t('annotate.markOut')}</button>
       </PlaybackControls>

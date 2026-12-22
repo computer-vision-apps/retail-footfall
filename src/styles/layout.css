@@ -104,8 +104,7 @@ button + button { margin-inline-start: var(--space-2); }
 .badge-final { color: var(--text); }
 .badge-unknown { color: var(--text-muted); border-style: dashed; }
 .badge strong { font-size: 1.05rem; }
-.badge-detail, .badge-link { color: var(--text); }
-.badge-link { margin-inline-start: auto; font-size: 0.9rem; }
+.badge-link { display: block; font-size: 0.9rem; }
 
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-3); margin: 0 0 var(--space-3); }
 .kpi { border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-3); background: var(--surface-2); }
