@@ -60,6 +60,25 @@ test('[DEMO-01] a fresh visitor can count, review and export the demo with one a
   await expect(page.getByText('This clip has no source yet')).toBeVisible();
 });
 
+test('[DEMO-02] on a phone the counts are on the first screen, after the demo and after a new count', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Try demo' }).click();
+  const entered = page.getByText('Entered', { exact: true }).first();
+  await expect(page.getByText('Finished', { exact: true }).first()).toBeVisible({ timeout: 90_000 });
+  await expect(entered).toBeInViewport();
+  await page.getByLabel('Playback speed').selectOption('0');
+  await page.getByRole('button', { name: 'Start counting' }).click();
+  await expect(page.getByLabel('Run', { exact: true }).locator('option')).toHaveCount(2);
+  await expect(entered).toBeInViewport();
+  await expect(page.getByRole('button', { name: 'Delete this run' })).toBeVisible({ timeout: 90_000 });
+  await expectNoHorizontalScroll(page);
+  await openSection(page, 'Calibration');
+  await page.getByRole('button', { name: 'Delete this source' }).click();
+  await page.getByRole('button', { name: 'Delete permanently' }).click();
+  await expect(page.getByText('This clip has no source yet')).toBeVisible();
+});
+
 async function openFinishedOverview(page: Page): Promise<void> {
   await page.goto('/');
   // Overview selects the saved run after it loads. Leaving first can cancel the request.

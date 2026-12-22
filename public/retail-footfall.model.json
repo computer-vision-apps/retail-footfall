@@ -325,6 +325,7 @@
         "player.speed": "Speed",
         "player.rate": "{rate}×",
         "player.position": "{now} s of {total} s",
+        "player.preparing": "Preparing the video. The first time can take several seconds.",
         "overlay.in": "IN",
         "events.score": "Detector score",
         "events.hits": "Frames tracked",

@@ -25,26 +25,28 @@ function Body({ sources, sessions, source, onCorrection }: BodyProps): ReactNode
   const { api, sessionId, selectSource, selectSession, changed, server: { config } } = useApp();
   const camera = source.kind === 'camera';
   const own = sessions.filter((s) => s.sourceId === source.sourceId);
+  const toTop = (): void => document.getElementById('overview-heading')?.focus();
   const deleted = (): void => {
     selectSession(null);
     changed();
-    document.getElementById('overview-heading')?.focus(); // the button that was clicked no longer exists
+    toTop(); // the button that was clicked no longer exists
   };
   const started = (s: Session): void => {
     selectSession(s.sessionId);
     changed();
+    toTop(); // the counts appear above the form that started them
   };
   return (
     <>
       <SourcePicker sources={sources} sessions={own} sourceId={source.sourceId} sessionId={sessionId}
         onSource={selectSource} onSession={selectSession} />
-      {!camera || config?.cameras ? (
-        <StartForm api={api} sourceId={source.sourceId} onStarted={started}
-          cameraConfig={camera ? config : undefined} defaultDetector={source.suggestedDetector ?? 'yolox'} />
-      ) : null}
       {sessionId ? (
         <ActiveSession api={api} sessionId={sessionId} source={source} onChanged={changed} onDeleted={deleted}
           onCorrection={onCorrection} />
+      ) : null}
+      {!camera || config?.cameras ? (
+        <StartForm api={api} sourceId={source.sourceId} onStarted={started}
+          cameraConfig={camera ? config : undefined} defaultDetector={source.suggestedDetector ?? 'yolox'} />
       ) : null}
     </>
   );
